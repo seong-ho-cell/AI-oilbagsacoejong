@@ -124,15 +124,18 @@ export function OilRecommendationResults({ recommendation, onStartOver }: OilRec
                     <span className="font-medium">{primary.aceaRating}</span>
                   </div>
                   {primary.manufacturerApproval && (
-                    <div className="flex justify-between">
-                      <span className="text-slate-600">제조사 승인:</span>
-                      <span className="font-medium text-blue-600 text-sm">{primary.manufacturerApproval}</span>
+                    <div className="space-y-1">
+                      <span className="text-slate-600 text-xs">제조사 승인:</span>
+                      <div className="font-medium text-blue-600 text-xs break-words leading-relaxed">
+                        {primary.manufacturerApproval}
+                      </div>
                     </div>
                   )}
                   {primary.viscosity.includes('디젤') && (
-                    <div className="mt-2 p-2 bg-yellow-50 border border-yellow-200 rounded">
-                      <div className="text-xs text-yellow-800">
-                        🔧 <strong>디젤 전용 오일:</strong> HTHS ≥ 3.5로 DPF 시스템 보호
+                    <div className="mt-2 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
+                      <div className="text-xs text-yellow-800 leading-relaxed">
+                        <strong>🔧 디젤 전용 오일:</strong><br />
+                        HTHS ≥ 3.5로 DPF 시스템 보호
                       </div>
                     </div>
                   )}
@@ -143,17 +146,17 @@ export function OilRecommendationResults({ recommendation, onStartOver }: OilRec
             <Card>
               <CardContent className="p-4">
                 <h4 className="font-semibold text-slate-800 mb-2">추천 브랜드</h4>
-                <div className="space-y-2">
+                <div className="space-y-3">
                   {primary.brands.map((brand, index) => (
                     <div key={index} className="p-3 bg-gray-50 rounded-lg border">
-                      <div className="flex items-center justify-between mb-1">
-                        <span className="text-sm font-medium text-slate-800">{brand.brand}</span>
-                        <div className="flex">
+                      <div className="flex items-start justify-between mb-2">
+                        <span className="text-sm font-medium text-slate-800 flex-1">{brand.brand}</span>
+                        <div className="flex ml-2">
                           {renderStars(brand.rating)}
                         </div>
                       </div>
-                      <div className="text-xs text-slate-600 mb-1">{brand.product}</div>
-                      <div className="text-sm font-semibold text-green-600 mb-1">{brand.price}</div>
+                      <div className="text-xs text-slate-600 mb-2 break-words leading-relaxed">{brand.product}</div>
+                      <div className="text-sm font-semibold text-green-600 mb-2">{brand.price}</div>
                       {brand.baseOil && (
                         <div className="text-xs text-purple-600 mb-1">
                           베이스오일: {brand.baseOil}
@@ -165,7 +168,7 @@ export function OilRecommendationResults({ recommendation, onStartOver }: OilRec
                         </div>
                       )}
                       {brand.approvals && brand.approvals.length > 0 && (
-                        <div className="text-xs text-blue-600">
+                        <div className="text-xs text-blue-600 break-words leading-relaxed">
                           승인: {brand.approvals.join(', ')}
                         </div>
                       )}
@@ -227,9 +230,11 @@ export function OilRecommendationResults({ recommendation, onStartOver }: OilRec
                     <span className="text-slate-600">오일 타입:</span>
                     <span className="font-medium">{alt.oilType} {alt.viscosity}</span>
                   </div>
-                  <div className="flex justify-between">
+                  <div className="space-y-1">
                     <span className="text-slate-600">브랜드:</span>
-                    <span className="font-medium">{alt.brands.join(", ")}</span>
+                    <div className="font-medium text-xs break-words leading-relaxed">
+                      {alt.brands.join(", ")}
+                    </div>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-slate-600">주기:</span>
@@ -253,20 +258,26 @@ export function OilRecommendationResults({ recommendation, onStartOver }: OilRec
             <Lightbulb className="h-5 w-5 text-amber-500 mr-2" />
 이 추천의 근거는?
           </h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-slate-600">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm text-slate-600">
             <div>
-              <h4 className="font-medium text-slate-700 mb-1">차량 요인:</h4>
-              <ul className="space-y-1">
+              <h4 className="font-medium text-slate-700 mb-3">차량 요인:</h4>
+              <ul className="space-y-2">
                 {reasoning.vehicleFactors.map((factor, index) => (
-                  <li key={index}>• {factor}</li>
+                  <li key={index} className="leading-relaxed break-words">
+                    <span className="text-blue-600 mr-2">•</span>
+                    {factor}
+                  </li>
                 ))}
               </ul>
             </div>
             <div>
-              <h4 className="font-medium text-slate-700 mb-1">주행 조건:</h4>
-              <ul className="space-y-1">
+              <h4 className="font-medium text-slate-700 mb-3">주행 조건:</h4>
+              <ul className="space-y-2">
                 {reasoning.drivingFactors.map((factor, index) => (
-                  <li key={index}>• {factor}</li>
+                  <li key={index} className="leading-relaxed break-words">
+                    <span className="text-green-600 mr-2">•</span>
+                    {factor}
+                  </li>
                 ))}
               </ul>
             </div>
