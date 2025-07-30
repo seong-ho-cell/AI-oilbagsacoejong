@@ -582,7 +582,7 @@ export function VehicleOilWizard() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>계절별 온도 범위</FormLabel>
-                        <Select onValueChange={(value) => { console.log("교통체증:", value); field.onChange(value); drivingForm.setValue("trafficFrequency", value); field.onChange(value); environmentForm.setValue(field.name, value); }} value={field.value || ""}>
+                        <Select onValueChange={(value) => { console.log("계절별온도:", value); field.onChange(value); environmentForm.setValue("seasonalCharacteristics", value, { shouldValidate: true }); }} value={field.value || ""}>
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="온도 범위 선택" />
@@ -606,7 +606,7 @@ export function VehicleOilWizard() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>주차 환경</FormLabel>
-                        <Select onValueChange={(value) => { console.log("교통체증:", value); field.onChange(value); drivingForm.setValue("trafficFrequency", value); field.onChange(value); environmentForm.setValue(field.name, value); }} value={field.value || ""}>
+                        <Select onValueChange={(value) => { console.log("주차환경:", value); field.onChange(value); environmentForm.setValue("parkingEnvironment", value, { shouldValidate: true }); }} value={field.value || ""}>
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="주차 환경 선택" />
@@ -630,7 +630,7 @@ export function VehicleOilWizard() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>정비 주기 선호도</FormLabel>
-                        <Select onValueChange={(value) => { console.log("교통체증:", value); field.onChange(value); drivingForm.setValue("trafficFrequency", value); field.onChange(value); environmentForm.setValue(field.name, value); }} value={field.value || ""}>
+                        <Select onValueChange={(value) => { console.log("정비주기:", value); field.onChange(value); environmentForm.setValue("maintenanceInterval", value, { shouldValidate: true }); }} value={field.value || ""}>
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="정비 주기 선택" />
@@ -654,7 +654,7 @@ export function VehicleOilWizard() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>오일 타입 선호도</FormLabel>
-                        <Select onValueChange={(value) => { console.log("교통체증:", value); field.onChange(value); drivingForm.setValue("trafficFrequency", value); field.onChange(value); environmentForm.setValue(field.name, value); }} value={field.value || ""}>
+                        <Select onValueChange={(value) => { console.log("오일타입:", value); field.onChange(value); environmentForm.setValue("oilPreference", value, { shouldValidate: true }); }} value={field.value || ""}>
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="오일 타입 선택" />
@@ -678,7 +678,7 @@ export function VehicleOilWizard() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>예산 수준</FormLabel>
-                        <Select onValueChange={(value) => { console.log("교통체증:", value); field.onChange(value); drivingForm.setValue("trafficFrequency", value); field.onChange(value); environmentForm.setValue(field.name, value); }} value={field.value || ""}>
+                        <Select onValueChange={(value) => { console.log("예산수준:", value); field.onChange(value); environmentForm.setValue("budgetLevel", value, { shouldValidate: true }); }} value={field.value || ""}>
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="예산 수준 선택" />
@@ -704,22 +704,22 @@ export function VehicleOilWizard() {
                 <div className="bg-blue-100 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3">
                   <Thermometer className="h-6 w-6 text-blue-600" />
                 </div>
-                <h3 className="font-semibold text-slate-800 mb-1">Temperature Range</h3>
-                <p className="text-xs text-slate-600">Affects oil viscosity selection</p>
+                <h3 className="font-semibold text-slate-800 mb-1">온도 범위</h3>
+                <p className="text-xs text-slate-600">오일 점도 선택에 영향</p>
               </Card>
               <Card className="p-4 bg-green-50 border-green-200 text-center">
                 <div className="bg-green-100 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3">
                   <Car className="h-6 w-6 text-green-600" />
                 </div>
-                <h3 className="font-semibold text-slate-800 mb-1">Parking</h3>
-                <p className="text-xs text-slate-600">Influences oil degradation rate</p>
+                <h3 className="font-semibold text-slate-800 mb-1">주차 환경</h3>
+                <p className="text-xs text-slate-600">오일 열화 속도에 영향</p>
               </Card>
               <Card className="p-4 bg-amber-50 border-amber-200 text-center">
                 <div className="bg-amber-100 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3">
                   <Clock className="h-6 w-6 text-amber-600" />
                 </div>
-                <h3 className="font-semibold text-slate-800 mb-1">Maintenance</h3>
-                <p className="text-xs text-slate-600">Determines service intervals</p>
+                <h3 className="font-semibold text-slate-800 mb-1">정비 주기</h3>
+                <p className="text-xs text-slate-600">서비스 주기 결정</p>
               </Card>
             </div>
           </div>

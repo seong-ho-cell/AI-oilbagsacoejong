@@ -46,7 +46,7 @@ export function OilRecommendationResults({ recommendation, onStartOver }: OilRec
   if (!recommendation) {
     return (
       <div className="text-center py-8">
-        <p className="text-slate-600">No recommendation data available.</p>
+        <p className="text-slate-600">추천 데이터가 없습니다.</p>
       </div>
     );
   }
@@ -75,8 +75,8 @@ export function OilRecommendationResults({ recommendation, onStartOver }: OilRec
   return (
     <div className="space-y-8">
       <div className="mb-6">
-        <h2 className="text-2xl font-bold text-slate-800 mb-2">Oil Recommendation Results</h2>
-        <p className="text-slate-600">Based on your vehicle and driving conditions, here are our recommendations</p>
+        <h2 className="text-2xl font-bold text-slate-800 mb-2">오일 추천 결과</h2>
+        <p className="text-slate-600">차량 정보와 주행 조건을 바탕으로 한 맞춤형 추천입니다</p>
       </div>
 
       {/* Primary Recommendation */}
@@ -88,34 +88,34 @@ export function OilRecommendationResults({ recommendation, onStartOver }: OilRec
                 <Star className="h-6 w-6 text-white" />
               </div>
               <div>
-                <h3 className="text-xl font-bold text-slate-800">Primary Recommendation</h3>
-                <p className="text-slate-600">Best match for your vehicle and conditions</p>
+                <h3 className="text-xl font-bold text-slate-800">최적 추천</h3>
+                <p className="text-slate-600">차량과 조건에 가장 적합한 오일</p>
               </div>
             </div>
             <Badge className="bg-green-600 text-white">
-              {primary.matchPercentage}% Match
+              일치도 {primary.matchPercentage}%
             </Badge>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <Card>
               <CardContent className="p-4">
-                <h4 className="font-semibold text-slate-800 mb-2">Oil Specification</h4>
+                <h4 className="font-semibold text-slate-800 mb-2">오일 사양</h4>
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between">
-                    <span className="text-slate-600">Viscosity:</span>
+                    <span className="text-slate-600">점도:</span>
                     <span className="font-medium">{primary.viscosity}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-600">Type:</span>
+                    <span className="text-slate-600">타입:</span>
                     <span className="font-medium">{primary.type}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-600">API Rating:</span>
+                    <span className="text-slate-600">API 등급:</span>
                     <span className="font-medium">{primary.apiRating}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-600">ACEA Rating:</span>
+                    <span className="text-slate-600">ACEA 등급:</span>
                     <span className="font-medium">{primary.aceaRating}</span>
                   </div>
                 </div>
@@ -124,7 +124,7 @@ export function OilRecommendationResults({ recommendation, onStartOver }: OilRec
 
             <Card>
               <CardContent className="p-4">
-                <h4 className="font-semibold text-slate-800 mb-2">Recommended Brands</h4>
+                <h4 className="font-semibold text-slate-800 mb-2">추천 브랜드</h4>
                 <div className="space-y-2">
                   {primary.brands.map((brand, index) => (
                     <div key={index} className="flex items-center justify-between p-2 bg-gray-50 rounded">
@@ -140,22 +140,22 @@ export function OilRecommendationResults({ recommendation, onStartOver }: OilRec
 
             <Card>
               <CardContent className="p-4">
-                <h4 className="font-semibold text-slate-800 mb-2">Service Information</h4>
+                <h4 className="font-semibold text-slate-800 mb-2">서비스 정보</h4>
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between">
-                    <span className="text-slate-600">Capacity:</span>
+                    <span className="text-slate-600">용량:</span>
                     <span className="font-medium">{primary.capacity}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-600">Drain Interval:</span>
+                    <span className="text-slate-600">교환 주기:</span>
                     <span className="font-medium">{primary.drainInterval}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-600">Filter Type:</span>
+                    <span className="text-slate-600">필터 타입:</span>
                     <span className="font-medium">{primary.filterType}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-600">Est. Cost:</span>
+                    <span className="text-slate-600">예상 비용:</span>
                     <span className="font-medium text-green-600">{primary.estimatedCost}</span>
                   </div>
                 </div>
@@ -167,7 +167,7 @@ export function OilRecommendationResults({ recommendation, onStartOver }: OilRec
 
       {/* Alternative Recommendations */}
       <div>
-        <h3 className="text-lg font-bold text-slate-800 mb-4">Alternative Options</h3>
+        <h3 className="text-lg font-bold text-slate-800 mb-4">대안 옵션</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {alternatives.map((alt, index) => (
             <Card key={index}>
@@ -182,24 +182,24 @@ export function OilRecommendationResults({ recommendation, onStartOver }: OilRec
                       "border-gray-500 text-gray-700"
                     }
                   >
-                    {alt.matchPercentage}% Match
+                    일치도 {alt.matchPercentage}%
                   </Badge>
                 </div>
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between">
-                    <span className="text-slate-600">Oil Type:</span>
+                    <span className="text-slate-600">오일 타입:</span>
                     <span className="font-medium">{alt.oilType} {alt.viscosity}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-600">Brands:</span>
+                    <span className="text-slate-600">브랜드:</span>
                     <span className="font-medium">{alt.brands.join(", ")}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-600">Interval:</span>
+                    <span className="text-slate-600">주기:</span>
                     <span className="font-medium">{alt.interval}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-600">Est. Cost:</span>
+                    <span className="text-slate-600">예상 비용:</span>
                     <span className="font-medium text-green-600">{alt.estimatedCost}</span>
                   </div>
                 </div>
@@ -214,11 +214,11 @@ export function OilRecommendationResults({ recommendation, onStartOver }: OilRec
         <CardContent className="p-6">
           <h3 className="font-semibold text-slate-800 mb-3 flex items-center">
             <Lightbulb className="h-5 w-5 text-amber-500 mr-2" />
-            Why This Recommendation?
+이 추천의 근거는?
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-slate-600">
             <div>
-              <h4 className="font-medium text-slate-700 mb-1">Vehicle Factors:</h4>
+              <h4 className="font-medium text-slate-700 mb-1">차량 요인:</h4>
               <ul className="space-y-1">
                 {reasoning.vehicleFactors.map((factor, index) => (
                   <li key={index}>• {factor}</li>
@@ -226,7 +226,7 @@ export function OilRecommendationResults({ recommendation, onStartOver }: OilRec
               </ul>
             </div>
             <div>
-              <h4 className="font-medium text-slate-700 mb-1">Driving Conditions:</h4>
+              <h4 className="font-medium text-slate-700 mb-1">주행 조건:</h4>
               <ul className="space-y-1">
                 {reasoning.drivingFactors.map((factor, index) => (
                   <li key={index}>• {factor}</li>
@@ -241,15 +241,15 @@ export function OilRecommendationResults({ recommendation, onStartOver }: OilRec
       <div className="flex flex-col sm:flex-row gap-4">
         <Button className="flex-1 bg-blue-600 hover:bg-blue-700" onClick={handleDownloadReport}>
           <Download className="h-4 w-4 mr-2" />
-          Download Report
+보고서 다운로드
         </Button>
         <Button variant="outline" className="flex-1" onClick={handleSaveRecommendation}>
           <Save className="h-4 w-4 mr-2" />
-          Save Recommendation
+추천 저장
         </Button>
         <Button variant="outline" onClick={onStartOver}>
           <RotateCcw className="h-4 w-4 mr-2" />
-          Start Over
+처음부터 다시
         </Button>
       </div>
     </div>
