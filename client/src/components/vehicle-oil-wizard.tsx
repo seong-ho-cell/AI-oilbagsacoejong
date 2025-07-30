@@ -90,24 +90,7 @@ export function VehicleOilWizard() {
   const selectedManufacturer = vehicleForm.watch("manufacturer");
   const models = selectedManufacturer ? getModels(selectedManufacturer) : [];
 
-  // Update form values when wizard data changes
-  useEffect(() => {
-    if (wizardData.vehicleInfo) {
-      vehicleForm.reset(wizardData.vehicleInfo);
-    }
-  }, [wizardData.vehicleInfo, vehicleForm]);
-
-  useEffect(() => {
-    if (wizardData.drivingConditions) {
-      drivingForm.reset(wizardData.drivingConditions);
-    }
-  }, [wizardData.drivingConditions, drivingForm]);
-
-  useEffect(() => {
-    if (wizardData.environmentalFactors) {
-      environmentForm.reset(wizardData.environmentalFactors);
-    }
-  }, [wizardData.environmentalFactors, environmentForm]);
+  // Forms will maintain their values through React Hook Form's internal state
 
   const progress = (currentStep / 4) * 100;
   const stepTitles = ["차량 정보", "주행 조건", "환경 요인", "추천 결과"];
@@ -374,7 +357,7 @@ export function VehicleOilWizard() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>연간 주행거리</FormLabel>
-                        <Select onValueChange={field.onChange} value={field.value} name={field.name}>
+                        <Select onValueChange={field.onChange} value={field.value}>
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="주행거리 범위 선택" />
@@ -398,7 +381,7 @@ export function VehicleOilWizard() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>주요 주행 패턴</FormLabel>
-                        <Select onValueChange={field.onChange} value={field.value} name={field.name}>
+                        <Select onValueChange={field.onChange} value={field.value}>
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="주행 패턴 선택" />
@@ -422,7 +405,7 @@ export function VehicleOilWizard() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>교통 체증 빈도</FormLabel>
-                        <Select onValueChange={field.onChange} value={field.value} name={field.name}>
+                        <Select onValueChange={field.onChange} value={field.value}>
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="체증 빈도 선택" />
@@ -446,7 +429,7 @@ export function VehicleOilWizard() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>고속도로 주행 비율</FormLabel>
-                        <Select onValueChange={field.onChange} value={field.value} name={field.name}>
+                        <Select onValueChange={field.onChange} value={field.value}>
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="비율 선택" />
@@ -470,7 +453,7 @@ export function VehicleOilWizard() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>단거리 주행 빈도</FormLabel>
-                        <Select onValueChange={field.onChange} value={field.value} name={field.name}>
+                        <Select onValueChange={field.onChange} value={field.value}>
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="단거리 주행 빈도 선택" />
@@ -494,7 +477,7 @@ export function VehicleOilWizard() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>과격한 운전 빈도</FormLabel>
-                        <Select onValueChange={field.onChange} value={field.value} name={field.name}>
+                        <Select onValueChange={field.onChange} value={field.value}>
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="과격한 운전 빈도 선택" />
