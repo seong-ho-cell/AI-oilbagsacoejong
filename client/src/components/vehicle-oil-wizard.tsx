@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Car, ChevronLeft, ChevronRight, Save, Info, MapPin, Clock, Thermometer } from "lucide-react";
 import { vehicleInfoSchema, drivingConditionsSchema, environmentalFactorsSchema, type VehicleInfo, type DrivingConditions, type EnvironmentalFactors } from "@shared/schema";
-import { getManufacturers, getModels } from "../data/vehicle-database";
+import { getManufacturers, getModels, getVehicleYears } from "../data/vehicle-database";
 import { OilRecommendationResults } from "@/components/oil-recommendation-results";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
@@ -86,7 +86,9 @@ export function VehicleOilWizard() {
 
   const manufacturers = getManufacturers();
   const selectedManufacturer = vehicleForm.watch("manufacturer");
+  const selectedModel = vehicleForm.watch("model");
   const models = selectedManufacturer ? getModels(selectedManufacturer) : [];
+  const years = selectedManufacturer && selectedModel ? getVehicleYears(selectedManufacturer, selectedModel) : [];
 
   const progress = (currentStep / 4) * 100;
   const stepTitles = ["차량 정보", "주행 조건", "환경 요인", "추천 결과"];
@@ -226,16 +228,16 @@ export function VehicleOilWizard() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>연식</FormLabel>
-                        <Select onValueChange={(value) => { console.log("교통체증:", value); field.onChange(value); drivingForm.setValue("trafficFrequency", value); field.onChange(value); environmentForm.setValue(field.name, value); }} value={field.value || ""}>
+                        <Select onValueChange={field.onChange} value={field.value || ""} disabled={!selectedModel}>
                           <FormControl>
                             <SelectTrigger>
-                              <SelectValue placeholder="연식 선택" />
+                              <SelectValue placeholder={selectedModel ? "연식 선택" : "먼저 모델을 선택하세요"} />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            {Array.from({ length: 15 }, (_, i) => 2024 - i).map((year) => (
-                              <SelectItem key={year} value={year.toString()}>
-                                {year}
+                            {years.slice().reverse().map((year) => (
+                              <SelectItem key={year} value={year}>
+                                {year}년
                               </SelectItem>
                             ))}
                           </SelectContent>
