@@ -61,7 +61,7 @@ export function VehicleOilWizard() {
 
   const drivingForm = useForm<DrivingConditions>({
     resolver: zodResolver(drivingConditionsSchema),
-    defaultValues: {
+    defaultValues: wizardData.drivingConditions || {
       annualMileage: "",
       drivingPattern: "",
       trafficFrequency: "",
@@ -126,16 +126,7 @@ export function VehicleOilWizard() {
     }
   };
 
-  // 단계별 데이터 복원
-  useEffect(() => {
-    if (currentStep === 1 && wizardData.vehicleInfo) {
-      vehicleForm.reset(wizardData.vehicleInfo);
-    } else if (currentStep === 2 && wizardData.drivingConditions) {
-      drivingForm.reset(wizardData.drivingConditions);
-    } else if (currentStep === 3 && wizardData.environmentalFactors) {
-      environmentForm.reset(wizardData.environmentalFactors);
-    }
-  }, [currentStep, wizardData, vehicleForm, drivingForm, environmentForm]);
+
 
   const handleStartOver = () => {
     setCurrentStep(1);
