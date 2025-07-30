@@ -11,7 +11,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Car, ChevronLeft, ChevronRight, Save, Info, MapPin, Clock, Thermometer } from "lucide-react";
 import { vehicleInfoSchema, drivingConditionsSchema, environmentalFactorsSchema, type VehicleInfo, type DrivingConditions, type EnvironmentalFactors } from "@shared/schema";
 import { getManufacturers, getModels } from "../data/vehicle-database";
-import { OilRecommendationResults } from "./oil-recommendation-results";
+import { OilRecommendationResults } from "@/components/oil-recommendation-results";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -99,6 +99,9 @@ export function VehicleOilWizard() {
       }
     } else if (currentStep === 2) {
       const isValid = await drivingForm.trigger();
+      console.log('Driving form validation result:', isValid);
+      console.log('Form values:', drivingForm.getValues());
+      console.log('Form errors:', drivingForm.formState.errors);
       if (isValid) {
         setWizardData(prev => ({ ...prev, drivingConditions: drivingForm.getValues() }));
         setCurrentStep(3);
