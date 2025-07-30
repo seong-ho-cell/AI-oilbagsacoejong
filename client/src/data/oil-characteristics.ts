@@ -57,6 +57,23 @@ export const oilCharacteristics = {
       { 브랜드: 'Eneos', 제품명: 'Sustina 5W-30', 특징: '일본 JX에너지', 가격: '85,000원', 베이스오일: 'Group III', 첨가제: 'SN 기술' }
     ]
   },
+  '5W-30 디젤': { 
+    점도: '5W-30', 
+    특징: '디젤엔진 전용, HTHS ≥ 3.5', 
+    적합조건: '고출력 디젤, DPF 장착차', 
+    부적합조건: '가솔린 엔진',
+    가격대: '고가',
+    추천브랜드: [
+      { 브랜드: 'Shell', 제품명: 'Helix Ultra ECT C3 5W-30', 특징: 'PurePlus 기반 GTL 기유', 가격: '105,000원', 베이스오일: 'Group III+ (GTL)', 첨가제: 'PurePlus 기술' },
+      { 브랜드: 'Ravenol', 제품명: 'VMP 5W-30', 특징: 'PAO 기유, HTHS > 3.5', 가격: '115,000원', 베이스오일: 'Group IV (PAO)', 첨가제: 'PAO 베이스' },
+      { 브랜드: 'Motul', 제품명: '8100 X-Clean+ 5W-30', 특징: 'ACEA C3, 고온 점도 안정성', 가격: '108,000원', 베이스오일: 'Group IV (PAO)', 첨가제: 'Ester 혼합' },
+      { 브랜드: 'Liqui Moly', 제품명: 'Top Tec 4200 5W-30', 특징: 'VW 전용규격, 점도유지력', 가격: '110,000원', 베이스오일: 'Group IV (PAO)', 첨가제: 'HC 합성기술' },
+      { 브랜드: 'Fuchs', 제품명: 'Titan GT1 Pro C-3 5W-30', 특징: '독일 OEM 순정 채택', 가격: '98,000원', 베이스오일: 'Group III', 첨가제: 'Fuchs 첨가제' },
+      { 브랜드: 'Castrol', 제품명: 'Edge Professional C3 5W-30', 특징: '디젤 DPF 대응', 가격: '102,000원', 베이스오일: 'Group III', 첨가제: 'Titanium FST' },
+      { 브랜드: 'Total', 제품명: 'Quartz INEO MC3 5W-30', 특징: '프랑스 디젤 전문', 가격: '95,000원', 베이스오일: 'Group III', 첨가제: 'ART 기술' },
+      { 브랜드: 'Mobil 1', 제품명: 'ESP Formula 5W-30', 특징: '유럽 디젤차 전용', 가격: '99,000원', 베이스오일: 'Group III', 첨가제: 'PAO 혼합' }
+    ]
+  },
   '5W-40': { 
     특징: '고온안정성 우수', 
     적합조건: '고성능엔진, 고온환경, 심한주행', 

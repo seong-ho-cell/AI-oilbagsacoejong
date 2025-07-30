@@ -104,10 +104,11 @@ The system is designed to be easily deployable to various platforms while mainta
 
 ## Recent Changes
 
-### 2025-01-30: Select 컴포넌트 문제 완전 해결
-- shadcn/ui Select와 react-hook-form 통합 문제 해결
-- `field.name` undefined 오류로 인한 setValue 실패 수정
-- 각 Select 컴포넌트에 정확한 필드명 직접 지정
-- `shouldValidate: true` 옵션으로 실시간 검증 활성화
-- 주행조건 단계의 모든 Select 필드 정상 작동 확인
-- 환경요인 메뉴 완전 한글화 완료
+### 2025-01-30: 디젤 엔진 전용 오일 추천 시스템 완성
+- 디젤 엔진용 5W-30 전용 카테고리 추가 (HTHS ≥ 3.5)
+- Shell Helix Ultra ECT C3, Ravenol VMP, Motul X-Clean+ 등 고급 디젤 오일 추가
+- 베이스 오일 등급 분류 시스템 구축 (Group I~V)
+- GTL(천연가스), PAO, Ester 등 특수 베이스오일 정보 포함
+- 각 브랜드별 베이스오일 등급과 첨가제 기술 상세 표시
+- 디젤 DPF 시스템 보호를 위한 HTHS 점도 유지 추천 로직 적용
+- 유럽 브랜드 제조사 승인 규격 완전 통합 (BMW LL, MB 229.x, VW 50x.00 등)

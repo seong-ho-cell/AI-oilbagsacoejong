@@ -107,6 +107,8 @@ function getOilApprovals(brand: string, manufacturer: string): string[] {
     if (lowerBrand.includes('castrol')) approvals.push('BMW LL-01', 'BMW LL-04');
     if (lowerBrand.includes('shell')) approvals.push('BMW LL-01', 'BMW LL-04');
     if (lowerBrand.includes('liqui moly')) approvals.push('BMW LL-01', 'BMW LL-04', 'BMW LL-12 FE');
+    if (lowerBrand.includes('ravenol')) approvals.push('BMW LL-04');
+    if (lowerBrand.includes('fuchs')) approvals.push('BMW LL-04');
     if (lowerBrand.includes('bmw')) approvals.push('BMW LL-01', 'BMW LL-04', 'BMW LL-12 FE');
   }
   
@@ -115,6 +117,7 @@ function getOilApprovals(brand: string, manufacturer: string): string[] {
     if (lowerBrand.includes('mobil')) approvals.push('MB 229.5', 'MB 229.52');
     if (lowerBrand.includes('castrol')) approvals.push('MB 229.5', 'MB 229.52');
     if (lowerBrand.includes('shell')) approvals.push('MB 229.5', 'MB 229.52');
+    if (lowerBrand.includes('ravenol')) approvals.push('MB 229.52');
     if (lowerBrand.includes('fuchs')) approvals.push('MB 229.5', 'MB 229.52', 'MB 229.71');
     if (lowerBrand.includes('mercedes')) approvals.push('MB 229.5', 'MB 229.52', 'MB 229.71');
   }
@@ -124,7 +127,8 @@ function getOilApprovals(brand: string, manufacturer: string): string[] {
       lowerManufacturer.includes('폭스바겐') || lowerManufacturer.includes('volkswagen')) {
     if (lowerBrand.includes('mobil')) approvals.push('VW 502.00', 'VW 504.00');
     if (lowerBrand.includes('castrol')) approvals.push('VW 502.00', 'VW 504.00', 'VW 508.00');
-    if (lowerBrand.includes('shell')) approvals.push('VW 502.00', 'VW 504.00');
+    if (lowerBrand.includes('shell')) approvals.push('VW 502.00', 'VW 504.00', 'VW 507.00');
+    if (lowerBrand.includes('liqui moly')) approvals.push('VW 504.00', 'VW 507.00');
     if (lowerBrand.includes('audi')) approvals.push('VW 502.00', 'VW 504.00', 'VW 508.00');
   }
   
@@ -152,8 +156,16 @@ export function generateOilRecommendation(
   let recommendedViscosity = baseOil;
   let oilType = '완전 합성 오일';
   
-  // Adjust based on driving conditions
-  if (drivingConditions.annualMileage === 'high' || drivingConditions.annualMileage === 'very-high') {
+  // Adjust based on engine type and driving conditions
+  if (vehicleInfo.engineType === 'diesel') {
+    // 디젤 엔진의 경우 HTHS 3.5 이상 필요
+    if (baseOil === '5W-30') {
+      recommendedViscosity = '5W-30 디젤';
+    } else if (baseOil === '0W-30') {
+      recommendedViscosity = '5W-30 디젤';
+    }
+    oilType = '완전 합성 오일';
+  } else if (drivingConditions.annualMileage === 'high' || drivingConditions.annualMileage === 'very-high') {
     if (baseOil === '5W-30') {
       recommendedViscosity = '5W-40'; // Higher viscosity for high mileage
     }
@@ -252,7 +264,8 @@ export function generateOilRecommendation(
     `${vehicleInfo.manufacturer} ${vehicleInfo.model}의 ${vehicleFactorMessages[vehicleInfo.engineType] || vehicleInfo.engineType} 엔진은 특별한 보호가 필요합니다`,
     `제조사에서 권장하는 기본 점도는 ${baseOil}입니다`,
     `${vehicleInfo.hasTurbo ? '터보차지드 엔진으로 고온 환경에서 우수한 보호성능' : '자연흡기 엔진으로 안정적인 윤활성능'}이 요구됩니다`,
-    `${vehicleInfo.displacement}L 배기량에 최적화된 오일 특성을 고려했습니다`
+    `${vehicleInfo.displacement}L 배기량에 최적화된 오일 특성을 고려했습니다`,
+    `${vehicleInfo.engineType === 'diesel' ? 'DPF 시스템 보호를 위해 HTHS ≥ 3.5 점도 유지가 필요합니다' : '가솔린 엔진에 최적화된 첨가제 패키지를 선택했습니다'}`
   ];
   
   const drivingFactors = [
