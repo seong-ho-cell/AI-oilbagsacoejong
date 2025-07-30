@@ -100,6 +100,9 @@ export function VehicleOilWizard() {
       }
     } else if (currentStep === 2) {
       const isValid = await drivingForm.trigger();
+      console.log('Driving form validation:', isValid);
+      console.log('Driving form values:', drivingForm.getValues());
+      console.log('Driving form errors:', drivingForm.formState.errors);
       if (isValid) {
         const drivingData = drivingForm.getValues();
         setWizardData(prev => ({ ...prev, drivingConditions: drivingData }));
