@@ -1,0 +1,808 @@
+import { useState, useEffect } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Car, ChevronLeft, ChevronRight, Save, Info, MapPin, Clock, Thermometer } from "lucide-react";
+import { vehicleInfoSchema, drivingConditionsSchema, environmentalFactorsSchema, type VehicleInfo, type DrivingConditions, type EnvironmentalFactors } from "@shared/schema";
+import { getManufacturers, getModels } from "../data/vehicle-database";
+import { OilRecommendationResults } from "@/components/oil-recommendation-results";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+
+interface WizardData {
+  vehicleInfo: VehicleInfo;
+  drivingConditions: DrivingConditions;
+  environmentalFactors: EnvironmentalFactors;
+}
+
+export function VehicleOilWizard() {
+  const [currentStep, setCurrentStep] = useState(1);
+  const [wizardData, setWizardData] = useState<Partial<WizardData>>({});
+  const [recommendationResult, setRecommendationResult] = useState(null);
+  const { toast } = useToast();
+
+  const generateRecommendation = useMutation({
+    mutationFn: async (data: WizardData) => {
+      const response = await apiRequest("POST", "/api/recommendations", data);
+      return response.json();
+    },
+    onSuccess: (data) => {
+      setRecommendationResult(data);
+      setCurrentStep(4);
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: "Failed to generate recommendation. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const vehicleForm = useForm<VehicleInfo>({
+    resolver: zodResolver(vehicleInfoSchema),
+    defaultValues: wizardData.vehicleInfo || {
+      manufacturer: "",
+      model: "",
+      year: "",
+      engineType: "",
+      displacement: "",
+      hasTurbo: false,
+      currentOil: "",
+    },
+  });
+
+  const drivingForm = useForm<DrivingConditions>({
+    resolver: zodResolver(drivingConditionsSchema),
+    defaultValues: wizardData.drivingConditions || {
+      annualMileage: "",
+      drivingPattern: "",
+      trafficFrequency: "",
+      aggressiveDrivingFrequency: "",
+      highwayRatio: "",
+      shortTripFrequency: "",
+    },
+  });
+
+  const environmentForm = useForm<EnvironmentalFactors>({
+    resolver: zodResolver(environmentalFactorsSchema),
+    defaultValues: {
+      region: "",
+      seasonalCharacteristics: "",
+      parkingEnvironment: "",
+      maintenanceInterval: "",
+      oilPreference: "",
+      budgetLevel: "",
+    },
+  });
+
+  const manufacturers = getManufacturers();
+  const selectedManufacturer = vehicleForm.watch("manufacturer");
+  const models = selectedManufacturer ? getModels(selectedManufacturer) : [];
+
+  const progress = (currentStep / 4) * 100;
+  const stepTitles = ["차량 정보", "주행 조건", "환경 요인", "추천 결과"];
+
+  const handleNext = async () => {
+    if (currentStep === 1) {
+      const isValid = await vehicleForm.trigger();
+      if (isValid) {
+        const vehicleData = vehicleForm.getValues();
+        setWizardData(prev => ({ ...prev, vehicleInfo: vehicleData }));
+        setCurrentStep(2);
+      }
+    } else if (currentStep === 2) {
+      // 모든 필드 값을 강제로 다시 설정
+      const currentValues = drivingForm.getValues();
+      console.log('Before validation - current values:', currentValues);
+      
+      // 각 필드를 명시적으로 재설정
+      Object.keys(currentValues).forEach(key => {
+        const value = currentValues[key as keyof typeof currentValues];
+        if (value) {
+          drivingForm.setValue(key as keyof typeof currentValues, value, { shouldValidate: true });
+        }
+      });
+
+      const isValid = await drivingForm.trigger();
+      console.log('Driving form validation:', isValid);
+      console.log('Driving form values:', drivingForm.getValues());
+      console.log('Driving form errors:', drivingForm.formState.errors);
+      if (isValid) {
+        const drivingData = drivingForm.getValues();
+        setWizardData(prev => ({ ...prev, drivingConditions: drivingData }));
+        setCurrentStep(3);
+      }
+    } else if (currentStep === 3) {
+      const isValid = await environmentForm.trigger();
+      if (isValid) {
+        const envData = environmentForm.getValues();
+        const completeData = {
+          vehicleInfo: wizardData.vehicleInfo,
+          drivingConditions: wizardData.drivingConditions,
+          environmentalFactors: envData,
+        } as WizardData;
+        setWizardData(completeData);
+        generateRecommendation.mutate(completeData);
+      }
+    }
+  };
+
+  const handlePrevious = () => {
+    if (currentStep > 1) {
+      setCurrentStep(currentStep - 1);
+    }
+  };
+
+
+
+  const handleStartOver = () => {
+    setCurrentStep(1);
+    setWizardData({});
+    setRecommendationResult(null);
+    vehicleForm.reset();
+    drivingForm.reset();
+    environmentForm.reset();
+  };
+
+  const renderStepContent = () => {
+    switch (currentStep) {
+      case 1:
+        return (
+          <div className="space-y-6">
+            <div className="mb-6">
+              <h2 className="text-2xl font-bold text-slate-800 mb-2">차량 정보</h2>
+              <p className="text-slate-600">정확한 오일 추천을 위해 차량 정보를 입력해 주세요</p>
+            </div>
+
+            <Form {...vehicleForm}>
+              <form className="space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <FormField
+                    control={vehicleForm.control}
+                    name="manufacturer"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>제조사</FormLabel>
+                        <Select onValueChange={(value) => { console.log("교통체증:", value); field.onChange(value); drivingForm.setValue("trafficFrequency", value); field.onChange(value); environmentForm.setValue(field.name, value); }} value={field.value || ""}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="제조사 선택" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            {manufacturers.map((manufacturer) => (
+                              <SelectItem key={manufacturer} value={manufacturer}>
+                                {manufacturer}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={vehicleForm.control}
+                    name="model"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>모델</FormLabel>
+                        <Select onValueChange={(value) => { console.log("교통체증:", value); field.onChange(value); drivingForm.setValue("trafficFrequency", value); field.onChange(value); environmentForm.setValue(field.name, value); }} value={field.value || ""} disabled={!selectedManufacturer}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder={selectedManufacturer ? "모델 선택" : "먼저 제조사를 선택하세요"} />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            {models.map((model) => (
+                              <SelectItem key={model} value={model}>
+                                {model}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={vehicleForm.control}
+                    name="year"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>연식</FormLabel>
+                        <Select onValueChange={(value) => { console.log("교통체증:", value); field.onChange(value); drivingForm.setValue("trafficFrequency", value); field.onChange(value); environmentForm.setValue(field.name, value); }} value={field.value || ""}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="연식 선택" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            {Array.from({ length: 15 }, (_, i) => 2024 - i).map((year) => (
+                              <SelectItem key={year} value={year.toString()}>
+                                {year}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={vehicleForm.control}
+                    name="engineType"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>엔진 타입</FormLabel>
+                        <Select onValueChange={(value) => { console.log("교통체증:", value); field.onChange(value); drivingForm.setValue("trafficFrequency", value); field.onChange(value); environmentForm.setValue(field.name, value); }} value={field.value || ""}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="엔진 타입 선택" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="gasoline">가솔린</SelectItem>
+                            <SelectItem value="diesel">디젤</SelectItem>
+                            <SelectItem value="hybrid">하이브리드</SelectItem>
+                            <SelectItem value="electric">전기</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={vehicleForm.control}
+                    name="displacement"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>배기량 (L)</FormLabel>
+                        <FormControl>
+                          <Input placeholder="예: 2.0" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={vehicleForm.control}
+                    name="currentOil"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>현재 사용 오일 점도</FormLabel>
+                        <Select onValueChange={(value) => { console.log("교통체증:", value); field.onChange(value); drivingForm.setValue("trafficFrequency", value); field.onChange(value); environmentForm.setValue(field.name, value); }} value={field.value || ""}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="현재 오일 점도 선택" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="0W-16">0W-16</SelectItem>
+                            <SelectItem value="0W-20">0W-20</SelectItem>
+                            <SelectItem value="0W-30">0W-30</SelectItem>
+                            <SelectItem value="5W-20">5W-20</SelectItem>
+                            <SelectItem value="5W-30">5W-30</SelectItem>
+                            <SelectItem value="5W-40">5W-40</SelectItem>
+                            <SelectItem value="10W-30">10W-30</SelectItem>
+                            <SelectItem value="10W-40">10W-40</SelectItem>
+                            <SelectItem value="15W-40">15W-40</SelectItem>
+                            <SelectItem value="20W-50">20W-50</SelectItem>
+                            <SelectItem value="모름">모름/처음 교체</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                <FormField
+                  control={vehicleForm.control}
+                  name="hasTurbo"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                      <FormControl>
+                        <Checkbox
+                          checked={field.value}
+                          onCheckedChange={field.onChange}
+                        />
+                      </FormControl>
+                      <div className="space-y-1 leading-none">
+                        <FormLabel>터보 엔진</FormLabel>
+                      </div>
+                    </FormItem>
+                  )}
+                />
+              </form>
+            </Form>
+
+            <Card className="p-6 bg-slate-50 border-slate-200">
+              <div className="flex items-start space-x-4">
+                <div className="bg-blue-100 p-3 rounded-lg">
+                  <Info className="h-5 w-5 text-blue-600" />
+                </div>
+                <div>
+                  <h3 className="font-semibold text-slate-800 mb-2">차량 정보 입력 팁</h3>
+                  <ul className="text-sm text-slate-600 space-y-1">
+                    <li>• 정확한 엔진 사양은 차량 매뉴얼을 확인하세요</li>
+                    <li>• 차대번호(VIN) 조회로 상세 차량 정보를 확인할 수 있습니다</li>
+                    <li>• 현재 사용 오일 정보는 교체 추천에 도움이 됩니다</li>
+                  </ul>
+                </div>
+              </div>
+            </Card>
+          </div>
+        );
+
+      case 2:
+        return (
+          <div className="space-y-6">
+            <div className="mb-6">
+              <h2 className="text-2xl font-bold text-slate-800 mb-2">주행 조건</h2>
+              <p className="text-slate-600">최적의 오일 선택을 위해 주행 패턴을 알려주세요</p>
+            </div>
+
+            <Form {...drivingForm}>
+              <form className="space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <FormField
+                    control={drivingForm.control}
+                    name="annualMileage"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>연간 주행거리</FormLabel>
+                        <Select 
+                          onValueChange={(value) => {
+                            console.log('연간주행거리 선택:', value);
+                            field.onChange(value); environmentForm.setValue(field.name, value);
+                            drivingForm.setValue('annualMileage', value);
+                          }} 
+                          value={field.value || ""}
+                        >
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="주행거리 범위 선택" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="low">적음 (0-10,000 km)</SelectItem>
+                            <SelectItem value="normal">보통 (10,000-20,000 km)</SelectItem>
+                            <SelectItem value="high">많음 (20,000-30,000 km)</SelectItem>
+                            <SelectItem value="very-high">매우 많음 (30,000+ km)</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={drivingForm.control}
+                    name="drivingPattern"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>주요 주행 패턴</FormLabel>
+                        <Select onValueChange={(value) => { console.log("교통체증:", value); field.onChange(value); drivingForm.setValue("trafficFrequency", value); field.onChange(value); environmentForm.setValue(field.name, value); }} value={field.value || ""}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="주행 패턴 선택" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="city">도심 주행</SelectItem>
+                            <SelectItem value="highway">고속도로 주행</SelectItem>
+                            <SelectItem value="mixed">혼합 주행</SelectItem>
+                            <SelectItem value="performance">스포츠 주행</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={drivingForm.control}
+                    name="trafficFrequency"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>교통 체증 빈도</FormLabel>
+                        <Select onValueChange={(value) => { console.log("교통체증:", value); field.onChange(value); drivingForm.setValue("trafficFrequency", value); field.onChange(value); environmentForm.setValue(field.name, value); }} value={field.value || ""}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="체증 빈도 선택" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="rare">거의 없음</SelectItem>
+                            <SelectItem value="occasional">가끔</SelectItem>
+                            <SelectItem value="frequent">자주</SelectItem>
+                            <SelectItem value="heavy">매일 심함</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={drivingForm.control}
+                    name="highwayRatio"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>고속도로 주행 비율</FormLabel>
+                        <Select onValueChange={(value) => { console.log("교통체증:", value); field.onChange(value); drivingForm.setValue("trafficFrequency", value); field.onChange(value); environmentForm.setValue(field.name, value); }} value={field.value || ""}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="비율 선택" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="low">25% 미만</SelectItem>
+                            <SelectItem value="medium">25-50%</SelectItem>
+                            <SelectItem value="high">50-75%</SelectItem>
+                            <SelectItem value="very-high">75% 이상</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={drivingForm.control}
+                    name="shortTripFrequency"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>단거리 주행 빈도</FormLabel>
+                        <Select onValueChange={(value) => { console.log("교통체증:", value); field.onChange(value); drivingForm.setValue("trafficFrequency", value); field.onChange(value); environmentForm.setValue(field.name, value); }} value={field.value || ""}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="단거리 주행 빈도 선택" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="rare">거의 없음 (20km 이상 주행)</SelectItem>
+                            <SelectItem value="occasional">가끔 단거리</SelectItem>
+                            <SelectItem value="frequent">자주 단거리</SelectItem>
+                            <SelectItem value="mostly">대부분 단거리 (10km 미만)</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={drivingForm.control}
+                    name="aggressiveDrivingFrequency"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>과격한 운전 빈도</FormLabel>
+                        <Select onValueChange={(value) => { console.log("교통체증:", value); field.onChange(value); drivingForm.setValue("trafficFrequency", value); field.onChange(value); environmentForm.setValue(field.name, value); }} value={field.value || ""}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="과격한 운전 빈도 선택" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="never">전혀 하지 않음</SelectItem>
+                            <SelectItem value="rarely">거의 하지 않음</SelectItem>
+                            <SelectItem value="occasionally">가끔</SelectItem>
+                            <SelectItem value="frequently">자주</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+              </form>
+            </Form>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <Card className="p-6 bg-blue-50 border-blue-200">
+                <div className="flex items-start space-x-4">
+                  <div className="bg-blue-200 p-2 rounded-lg">
+                    <MapPin className="h-5 w-5 text-blue-600" />
+                  </div>
+                  <div>
+                    <h3 className="font-semibold text-slate-800 mb-2">고속도로 주행</h3>
+                    <p className="text-sm text-slate-600">일정한 속도로 주행하여 엔진오일 수명에 유리합니다</p>
+                  </div>
+                </div>
+              </Card>
+              <Card className="p-6 bg-amber-50 border-amber-200">
+                <div className="flex items-start space-x-4">
+                  <div className="bg-amber-200 p-2 rounded-lg">
+                    <Car className="h-5 w-5 text-amber-600" />
+                  </div>
+                  <div>
+                    <h3 className="font-semibold text-slate-800 mb-2">시내 주행</h3>
+                    <p className="text-sm text-slate-600">정차와 출발이 잦아 오일 교체 주기가 짧아집니다</p>
+                  </div>
+                </div>
+              </Card>
+            </div>
+          </div>
+        );
+
+      case 3:
+        return (
+          <div className="space-y-6">
+            <div className="mb-6">
+              <h2 className="text-2xl font-bold text-slate-800 mb-2">환경 요인</h2>
+              <p className="text-slate-600">오일 성능에 영향을 주는 환경 조건들</p>
+            </div>
+
+            <Form {...environmentForm}>
+              <form className="space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <FormField
+                    control={environmentForm.control}
+                    name="region"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>기후 지역</FormLabel>
+                        <Select onValueChange={(value) => { console.log("교통체증:", value); field.onChange(value); drivingForm.setValue("trafficFrequency", value); field.onChange(value); environmentForm.setValue(field.name, value); }} value={field.value || ""}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="지역 선택" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="temperate">온대 기후</SelectItem>
+                            <SelectItem value="cold">한랭 기후</SelectItem>
+                            <SelectItem value="hot">고온 건조 기후</SelectItem>
+                            <SelectItem value="tropical">열대 습윤 기후</SelectItem>
+                            <SelectItem value="variable">사계절 변화 기후</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={environmentForm.control}
+                    name="seasonalCharacteristics"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>계절별 온도 범위</FormLabel>
+                        <Select onValueChange={(value) => { console.log("교통체증:", value); field.onChange(value); drivingForm.setValue("trafficFrequency", value); field.onChange(value); environmentForm.setValue(field.name, value); }} value={field.value || ""}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="온도 범위 선택" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="mild">온화함 (-10°C ~ 30°C)</SelectItem>
+                            <SelectItem value="moderate">보통 (-20°C ~ 35°C)</SelectItem>
+                            <SelectItem value="extreme">극한 (-30°C ~ 40°C+)</SelectItem>
+                            <SelectItem value="hot">고온 (10°C ~ 45°C+)</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={environmentForm.control}
+                    name="parkingEnvironment"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>주차 환경</FormLabel>
+                        <Select onValueChange={(value) => { console.log("교통체증:", value); field.onChange(value); drivingForm.setValue("trafficFrequency", value); field.onChange(value); environmentForm.setValue(field.name, value); }} value={field.value || ""}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="주차 환경 선택" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="garage">실내 차고지</SelectItem>
+                            <SelectItem value="covered">지붕 있는 주차장</SelectItem>
+                            <SelectItem value="outdoor">실외 주차장</SelectItem>
+                            <SelectItem value="street">노상 주차</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={environmentForm.control}
+                    name="maintenanceInterval"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>정비 주기 선호도</FormLabel>
+                        <Select onValueChange={(value) => { console.log("교통체증:", value); field.onChange(value); drivingForm.setValue("trafficFrequency", value); field.onChange(value); environmentForm.setValue(field.name, value); }} value={field.value || ""}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="정비 주기 선택" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="standard">표준 (10,000-15,000 km)</SelectItem>
+                            <SelectItem value="extended">연장 (15,000-20,000 km)</SelectItem>
+                            <SelectItem value="severe">혹독한 조건 (5,000-10,000 km)</SelectItem>
+                            <SelectItem value="manufacturer">제조사 권장</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={environmentForm.control}
+                    name="oilPreference"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>오일 타입 선호도</FormLabel>
+                        <Select onValueChange={(value) => { console.log("교통체증:", value); field.onChange(value); drivingForm.setValue("trafficFrequency", value); field.onChange(value); environmentForm.setValue(field.name, value); }} value={field.value || ""}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="오일 타입 선택" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="conventional">일반 오일</SelectItem>
+                            <SelectItem value="synthetic-blend">세미 합성 오일</SelectItem>
+                            <SelectItem value="full-synthetic">완전 합성 오일</SelectItem>
+                            <SelectItem value="high-mileage">고주행 오일</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={environmentForm.control}
+                    name="budgetLevel"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>예산 수준</FormLabel>
+                        <Select onValueChange={(value) => { console.log("교통체증:", value); field.onChange(value); drivingForm.setValue("trafficFrequency", value); field.onChange(value); environmentForm.setValue(field.name, value); }} value={field.value || ""}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="예산 수준 선택" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="economy">경제형</SelectItem>
+                            <SelectItem value="standard">표준형</SelectItem>
+                            <SelectItem value="premium">프리미엄</SelectItem>
+                            <SelectItem value="no-limit">고성능/예산 무관</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+              </form>
+            </Form>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <Card className="p-4 bg-blue-50 border-blue-200 text-center">
+                <div className="bg-blue-100 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3">
+                  <Thermometer className="h-6 w-6 text-blue-600" />
+                </div>
+                <h3 className="font-semibold text-slate-800 mb-1">Temperature Range</h3>
+                <p className="text-xs text-slate-600">Affects oil viscosity selection</p>
+              </Card>
+              <Card className="p-4 bg-green-50 border-green-200 text-center">
+                <div className="bg-green-100 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3">
+                  <Car className="h-6 w-6 text-green-600" />
+                </div>
+                <h3 className="font-semibold text-slate-800 mb-1">Parking</h3>
+                <p className="text-xs text-slate-600">Influences oil degradation rate</p>
+              </Card>
+              <Card className="p-4 bg-amber-50 border-amber-200 text-center">
+                <div className="bg-amber-100 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3">
+                  <Clock className="h-6 w-6 text-amber-600" />
+                </div>
+                <h3 className="font-semibold text-slate-800 mb-1">Maintenance</h3>
+                <p className="text-xs text-slate-600">Determines service intervals</p>
+              </Card>
+            </div>
+          </div>
+        );
+
+      case 4:
+        return <OilRecommendationResults recommendation={recommendationResult} onStartOver={handleStartOver} />;
+
+      default:
+        return null;
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-50">
+      {/* Header */}
+      <header className="bg-white shadow-sm border-b border-gray-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-3">
+              <div className="bg-blue-600 p-2 rounded-lg">
+                <Car className="h-6 w-6 text-white" />
+              </div>
+              <div>
+                <h1 className="text-xl font-bold text-slate-800">차량 오일 추천 시스템</h1>
+                <p className="text-sm text-slate-600">전문적인 자동차 서비스 솔루션</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Progress Bar */}
+        <div className="mb-8">
+          <div className="flex items-center justify-between mb-4">
+            <span className="text-sm font-medium text-blue-600">단계 {currentStep} / 4</span>
+            <span className="text-sm text-slate-600">{stepTitles[currentStep - 1]}</span>
+          </div>
+          <Progress value={progress} className="h-2" />
+          <div className="flex justify-between mt-2 text-xs text-slate-600">
+            <span className={currentStep >= 1 ? "text-blue-600 font-medium" : ""}>차량 정보</span>
+            <span className={currentStep >= 2 ? "text-blue-600 font-medium" : ""}>주행 조건</span>
+            <span className={currentStep >= 3 ? "text-blue-600 font-medium" : ""}>환경 요인</span>
+            <span className={currentStep >= 4 ? "text-blue-600 font-medium" : ""}>추천 결과</span>
+          </div>
+        </div>
+
+        {/* Step Content Container */}
+        <Card className="overflow-hidden">
+          <CardContent className="p-8">
+            {renderStepContent()}
+          </CardContent>
+
+          {/* Navigation Buttons */}
+          {currentStep < 4 && (
+            <div className="px-8 py-6 bg-gray-50 border-t border-gray-200 flex justify-between">
+              <Button
+                variant="outline"
+                onClick={handlePrevious}
+                disabled={currentStep === 1}
+              >
+                <ChevronLeft className="h-4 w-4 mr-2" />
+                이전
+              </Button>
+              <div className="flex space-x-3">
+                <Button variant="outline">
+                  <Save className="h-4 w-4 mr-2" />
+                  임시저장
+                </Button>
+                <Button 
+                  onClick={handleNext}
+                  disabled={generateRecommendation.isPending}
+                >
+                  {generateRecommendation.isPending ? "추천 생성 중..." : currentStep === 3 ? "추천 생성" : "다음"}
+                  {!generateRecommendation.isPending && <ChevronRight className="h-4 w-4 ml-2" />}
+                </Button>
+              </div>
+            </div>
+          )}
+        </Card>
+      </main>
+    </div>
+  );
+}
