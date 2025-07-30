@@ -83,51 +83,9 @@ export function VehicleOilWizard() {
     },
   });
 
-  // 단계별 데이터 복원
-  useEffect(() => {
-    if (currentStep === 1 && wizardData.vehicleInfo && Object.keys(wizardData.vehicleInfo).length > 0) {
-      vehicleForm.reset(wizardData.vehicleInfo);
-    }
-  }, [currentStep]);
-
-  useEffect(() => {
-    if (currentStep === 2 && wizardData.drivingConditions && Object.keys(wizardData.drivingConditions).length > 0) {
-      drivingForm.reset(wizardData.drivingConditions);
-    }
-  }, [currentStep]);
-
-  useEffect(() => {
-    if (currentStep === 3 && wizardData.environmentalFactors && Object.keys(wizardData.environmentalFactors).length > 0) {
-      environmentForm.reset(wizardData.environmentalFactors);
-    }
-  }, [currentStep]);
-
   const manufacturers = getManufacturers();
   const selectedManufacturer = vehicleForm.watch("manufacturer");
   const models = selectedManufacturer ? getModels(selectedManufacturer) : [];
-
-  // 실시간 데이터 저장 (단계별로만)
-  const vehicleData = vehicleForm.watch();
-  const drivingData = drivingForm.watch();
-  const environmentData = environmentForm.watch();
-
-  useEffect(() => {
-    if (currentStep === 1 && (vehicleData.manufacturer || vehicleData.model || vehicleData.year)) {
-      setWizardData(prev => ({ ...prev, vehicleInfo: vehicleData }));
-    }
-  }, [vehicleData, currentStep]);
-
-  useEffect(() => {
-    if (currentStep === 2 && (drivingData.annualMileage || drivingData.drivingPattern || drivingData.trafficFrequency)) {
-      setWizardData(prev => ({ ...prev, drivingConditions: drivingData }));
-    }
-  }, [drivingData, currentStep]);
-
-  useEffect(() => {
-    if (currentStep === 3 && (environmentData.region || environmentData.seasonalCharacteristics || environmentData.maintenanceInterval)) {
-      setWizardData(prev => ({ ...prev, environmentalFactors: environmentData }));
-    }
-  }, [environmentData, currentStep]);
 
   const progress = (currentStep / 4) * 100;
   const stepTitles = ["차량 정보", "주행 조건", "환경 요인", "추천 결과"];
@@ -136,21 +94,27 @@ export function VehicleOilWizard() {
     if (currentStep === 1) {
       const isValid = await vehicleForm.trigger();
       if (isValid) {
+        const vehicleData = vehicleForm.getValues();
+        setWizardData(prev => ({ ...prev, vehicleInfo: vehicleData }));
         setCurrentStep(2);
       }
     } else if (currentStep === 2) {
       const isValid = await drivingForm.trigger();
       if (isValid) {
+        const drivingData = drivingForm.getValues();
+        setWizardData(prev => ({ ...prev, drivingConditions: drivingData }));
         setCurrentStep(3);
       }
     } else if (currentStep === 3) {
       const isValid = await environmentForm.trigger();
       if (isValid) {
+        const envData = environmentForm.getValues();
         const completeData = {
-          vehicleInfo: wizardData.vehicleInfo || vehicleForm.getValues(),
-          drivingConditions: wizardData.drivingConditions || drivingForm.getValues(),
-          environmentalFactors: wizardData.environmentalFactors || environmentForm.getValues(),
+          vehicleInfo: wizardData.vehicleInfo,
+          drivingConditions: wizardData.drivingConditions,
+          environmentalFactors: envData,
         } as WizardData;
+        setWizardData(completeData);
         generateRecommendation.mutate(completeData);
       }
     }
@@ -161,6 +125,17 @@ export function VehicleOilWizard() {
       setCurrentStep(currentStep - 1);
     }
   };
+
+  // 단계별 데이터 복원
+  useEffect(() => {
+    if (currentStep === 1 && wizardData.vehicleInfo) {
+      vehicleForm.reset(wizardData.vehicleInfo);
+    } else if (currentStep === 2 && wizardData.drivingConditions) {
+      drivingForm.reset(wizardData.drivingConditions);
+    } else if (currentStep === 3 && wizardData.environmentalFactors) {
+      environmentForm.reset(wizardData.environmentalFactors);
+    }
+  }, [currentStep, wizardData, vehicleForm, drivingForm, environmentForm]);
 
   const handleStartOver = () => {
     setCurrentStep(1);
@@ -383,7 +358,7 @@ export function VehicleOilWizard() {
                     name="annualMileage"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>연간 주행거리 (현재: {field.value || "선택안됨"})</FormLabel>
+                        <FormLabel>연간 주행거리</FormLabel>
                         <Select onValueChange={field.onChange} value={field.value || ""}>
                           <FormControl>
                             <SelectTrigger>
