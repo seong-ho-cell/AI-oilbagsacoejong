@@ -57,19 +57,20 @@ export function VehicleOilWizard() {
       hasTurbo: false,
       currentOil: "",
     },
+    mode: "onChange",
   });
 
   const drivingForm = useForm<DrivingConditions>({
     resolver: zodResolver(drivingConditionsSchema),
-    defaultValues: {
+    defaultValues: wizardData.drivingConditions || {
       annualMileage: "",
       drivingPattern: "",
       trafficFrequency: "",
       aggressiveDrivingFrequency: "",
       highwayRatio: "",
       shortTripFrequency: "",
-      ...wizardData.drivingConditions,
     },
+    mode: "onChange",
   });
 
   const environmentForm = useForm<EnvironmentalFactors>({
@@ -82,6 +83,7 @@ export function VehicleOilWizard() {
       oilPreference: "",
       budgetLevel: "",
     },
+    mode: "onChange",
   });
 
   const manufacturers = getManufacturers();
@@ -100,9 +102,6 @@ export function VehicleOilWizard() {
       }
     } else if (currentStep === 2) {
       const isValid = await drivingForm.trigger();
-      console.log('Driving form validation result:', isValid);
-      console.log('Form values:', drivingForm.getValues());
-      console.log('Form errors:', drivingForm.formState.errors);
       if (isValid) {
         setWizardData(prev => ({ ...prev, drivingConditions: drivingForm.getValues() }));
         setCurrentStep(3);
@@ -211,7 +210,7 @@ export function VehicleOilWizard() {
                               <SelectValue placeholder="연식 선택" />
                             </SelectTrigger>
                           </FormControl>
-                          <SelectContent>
+                          <SelectContent className="max-h-60 overflow-y-auto">
                             {Array.from({ length: 15 }, (_, i) => 2024 - i).map((year) => (
                               <SelectItem key={year} value={year.toString()}>
                                 {year}
