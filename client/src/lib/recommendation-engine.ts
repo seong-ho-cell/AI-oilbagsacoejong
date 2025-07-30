@@ -113,17 +113,44 @@ export function generateOilRecommendation(
     estimatedCost = '110,000-140,000원';
   }
   
-  // Generate reasoning
+  // Generate Korean reasoning
+  const vehicleFactorMessages: { [key: string]: string } = {
+    'gasoline': '가솔린',
+    'diesel': '디젤',
+    'hybrid': '하이브리드'
+  };
+  
+  const drivingPatternMessages: { [key: string]: string } = {
+    'city': '도심형',
+    'highway': '고속도로형', 
+    'mixed': '복합형',
+    'performance': '고성능형'
+  };
+  
+  const trafficMessages: { [key: string]: string } = {
+    'heavy': '심한 교통체증',
+    'moderate': '보통 교통체증',
+    'light': '가벼운 교통체증',
+    'occasional': '가끔 교통체증'
+  };
+  
+  const climateMessages: { [key: string]: string } = {
+    'hot': '더운 기후',
+    'cold': '추운 기후', 
+    'moderate': '온화한 기후',
+    'variable': '변화하는 기후'
+  };
+
   const vehicleFactors = [
-    `${vehicleInfo.engineType} 엔진은 특별한 보호가 필요합니다`,
+    `${vehicleFactorMessages[vehicleInfo.engineType] || vehicleInfo.engineType} 엔진은 특별한 보호가 필요합니다`,
     `제조사 사양은 ${baseOil} 점도를 권장합니다`,
-    `${vehicleInfo.hasTurbo ? '터보차지' : '자연흡기'} 엔진 특성이 고려되었습니다`
+    `${vehicleInfo.hasTurbo ? '터보차지드' : '자연흡기'} 엔진 특성이 고려되었습니다`
   ];
   
   const drivingFactors = [
-    `${drivingConditions.drivingPattern} 주행 패턴에 적합한 교환 주기입니다`,
-    `${drivingConditions.trafficFrequency} 교통 환경이 오일 스트레스 수준에 영향을 줍니다`,
-    `${environmentalFactors.seasonalCharacteristics} 기후가 점도 선택을 지원합니다`
+    `${drivingPatternMessages[drivingConditions.drivingPattern] || drivingConditions.drivingPattern} 주행 패턴에 적합한 교환 주기입니다`,
+    `${trafficMessages[drivingConditions.trafficFrequency] || drivingConditions.trafficFrequency} 환경이 오일 스트레스 수준에 영향을 줍니다`,
+    `${climateMessages[environmentalFactors.seasonalCharacteristics] || environmentalFactors.seasonalCharacteristics}가 점도 선택을 지원합니다`
   ];
   
   return {
@@ -132,9 +159,10 @@ export function generateOilRecommendation(
       type: oilType,
       apiRating: 'SP',
       aceaRating: 'A3/B4',
-      brands: recommendedBrands.slice(0, 3).map(brand => ({
+      brands: recommendedBrands.map(brand => ({
         brand: brand.브랜드,
         product: brand.제품명,
+        price: brand.가격,
         rating: 5
       })),
       capacity,
@@ -148,7 +176,7 @@ export function generateOilRecommendation(
         type: '경제형 옵션',
         viscosity: baseOil,
         oilType: '세미 합성 오일',
-        brands: ['발볼린 맥스라이프'],
+        brands: ['Valvoline MaxLife ' + baseOil, 'SK ZIC A+ ' + baseOil, 'S-Oil Seven ' + baseOil],
         interval: '7,500 km',
         estimatedCost: '45,000-65,000원',
         matchPercentage: 85
@@ -157,9 +185,9 @@ export function generateOilRecommendation(
         type: '고성능 옵션',
         viscosity: recommendedViscosity === '5W-30' ? '0W-30' : '0W-40',
         oilType: '완전 합성 오일',
-        brands: ['모빌1 익스텐디드'],
+        brands: ['Mobil 1 Extended Performance', 'Castrol Edge Titanium', 'Liqui Moly Top Tec'],
         interval: '15,000 km',
-        estimatedCost: '110,000-140,000원',
+        estimatedCost: '105,000-140,000원',
         matchPercentage: 95
       }
     ],

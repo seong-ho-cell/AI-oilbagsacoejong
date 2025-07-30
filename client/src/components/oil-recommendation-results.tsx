@@ -13,6 +13,7 @@ interface RecommendationData {
       brands: Array<{
         brand: string;
         product: string;
+        price: string;
         rating: number;
       }>;
       capacity: string;
@@ -127,11 +128,15 @@ export function OilRecommendationResults({ recommendation, onStartOver }: OilRec
                 <h4 className="font-semibold text-slate-800 mb-2">추천 브랜드</h4>
                 <div className="space-y-2">
                   {primary.brands.map((brand, index) => (
-                    <div key={index} className="flex items-center justify-between p-2 bg-gray-50 rounded">
-                      <span className="text-sm font-medium">{brand.product}</span>
-                      <div className="flex">
-                        {renderStars(brand.rating)}
+                    <div key={index} className="p-3 bg-gray-50 rounded-lg border">
+                      <div className="flex items-center justify-between mb-1">
+                        <span className="text-sm font-medium text-slate-800">{brand.brand}</span>
+                        <div className="flex">
+                          {renderStars(brand.rating)}
+                        </div>
                       </div>
+                      <div className="text-xs text-slate-600 mb-1">{brand.product}</div>
+                      <div className="text-sm font-semibold text-green-600">{brand.price}</div>
                     </div>
                   ))}
                 </div>
