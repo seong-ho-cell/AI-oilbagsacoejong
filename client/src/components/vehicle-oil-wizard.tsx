@@ -552,11 +552,11 @@ export function VehicleOilWizard() {
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            <SelectItem value="temperate">온대</SelectItem>
-                            <SelectItem value="cold">한랭/극지</SelectItem>
-                            <SelectItem value="hot">고온/사막</SelectItem>
-                            <SelectItem value="tropical">열대/습윤</SelectItem>
-                            <SelectItem value="variable">사계절 변화</SelectItem>
+                            <SelectItem value="temperate">온대 기후</SelectItem>
+                            <SelectItem value="cold">한랭 기후</SelectItem>
+                            <SelectItem value="hot">고온 건조 기후</SelectItem>
+                            <SelectItem value="tropical">열대 습윤 기후</SelectItem>
+                            <SelectItem value="variable">사계절 변화 기후</SelectItem>
                           </SelectContent>
                         </Select>
                         <FormMessage />
@@ -577,10 +577,10 @@ export function VehicleOilWizard() {
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            <SelectItem value="mild">Mild (-10°C to 30°C)</SelectItem>
-                            <SelectItem value="moderate">Moderate (-20°C to 35°C)</SelectItem>
-                            <SelectItem value="extreme">Extreme (-30°C to 40°C+)</SelectItem>
-                            <SelectItem value="hot">Hot Climate (10°C to 45°C+)</SelectItem>
+                            <SelectItem value="mild">온화함 (-10°C ~ 30°C)</SelectItem>
+                            <SelectItem value="moderate">보통 (-20°C ~ 35°C)</SelectItem>
+                            <SelectItem value="extreme">극한 (-30°C ~ 40°C+)</SelectItem>
+                            <SelectItem value="hot">고온 (10°C ~ 45°C+)</SelectItem>
                           </SelectContent>
                         </Select>
                         <FormMessage />
@@ -593,18 +593,18 @@ export function VehicleOilWizard() {
                     name="parkingEnvironment"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Primary Parking Environment</FormLabel>
+                        <FormLabel>주차 환경</FormLabel>
                         <Select onValueChange={(value) => { console.log("선택:", value); field.onChange(value); environmentForm.setValue(field.name, value); }} value={field.value || ""}>
                           <FormControl>
                             <SelectTrigger>
-                              <SelectValue placeholder="Select environment" />
+                              <SelectValue placeholder="주차 환경 선택" />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            <SelectItem value="garage">Heated Garage</SelectItem>
-                            <SelectItem value="covered">Covered Parking</SelectItem>
-                            <SelectItem value="outdoor">Outdoor Parking</SelectItem>
-                            <SelectItem value="street">Street Parking</SelectItem>
+                            <SelectItem value="garage">실내 차고지</SelectItem>
+                            <SelectItem value="covered">지붕 있는 주차장</SelectItem>
+                            <SelectItem value="outdoor">실외 주차장</SelectItem>
+                            <SelectItem value="street">노상 주차</SelectItem>
                           </SelectContent>
                         </Select>
                         <FormMessage />
@@ -617,18 +617,18 @@ export function VehicleOilWizard() {
                     name="maintenanceInterval"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Preferred Maintenance Interval</FormLabel>
+                        <FormLabel>정비 주기 선호도</FormLabel>
                         <Select onValueChange={(value) => { console.log("선택:", value); field.onChange(value); environmentForm.setValue(field.name, value); }} value={field.value || ""}>
                           <FormControl>
                             <SelectTrigger>
-                              <SelectValue placeholder="Select interval" />
+                              <SelectValue placeholder="정비 주기 선택" />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            <SelectItem value="standard">Standard (10,000-15,000 km)</SelectItem>
-                            <SelectItem value="extended">Extended (15,000-20,000 km)</SelectItem>
-                            <SelectItem value="severe">Severe Service (5,000-10,000 km)</SelectItem>
-                            <SelectItem value="manufacturer">Follow Manufacturer</SelectItem>
+                            <SelectItem value="standard">표준 (10,000-15,000 km)</SelectItem>
+                            <SelectItem value="extended">연장 (15,000-20,000 km)</SelectItem>
+                            <SelectItem value="severe">혹독한 조건 (5,000-10,000 km)</SelectItem>
+                            <SelectItem value="manufacturer">제조사 권장</SelectItem>
                           </SelectContent>
                         </Select>
                         <FormMessage />
@@ -641,18 +641,18 @@ export function VehicleOilWizard() {
                     name="oilPreference"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Oil Type Preference</FormLabel>
+                        <FormLabel>오일 타입 선호도</FormLabel>
                         <Select onValueChange={(value) => { console.log("선택:", value); field.onChange(value); environmentForm.setValue(field.name, value); }} value={field.value || ""}>
                           <FormControl>
                             <SelectTrigger>
-                              <SelectValue placeholder="No preference" />
+                              <SelectValue placeholder="오일 타입 선택" />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            <SelectItem value="conventional">Conventional Oil</SelectItem>
-                            <SelectItem value="synthetic-blend">Synthetic Blend</SelectItem>
-                            <SelectItem value="full-synthetic">Full Synthetic</SelectItem>
-                            <SelectItem value="high-mileage">High Mileage</SelectItem>
+                            <SelectItem value="conventional">일반 오일</SelectItem>
+                            <SelectItem value="synthetic-blend">세미 합성 오일</SelectItem>
+                            <SelectItem value="full-synthetic">완전 합성 오일</SelectItem>
+                            <SelectItem value="high-mileage">고주행 오일</SelectItem>
                           </SelectContent>
                         </Select>
                         <FormMessage />
@@ -665,18 +665,18 @@ export function VehicleOilWizard() {
                     name="budgetLevel"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Budget Consideration</FormLabel>
+                        <FormLabel>예산 수준</FormLabel>
                         <Select onValueChange={(value) => { console.log("선택:", value); field.onChange(value); environmentForm.setValue(field.name, value); }} value={field.value || ""}>
                           <FormControl>
                             <SelectTrigger>
-                              <SelectValue placeholder="Select budget level" />
+                              <SelectValue placeholder="예산 수준 선택" />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            <SelectItem value="economy">Economy</SelectItem>
-                            <SelectItem value="standard">Standard</SelectItem>
-                            <SelectItem value="premium">Premium</SelectItem>
-                            <SelectItem value="no-limit">Performance/No Limit</SelectItem>
+                            <SelectItem value="economy">경제형</SelectItem>
+                            <SelectItem value="standard">표준형</SelectItem>
+                            <SelectItem value="premium">프리미엄</SelectItem>
+                            <SelectItem value="no-limit">고성능/예산 무관</SelectItem>
                           </SelectContent>
                         </Select>
                         <FormMessage />
