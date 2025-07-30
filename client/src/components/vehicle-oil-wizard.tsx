@@ -83,51 +83,51 @@ export function VehicleOilWizard() {
     },
   });
 
-  // 초기 데이터 복원 (한 번만 실행)
+  // 단계별 데이터 복원
   useEffect(() => {
-    if (wizardData.vehicleInfo && Object.keys(wizardData.vehicleInfo).length > 0) {
+    if (currentStep === 1 && wizardData.vehicleInfo && Object.keys(wizardData.vehicleInfo).length > 0) {
       vehicleForm.reset(wizardData.vehicleInfo);
     }
-  }, []); // 빈 의존성 배열로 한 번만 실행
+  }, [currentStep]);
 
   useEffect(() => {
-    if (wizardData.drivingConditions && Object.keys(wizardData.drivingConditions).length > 0) {
+    if (currentStep === 2 && wizardData.drivingConditions && Object.keys(wizardData.drivingConditions).length > 0) {
       drivingForm.reset(wizardData.drivingConditions);
     }
-  }, []); // 빈 의존성 배열로 한 번만 실행
+  }, [currentStep]);
 
   useEffect(() => {
-    if (wizardData.environmentalFactors && Object.keys(wizardData.environmentalFactors).length > 0) {
+    if (currentStep === 3 && wizardData.environmentalFactors && Object.keys(wizardData.environmentalFactors).length > 0) {
       environmentForm.reset(wizardData.environmentalFactors);
     }
-  }, []); // 빈 의존성 배열로 한 번만 실행
+  }, [currentStep]);
 
   const manufacturers = getManufacturers();
   const selectedManufacturer = vehicleForm.watch("manufacturer");
   const models = selectedManufacturer ? getModels(selectedManufacturer) : [];
 
-  // 실시간 데이터 저장
+  // 실시간 데이터 저장 (단계별로만)
   const vehicleData = vehicleForm.watch();
   const drivingData = drivingForm.watch();
   const environmentData = environmentForm.watch();
 
   useEffect(() => {
-    if (vehicleData.manufacturer || vehicleData.model || vehicleData.year) {
+    if (currentStep === 1 && (vehicleData.manufacturer || vehicleData.model || vehicleData.year)) {
       setWizardData(prev => ({ ...prev, vehicleInfo: vehicleData }));
     }
-  }, [vehicleData]);
+  }, [vehicleData, currentStep]);
 
   useEffect(() => {
-    if (drivingData.annualMileage || drivingData.drivingPattern || drivingData.trafficFrequency) {
+    if (currentStep === 2 && (drivingData.annualMileage || drivingData.drivingPattern || drivingData.trafficFrequency)) {
       setWizardData(prev => ({ ...prev, drivingConditions: drivingData }));
     }
-  }, [drivingData]);
+  }, [drivingData, currentStep]);
 
   useEffect(() => {
-    if (environmentData.region || environmentData.seasonalCharacteristics || environmentData.maintenanceInterval) {
+    if (currentStep === 3 && (environmentData.region || environmentData.seasonalCharacteristics || environmentData.maintenanceInterval)) {
       setWizardData(prev => ({ ...prev, environmentalFactors: environmentData }));
     }
-  }, [environmentData]);
+  }, [environmentData, currentStep]);
 
   const progress = (currentStep / 4) * 100;
   const stepTitles = ["차량 정보", "주행 조건", "환경 요인", "추천 결과"];
@@ -383,8 +383,8 @@ export function VehicleOilWizard() {
                     name="annualMileage"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>연간 주행거리</FormLabel>
-                        <Select onValueChange={field.onChange} value={field.value}>
+                        <FormLabel>연간 주행거리 (현재: {field.value || "선택안됨"})</FormLabel>
+                        <Select onValueChange={field.onChange} value={field.value || ""}>
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="주행거리 범위 선택" />
