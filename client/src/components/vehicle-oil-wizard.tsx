@@ -161,15 +161,15 @@ export function VehicleOilWizard() {
     switch (currentStep) {
       case 1:
         return (
-          <div className="space-y-6">
-            <div className="mb-6">
-              <h2 className="text-2xl font-bold text-slate-800 mb-2">차량 정보</h2>
-              <p className="text-slate-600">정확한 오일 추천을 위해 차량 정보를 입력해 주세요</p>
+          <div className="space-y-4 sm:space-y-6">
+            <div className="mb-4 sm:mb-6">
+              <h2 className="text-lg sm:text-xl lg:text-2xl font-bold text-slate-800 mb-2">차량 정보</h2>
+              <p className="text-sm sm:text-base text-slate-600">정확한 오일 추천을 위해 차량 정보를 입력해 주세요</p>
             </div>
 
             <Form {...vehicleForm}>
-              <form className="space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <form className="space-y-4 sm:space-y-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
                   <FormField
                     control={vehicleForm.control}
                     name="manufacturer"
@@ -348,14 +348,14 @@ export function VehicleOilWizard() {
               </form>
             </Form>
 
-            <Card className="p-6 bg-slate-50 border-slate-200">
-              <div className="flex items-start space-x-4">
-                <div className="bg-blue-100 p-3 rounded-lg">
-                  <Info className="h-5 w-5 text-blue-600" />
+            <Card className="p-4 sm:p-6 bg-slate-50 border-slate-200">
+              <div className="flex items-start space-x-3 sm:space-x-4">
+                <div className="bg-blue-100 p-2 sm:p-3 rounded-lg">
+                  <Info className="h-4 w-4 sm:h-5 sm:w-5 text-blue-600" />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-slate-800 mb-2">차량 정보 입력 팁</h3>
-                  <ul className="text-sm text-slate-600 space-y-1">
+                  <h3 className="font-semibold text-slate-800 mb-2 text-sm sm:text-base">차량 정보 입력 팁</h3>
+                  <ul className="text-xs sm:text-sm text-slate-600 space-y-1">
                     <li>• 정확한 엔진 사양은 차량 매뉴얼을 확인하세요</li>
                     <li>• 차대번호(VIN) 조회로 상세 차량 정보를 확인할 수 있습니다</li>
                     <li>• 현재 사용 오일 정보는 교체 추천에 도움이 됩니다</li>
@@ -368,15 +368,15 @@ export function VehicleOilWizard() {
 
       case 2:
         return (
-          <div className="space-y-6">
-            <div className="mb-6">
-              <h2 className="text-2xl font-bold text-slate-800 mb-2">주행 조건</h2>
-              <p className="text-slate-600">최적의 오일 선택을 위해 주행 패턴을 알려주세요</p>
+          <div className="space-y-4 sm:space-y-6">
+            <div className="mb-4 sm:mb-6">
+              <h2 className="text-lg sm:text-xl lg:text-2xl font-bold text-slate-800 mb-2">주행 조건</h2>
+              <p className="text-sm sm:text-base text-slate-600">최적의 오일 선택을 위해 주행 패턴을 알려주세요</p>
             </div>
 
             <Form {...drivingForm}>
-              <form className="space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <form className="space-y-4 sm:space-y-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
                   <FormField
                     control={drivingForm.control}
                     name="annualMileage"
@@ -717,26 +717,26 @@ export function VehicleOilWizard() {
               </form>
             </Form>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <Card className="p-4 bg-blue-50 border-blue-200 text-center">
-                <div className="bg-blue-100 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3">
-                  <Thermometer className="h-6 w-6 text-blue-600" />
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 lg:gap-6">
+              <Card className="p-3 sm:p-4 bg-blue-50 border-blue-200 text-center">
+                <div className="bg-blue-100 w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center mx-auto mb-2 sm:mb-3">
+                  <Thermometer className="h-5 w-5 sm:h-6 sm:w-6 text-blue-600" />
                 </div>
-                <h3 className="font-semibold text-slate-800 mb-1">온도 범위</h3>
+                <h3 className="font-semibold text-slate-800 mb-1 text-sm sm:text-base">온도 범위</h3>
                 <p className="text-xs text-slate-600">오일 점도 선택에 영향</p>
               </Card>
-              <Card className="p-4 bg-green-50 border-green-200 text-center">
-                <div className="bg-green-100 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3">
-                  <Car className="h-6 w-6 text-green-600" />
+              <Card className="p-3 sm:p-4 bg-green-50 border-green-200 text-center">
+                <div className="bg-green-100 w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center mx-auto mb-2 sm:mb-3">
+                  <Car className="h-5 w-5 sm:h-6 sm:w-6 text-green-600" />
                 </div>
-                <h3 className="font-semibold text-slate-800 mb-1">주차 환경</h3>
+                <h3 className="font-semibold text-slate-800 mb-1 text-sm sm:text-base">주차 환경</h3>
                 <p className="text-xs text-slate-600">오일 열화 속도에 영향</p>
               </Card>
-              <Card className="p-4 bg-amber-50 border-amber-200 text-center">
-                <div className="bg-amber-100 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3">
-                  <Clock className="h-6 w-6 text-amber-600" />
+              <Card className="p-3 sm:p-4 bg-amber-50 border-amber-200 text-center">
+                <div className="bg-amber-100 w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center mx-auto mb-2 sm:mb-3">
+                  <Clock className="h-5 w-5 sm:h-6 sm:w-6 text-amber-600" />
                 </div>
-                <h3 className="font-semibold text-slate-800 mb-1">정비 주기</h3>
+                <h3 className="font-semibold text-slate-800 mb-1 text-sm sm:text-base">정비 주기</h3>
                 <p className="text-xs text-slate-600">서비스 주기 결정</p>
               </Card>
             </div>
@@ -755,15 +755,15 @@ export function VehicleOilWizard() {
     <div className="min-h-screen bg-slate-50">
       {/* Header */}
       <header className="bg-white shadow-sm border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-8 py-3 sm:py-4">
           <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-3">
-              <div className="bg-blue-600 p-2 rounded-lg">
-                <Car className="h-6 w-6 text-white" />
+            <div className="flex items-center space-x-2 sm:space-x-3">
+              <div className="bg-blue-600 p-1.5 sm:p-2 rounded-lg">
+                <Car className="h-4 w-4 sm:h-6 sm:w-6 text-white" />
               </div>
               <div>
-                <h1 className="text-xl font-bold text-slate-800">차량 오일 추천 시스템</h1>
-                <p className="text-sm text-slate-600">전문적인 자동차 서비스 솔루션</p>
+                <h1 className="text-lg sm:text-xl font-bold text-slate-800">차량 오일 추천 시스템</h1>
+                <p className="text-xs sm:text-sm text-slate-600 hidden sm:block">전문적인 자동차 서비스 솔루션</p>
               </div>
             </div>
           </div>
@@ -771,47 +771,53 @@ export function VehicleOilWizard() {
       </header>
 
       {/* Main Content */}
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className="max-w-6xl mx-auto px-3 sm:px-4 lg:px-8 py-4 sm:py-6 lg:py-8">
         {/* Progress Bar */}
-        <div className="mb-8">
-          <div className="flex items-center justify-between mb-4">
-            <span className="text-sm font-medium text-blue-600">단계 {currentStep} / 4</span>
-            <span className="text-sm text-slate-600">{stepTitles[currentStep - 1]}</span>
+        <div className="bg-white rounded-lg shadow-sm p-3 sm:p-4 lg:p-6 mb-4 sm:mb-6 lg:mb-8">
+          <div className="flex items-center justify-between mb-3 sm:mb-4">
+            <h2 className="text-base sm:text-lg font-semibold text-slate-800">{stepTitles[currentStep - 1]}</h2>
+            <div className="text-xs sm:text-sm text-slate-600">{currentStep}/4 단계</div>
           </div>
-          <Progress value={progress} className="h-2" />
-          <div className="flex justify-between mt-2 text-xs text-slate-600">
-            <span className={currentStep >= 1 ? "text-blue-600 font-medium" : ""}>차량 정보</span>
-            <span className={currentStep >= 2 ? "text-blue-600 font-medium" : ""}>주행 조건</span>
-            <span className={currentStep >= 3 ? "text-blue-600 font-medium" : ""}>환경 요인</span>
-            <span className={currentStep >= 4 ? "text-blue-600 font-medium" : ""}>추천 결과</span>
+          <Progress value={progress} className="mb-3 sm:mb-4" />
+          <div className="flex justify-between text-xs sm:text-sm text-slate-600">
+            {stepTitles.map((title, index) => (
+              <span 
+                key={index} 
+                className={`text-center ${index + 1 <= currentStep ? "text-blue-600 font-medium" : ""}`}
+              >
+                {title}
+              </span>
+            ))}
           </div>
         </div>
 
         {/* Step Content Container */}
         <Card className="overflow-hidden">
-          <CardContent className="p-8">
+          <CardContent className="p-4 sm:p-6 lg:p-8">
             {renderStepContent()}
           </CardContent>
 
           {/* Navigation Buttons */}
           {currentStep < 4 && (
-            <div className="px-8 py-6 bg-gray-50 border-t border-gray-200 flex justify-between">
+            <div className="px-4 py-4 sm:px-6 sm:py-5 lg:px-8 lg:py-6 bg-gray-50 border-t border-gray-200 flex flex-col sm:flex-row justify-between gap-3 sm:gap-0">
               <Button
                 variant="outline"
                 onClick={handlePrevious}
                 disabled={currentStep === 1}
+                className="w-full sm:w-auto"
               >
                 <ChevronLeft className="h-4 w-4 mr-2" />
                 이전
               </Button>
-              <div className="flex space-x-3">
-                <Button variant="outline">
+              <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-3">
+                <Button variant="outline" className="w-full sm:w-auto">
                   <Save className="h-4 w-4 mr-2" />
                   임시저장
                 </Button>
                 <Button 
                   onClick={handleNext}
                   disabled={generateRecommendation.isPending}
+                  className="w-full sm:w-auto"
                 >
                   {generateRecommendation.isPending ? "추천 생성 중..." : currentStep === 3 ? "추천 생성" : "다음"}
                   {!generateRecommendation.isPending && <ChevronRight className="h-4 w-4 ml-2" />}
