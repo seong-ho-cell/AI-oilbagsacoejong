@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Card, CardContent } from "@/components/ui/card";
@@ -68,13 +68,12 @@ export function VehicleOilWizard() {
       aggressiveDrivingFrequency: "",
       highwayRatio: "",
       shortTripFrequency: "",
-      ...wizardData.drivingConditions,
     },
   });
 
   const environmentForm = useForm<EnvironmentalFactors>({
     resolver: zodResolver(environmentalFactorsSchema),
-    defaultValues: wizardData.environmentalFactors || {
+    defaultValues: {
       region: "",
       seasonalCharacteristics: "",
       parkingEnvironment: "",
@@ -83,6 +82,25 @@ export function VehicleOilWizard() {
       budgetLevel: "",
     },
   });
+
+  // 저장된 데이터로 폼 업데이트
+  useEffect(() => {
+    if (wizardData.drivingConditions) {
+      drivingForm.reset(wizardData.drivingConditions);
+    }
+  }, [wizardData.drivingConditions, drivingForm]);
+
+  useEffect(() => {
+    if (wizardData.environmentalFactors) {
+      environmentForm.reset(wizardData.environmentalFactors);
+    }
+  }, [wizardData.environmentalFactors, environmentForm]);
+
+  useEffect(() => {
+    if (wizardData.vehicleInfo) {
+      vehicleForm.reset(wizardData.vehicleInfo);
+    }
+  }, [wizardData.vehicleInfo, vehicleForm]);
 
   const manufacturers = getManufacturers();
   const selectedManufacturer = vehicleForm.watch("manufacturer");
