@@ -128,29 +128,34 @@ export function generateOilRecommendation(
   };
   
   const trafficMessages: { [key: string]: string } = {
+    'frequent': '잦은 교통체증',
+    'occasional': '가끔 교통체증', 
+    'rare': '드문 교통체증',
     'heavy': '심한 교통체증',
     'moderate': '보통 교통체증',
-    'light': '가벼운 교통체증',
-    'occasional': '가끔 교통체증'
+    'light': '가벼운 교통체증'
   };
   
   const climateMessages: { [key: string]: string } = {
-    'hot': '더운 기후',
+    'hot': '고온 다습한 기후',
     'cold': '추운 기후', 
     'moderate': '온화한 기후',
-    'variable': '변화하는 기후'
+    'variable': '계절별 온도 변화가 큰 기후'
   };
 
   const vehicleFactors = [
-    `${vehicleFactorMessages[vehicleInfo.engineType] || vehicleInfo.engineType} 엔진은 특별한 보호가 필요합니다`,
-    `제조사 사양은 ${baseOil} 점도를 권장합니다`,
-    `${vehicleInfo.hasTurbo ? '터보차지드' : '자연흡기'} 엔진 특성이 고려되었습니다`
+    `${vehicleInfo.manufacturer} ${vehicleInfo.model}의 ${vehicleFactorMessages[vehicleInfo.engineType] || vehicleInfo.engineType} 엔진은 특별한 보호가 필요합니다`,
+    `제조사에서 권장하는 기본 점도는 ${baseOil}입니다`,
+    `${vehicleInfo.hasTurbo ? '터보차지드 엔진으로 고온 환경에서 우수한 보호성능' : '자연흡기 엔진으로 안정적인 윤활성능'}이 요구됩니다`,
+    `${vehicleInfo.displacement}L 배기량에 최적화된 오일 특성을 고려했습니다`
   ];
   
   const drivingFactors = [
-    `${drivingPatternMessages[drivingConditions.drivingPattern] || drivingConditions.drivingPattern} 주행 패턴에 적합한 교환 주기입니다`,
-    `${trafficMessages[drivingConditions.trafficFrequency] || drivingConditions.trafficFrequency} 환경이 오일 스트레스 수준에 영향을 줍니다`,
-    `${climateMessages[environmentalFactors.seasonalCharacteristics] || environmentalFactors.seasonalCharacteristics}가 점도 선택을 지원합니다`
+    `${drivingPatternMessages[drivingConditions.drivingPattern] || drivingConditions.drivingPattern} 주행환경에 맞는 교환주기를 적용했습니다`,
+    `${trafficMessages[drivingConditions.trafficFrequency] || drivingConditions.trafficFrequency} 상황이 엔진오일의 산화와 오염에 영향을 미칩니다`,
+    `${climateMessages[environmentalFactors.seasonalCharacteristics] || environmentalFactors.seasonalCharacteristics} 조건에서 최적의 점도를 선택했습니다`,
+    `연간 ${drivingConditions.annualMileage === 'low' ? '단거리' : drivingConditions.annualMileage === 'normal' ? '일반' : '장거리'} 주행거리를 고려한 오일 교환 간격을 설정했습니다`,
+    `고속도로 비율 ${drivingConditions.highwayRatio === 'high' ? '높음' : drivingConditions.highwayRatio === 'medium' ? '보통' : '낮음'}을 반영한 오일 선택입니다`
   ];
   
   return {
