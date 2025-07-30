@@ -10,6 +10,7 @@ The interface has been localized to Korean (한글) language to serve Korean-spe
 
 Preferred communication style: Simple, everyday language.
 UI Language: Korean (한글) - All interface elements should be in Korean language.
+Progress Reports: Korean (한글) - All progress reports and summaries should be in Korean language.
 
 ## System Architecture
 
