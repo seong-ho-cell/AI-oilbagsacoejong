@@ -468,7 +468,7 @@ export function VehicleOilWizard() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>단거리 주행 빈도</FormLabel>
-                        <Select onValueChange={(value) => { console.log("과격운전:", value); field.onChange(value); drivingForm.setValue("aggressiveDrivingFrequency", value); field.onChange(value); environmentForm.setValue(field.name, value); }} value={field.value || ""}>
+                        <Select onValueChange={(value) => { console.log("단거리주행:", value); field.onChange(value); drivingForm.setValue("shortTripFrequency", value, { shouldValidate: true }); }} value={field.value || ""}>
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="단거리 주행 빈도 선택" />
@@ -492,7 +492,7 @@ export function VehicleOilWizard() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>과격한 운전 빈도</FormLabel>
-                        <Select onValueChange={(value) => { console.log("단거리주행:", value); field.onChange(value); drivingForm.setValue("shortTripFrequency", value); field.onChange(value); environmentForm.setValue(field.name, value); }} value={field.value || ""}>
+                        <Select onValueChange={(value) => { console.log("과격운전:", value); field.onChange(value); drivingForm.setValue("aggressiveDrivingFrequency", value, { shouldValidate: true }); }} value={field.value || ""}>
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="과격한 운전 빈도 선택" />
