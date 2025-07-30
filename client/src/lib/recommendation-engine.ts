@@ -164,9 +164,14 @@ export function generateOilRecommendation(
   drivingConditions: DrivingConditions,
   environmentalFactors: EnvironmentalFactors
 ): OilRecommendation {
+  console.log('=== 오일 추천 시작 ===');
+  console.log('차량 정보:', vehicleInfo);
+  console.log('엔진 타입:', vehicleInfo.engineType);
+  
   // Get vehicle specific information
   const vehicleData = getVehicleInfo(vehicleInfo.manufacturer, vehicleInfo.model);
   const baseOil = (vehicleData as any)?.기본오일 || '5W-30';
+  console.log('기본 오일:', baseOil);
   
   // Determine primary oil recommendation based on various factors
   let recommendedViscosity = baseOil;
@@ -181,13 +186,15 @@ export function generateOilRecommendation(
                            vehicleInfo.manufacturer.toLowerCase().includes('아우디') || 
                            vehicleInfo.manufacturer.toLowerCase().includes('audi');
     
-    if (isGermanPremium && (baseOil === '5W-30' || baseOil === '0W-30')) {
+    console.log('디젤 엔진 감지:', vehicleInfo.manufacturer, vehicleInfo.model, 'isGermanPremium:', isGermanPremium);
+    
+    if (isGermanPremium && (baseOil === '5W-30' || baseOil === '0W-30' || baseOil === '5W-40')) {
       recommendedViscosity = '5W-30 디젤';
       oilType = '완전 합성 오일';
-    } else if (baseOil === '5W-30') {
+      console.log('독일 프리미엄 디젤로 변경:', recommendedViscosity);
+    } else if (baseOil === '5W-30' || baseOil === '0W-30') {
       recommendedViscosity = '5W-30 디젤';
-    } else if (baseOil === '0W-30') {
-      recommendedViscosity = '5W-30 디젤';
+      console.log('일반 디젤로 변경:', recommendedViscosity);
     }
     oilType = '완전 합성 오일';
   } else if (drivingConditions.annualMileage === 'high' || drivingConditions.annualMileage === 'very-high') {
@@ -225,8 +232,14 @@ export function generateOilRecommendation(
   }
   
   // Get oil characteristics
+  console.log('추천 점도:', recommendedViscosity);
   const oilChar = getOilCharacteristics(recommendedViscosity);
   const recommendedBrands = oilChar?.추천브랜드 || [];
+  console.log('추천 브랜드 수:', recommendedBrands.length);
+  if (recommendedBrands.length === 0) {
+    console.error(`No oil recommendations found for viscosity: ${recommendedViscosity}`);
+    console.log('Available viscosities:', Object.keys(oilCharacteristics));
+  }
   
   // Calculate drain interval
   let drainInterval = '10,000 km';
