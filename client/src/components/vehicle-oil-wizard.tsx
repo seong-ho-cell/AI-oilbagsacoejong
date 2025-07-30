@@ -54,7 +54,7 @@ export function VehicleOilWizard() {
       model: "",
       year: "",
       engineType: "",
-      displacement: "",
+      mileageRange: "",
       hasTurbo: false,
       currentOil: "",
     },
@@ -271,13 +271,24 @@ export function VehicleOilWizard() {
 
                   <FormField
                     control={vehicleForm.control}
-                    name="displacement"
+                    name="mileageRange"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>배기량 (L)</FormLabel>
-                        <FormControl>
-                          <Input placeholder="예: 2.0" {...field} />
-                        </FormControl>
+                        <FormLabel>누적 주행거리</FormLabel>
+                        <Select onValueChange={field.onChange} value={field.value || ""}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="주행거리 선택" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="low">5만km 미만 (저주행)</SelectItem>
+                            <SelectItem value="medium-low">5만~10만km (일반)</SelectItem>
+                            <SelectItem value="medium">10만~15만km (보통)</SelectItem>
+                            <SelectItem value="medium-high">15만~20만km (고주행)</SelectItem>
+                            <SelectItem value="high">20만km 이상 (고주행)</SelectItem>
+                          </SelectContent>
+                        </Select>
                         <FormMessage />
                       </FormItem>
                     )}
