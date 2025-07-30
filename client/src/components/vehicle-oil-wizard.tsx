@@ -92,6 +92,12 @@ export function VehicleOilWizard() {
 
   // Update form values when wizard data changes
   useEffect(() => {
+    if (wizardData.vehicleInfo) {
+      vehicleForm.reset(wizardData.vehicleInfo);
+    }
+  }, [wizardData.vehicleInfo, vehicleForm]);
+
+  useEffect(() => {
     if (wizardData.drivingConditions) {
       drivingForm.reset(wizardData.drivingConditions);
     }
@@ -110,13 +116,20 @@ export function VehicleOilWizard() {
     if (currentStep === 1) {
       const isValid = await vehicleForm.trigger();
       if (isValid) {
-        setWizardData(prev => ({ ...prev, vehicleInfo: vehicleForm.getValues() }));
+        const vehicleData = vehicleForm.getValues();
+        console.log('Vehicle data:', vehicleData);
+        setWizardData(prev => ({ ...prev, vehicleInfo: vehicleData }));
         setCurrentStep(2);
       }
     } else if (currentStep === 2) {
       const isValid = await drivingForm.trigger();
+      console.log('Driving form validation result:', isValid);
+      console.log('Form values:', drivingForm.getValues());
+      console.log('Form errors:', drivingForm.formState.errors);
       if (isValid) {
-        setWizardData(prev => ({ ...prev, drivingConditions: drivingForm.getValues() }));
+        const drivingData = drivingForm.getValues();
+        console.log('Driving data:', drivingData);
+        setWizardData(prev => ({ ...prev, drivingConditions: drivingData }));
         setCurrentStep(3);
       }
     } else if (currentStep === 3) {
