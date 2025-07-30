@@ -83,28 +83,51 @@ export function VehicleOilWizard() {
     },
   });
 
-  // 저장된 데이터로 폼 업데이트
+  // 초기 데이터 복원 (한 번만 실행)
   useEffect(() => {
-    if (wizardData.drivingConditions) {
-      drivingForm.reset(wizardData.drivingConditions);
-    }
-  }, [wizardData.drivingConditions, drivingForm]);
-
-  useEffect(() => {
-    if (wizardData.environmentalFactors) {
-      environmentForm.reset(wizardData.environmentalFactors);
-    }
-  }, [wizardData.environmentalFactors, environmentForm]);
-
-  useEffect(() => {
-    if (wizardData.vehicleInfo) {
+    if (wizardData.vehicleInfo && Object.keys(wizardData.vehicleInfo).length > 0) {
       vehicleForm.reset(wizardData.vehicleInfo);
     }
-  }, [wizardData.vehicleInfo, vehicleForm]);
+  }, []); // 빈 의존성 배열로 한 번만 실행
+
+  useEffect(() => {
+    if (wizardData.drivingConditions && Object.keys(wizardData.drivingConditions).length > 0) {
+      drivingForm.reset(wizardData.drivingConditions);
+    }
+  }, []); // 빈 의존성 배열로 한 번만 실행
+
+  useEffect(() => {
+    if (wizardData.environmentalFactors && Object.keys(wizardData.environmentalFactors).length > 0) {
+      environmentForm.reset(wizardData.environmentalFactors);
+    }
+  }, []); // 빈 의존성 배열로 한 번만 실행
 
   const manufacturers = getManufacturers();
   const selectedManufacturer = vehicleForm.watch("manufacturer");
   const models = selectedManufacturer ? getModels(selectedManufacturer) : [];
+
+  // 실시간 데이터 저장
+  const vehicleData = vehicleForm.watch();
+  const drivingData = drivingForm.watch();
+  const environmentData = environmentForm.watch();
+
+  useEffect(() => {
+    if (vehicleData.manufacturer || vehicleData.model || vehicleData.year) {
+      setWizardData(prev => ({ ...prev, vehicleInfo: vehicleData }));
+    }
+  }, [vehicleData]);
+
+  useEffect(() => {
+    if (drivingData.annualMileage || drivingData.drivingPattern || drivingData.trafficFrequency) {
+      setWizardData(prev => ({ ...prev, drivingConditions: drivingData }));
+    }
+  }, [drivingData]);
+
+  useEffect(() => {
+    if (environmentData.region || environmentData.seasonalCharacteristics || environmentData.maintenanceInterval) {
+      setWizardData(prev => ({ ...prev, environmentalFactors: environmentData }));
+    }
+  }, [environmentData]);
 
   const progress = (currentStep / 4) * 100;
   const stepTitles = ["차량 정보", "주행 조건", "환경 요인", "추천 결과"];
@@ -113,27 +136,21 @@ export function VehicleOilWizard() {
     if (currentStep === 1) {
       const isValid = await vehicleForm.trigger();
       if (isValid) {
-        setWizardData(prev => ({ ...prev, vehicleInfo: vehicleForm.getValues() }));
         setCurrentStep(2);
       }
     } else if (currentStep === 2) {
       const isValid = await drivingForm.trigger();
-      console.log('Driving form validation result:', isValid);
-      console.log('Form values:', drivingForm.getValues());
-      console.log('Form errors:', drivingForm.formState.errors);
       if (isValid) {
-        setWizardData(prev => ({ ...prev, drivingConditions: drivingForm.getValues() }));
         setCurrentStep(3);
       }
     } else if (currentStep === 3) {
       const isValid = await environmentForm.trigger();
       if (isValid) {
-        const envData = environmentForm.getValues();
         const completeData = {
-          ...wizardData,
-          environmentalFactors: envData,
+          vehicleInfo: wizardData.vehicleInfo || vehicleForm.getValues(),
+          drivingConditions: wizardData.drivingConditions || drivingForm.getValues(),
+          environmentalFactors: wizardData.environmentalFactors || environmentForm.getValues(),
         } as WizardData;
-        setWizardData(completeData);
         generateRecommendation.mutate(completeData);
       }
     }
