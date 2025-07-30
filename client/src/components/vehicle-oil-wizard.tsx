@@ -476,8 +476,8 @@ export function VehicleOilWizard() {
                     <MapPin className="h-5 w-5 text-blue-600" />
                   </div>
                   <div>
-                    <h3 className="font-semibold text-slate-800 mb-2">Highway Driving</h3>
-                    <p className="text-sm text-slate-600">Consistent speeds, better for engine oil longevity</p>
+                    <h3 className="font-semibold text-slate-800 mb-2">고속도로 주행</h3>
+                    <p className="text-sm text-slate-600">일정한 속도로 주행하여 엔진오일 수명에 유리합니다</p>
                   </div>
                 </div>
               </Card>
@@ -487,8 +487,8 @@ export function VehicleOilWizard() {
                     <Car className="h-5 w-5 text-amber-600" />
                   </div>
                   <div>
-                    <h3 className="font-semibold text-slate-800 mb-2">City Driving</h3>
-                    <p className="text-sm text-slate-600">Stop-and-go traffic requires more frequent oil changes</p>
+                    <h3 className="font-semibold text-slate-800 mb-2">시내 주행</h3>
+                    <p className="text-sm text-slate-600">정차와 출발이 잦아 오일 교체 주기가 짧아집니다</p>
                   </div>
                 </div>
               </Card>
