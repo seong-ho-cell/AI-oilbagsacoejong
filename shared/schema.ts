@@ -38,7 +38,7 @@ export const drivingConditionsSchema = z.object({
   drivingPattern: z.string().min(1, "주행 패턴을 선택해주세요"),
   trafficFrequency: z.string().min(1, "교통 체증 빈도를 선택해주세요"),
   aggressiveDrivingFrequency: z.string().min(1, "과격한 운전 빈도를 선택해주세요"),
-  highwayRatio: z.string().min(1, "고속도로 주행 비율을 선택해주세요"),
+  highwayRatio: z.string().min(1, "고속도로 비중을 선택해주세요"),
   shortTripFrequency: z.string().min(1, "단거리 주행 빈도를 선택해주세요"),
 });
 
