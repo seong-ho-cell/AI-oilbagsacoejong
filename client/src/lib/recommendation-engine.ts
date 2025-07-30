@@ -45,19 +45,19 @@ export function generateOilRecommendation(
   
   // Determine primary oil recommendation based on various factors
   let recommendedViscosity = baseOil;
-  let oilType = 'Full Synthetic';
+  let oilType = '완전 합성 오일';
   
   // Adjust based on driving conditions
   if (drivingConditions.annualMileage === 'high' || drivingConditions.annualMileage === 'very-high') {
     if (baseOil === '5W-30') {
       recommendedViscosity = '5W-40'; // Higher viscosity for high mileage
     }
-    oilType = 'Full Synthetic';
+    oilType = '완전 합성 오일';
   }
   
   if (drivingConditions.aggressiveDrivingFrequency === 'frequently') {
     recommendedViscosity = '5W-40';
-    oilType = 'Full Synthetic';
+    oilType = '완전 합성 오일';
   }
   
   // Adjust based on environmental factors
@@ -77,9 +77,9 @@ export function generateOilRecommendation(
   
   // Budget considerations
   if (environmentalFactors.budgetLevel === 'economy') {
-    oilType = 'Synthetic Blend';
+    oilType = '세미 합성 오일';
   } else if (environmentalFactors.budgetLevel === 'premium' || environmentalFactors.budgetLevel === 'no-limit') {
-    oilType = 'Full Synthetic';
+    oilType = '완전 합성 오일';
   }
   
   // Get oil characteristics
@@ -88,7 +88,7 @@ export function generateOilRecommendation(
   
   // Calculate drain interval
   let drainInterval = '10,000 km';
-  if (oilType === 'Full Synthetic' && environmentalFactors.maintenanceInterval === 'extended') {
+  if (oilType === '완전 합성 오일' && environmentalFactors.maintenanceInterval === 'extended') {
     drainInterval = '15,000 km';
   } else if (environmentalFactors.maintenanceInterval === 'severe') {
     drainInterval = '7,500 km';
@@ -106,24 +106,24 @@ export function generateOilRecommendation(
   }
   
   // Estimate cost based on oil type and capacity
-  let estimatedCost = '$85-120';
-  if (oilType === 'Synthetic Blend') {
-    estimatedCost = '$45-65';
-  } else if (oilType === 'Full Synthetic' && environmentalFactors.budgetLevel === 'premium') {
-    estimatedCost = '$110-140';
+  let estimatedCost = '85,000-120,000원';
+  if (oilType === '세미 합성 오일') {
+    estimatedCost = '45,000-65,000원';
+  } else if (oilType === '완전 합성 오일' && environmentalFactors.budgetLevel === 'premium') {
+    estimatedCost = '110,000-140,000원';
   }
   
   // Generate reasoning
   const vehicleFactors = [
-    `${vehicleInfo.engineType} engine requires specific protection`,
-    `Manufacturer specification calls for ${baseOil} viscosity`,
-    `${vehicleInfo.hasTurbo ? 'Turbocharged' : 'Natural aspirated'} engine characteristics considered`
+    `${vehicleInfo.engineType} 엔진은 특별한 보호가 필요합니다`,
+    `제조사 사양은 ${baseOil} 점도를 권장합니다`,
+    `${vehicleInfo.hasTurbo ? '터보차지' : '자연흡기'} 엔진 특성이 고려되었습니다`
   ];
   
   const drivingFactors = [
-    `${drivingConditions.drivingPattern} pattern suits recommended intervals`,
-    `${drivingConditions.trafficFrequency} traffic affects oil stress levels`,
-    `${environmentalFactors.seasonalCharacteristics} climate supports viscosity choice`
+    `${drivingConditions.drivingPattern} 주행 패턴에 적합한 교환 주기입니다`,
+    `${drivingConditions.trafficFrequency} 교통 환경이 오일 스트레스 수준에 영향을 줍니다`,
+    `${environmentalFactors.seasonalCharacteristics} 기후가 점도 선택을 지원합니다`
   ];
   
   return {
@@ -139,27 +139,27 @@ export function generateOilRecommendation(
       })),
       capacity,
       drainInterval,
-      filterType: 'Cartridge',
+      filterType: '카트리지형',
       estimatedCost,
       matchPercentage: 98
     },
     alternatives: [
       {
-        type: 'Budget Option',
+        type: '경제형 옵션',
         viscosity: baseOil,
-        oilType: 'Synthetic Blend',
-        brands: ['Valvoline MaxLife'],
+        oilType: '세미 합성 오일',
+        brands: ['발볼린 맥스라이프'],
         interval: '7,500 km',
-        estimatedCost: '$45-65',
+        estimatedCost: '45,000-65,000원',
         matchPercentage: 85
       },
       {
-        type: 'Performance Option',
+        type: '고성능 옵션',
         viscosity: recommendedViscosity === '5W-30' ? '0W-30' : '0W-40',
-        oilType: 'Full Synthetic',
-        brands: ['Mobil 1 Extended'],
+        oilType: '완전 합성 오일',
+        brands: ['모빌1 익스텐디드'],
         interval: '15,000 km',
-        estimatedCost: '$110-140',
+        estimatedCost: '110,000-140,000원',
         matchPercentage: 95
       }
     ],

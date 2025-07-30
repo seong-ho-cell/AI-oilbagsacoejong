@@ -36,6 +36,7 @@ export function VehicleOilWizard() {
     onSuccess: (data) => {
       setRecommendationResult(data);
       setCurrentStep(4);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     },
     onError: (error) => {
       toast({
@@ -97,6 +98,7 @@ export function VehicleOilWizard() {
         const vehicleData = vehicleForm.getValues();
         setWizardData(prev => ({ ...prev, vehicleInfo: vehicleData }));
         setCurrentStep(2);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     } else if (currentStep === 2) {
       // 모든 필드 값을 강제로 다시 설정
@@ -119,6 +121,7 @@ export function VehicleOilWizard() {
         const drivingData = drivingForm.getValues();
         setWizardData(prev => ({ ...prev, drivingConditions: drivingData }));
         setCurrentStep(3);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     } else if (currentStep === 3) {
       const isValid = await environmentForm.trigger();
@@ -138,6 +141,7 @@ export function VehicleOilWizard() {
   const handlePrevious = () => {
     if (currentStep > 1) {
       setCurrentStep(currentStep - 1);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 
@@ -150,6 +154,7 @@ export function VehicleOilWizard() {
     vehicleForm.reset();
     drivingForm.reset();
     environmentForm.reset();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const renderStepContent = () => {
