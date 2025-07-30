@@ -104,11 +104,11 @@ The system is designed to be easily deployable to various platforms while mainta
 
 ## Recent Changes
 
-### 2025-01-30: 디젤 엔진 전용 오일 추천 시스템 완성
-- 디젤 엔진용 5W-30 전용 카테고리 추가 (HTHS ≥ 3.5)
-- Shell Helix Ultra ECT C3, Ravenol VMP, Motul X-Clean+ 등 고급 디젤 오일 추가
-- 베이스 오일 등급 분류 시스템 구축 (Group I~V)
-- GTL(천연가스), PAO, Ester 등 특수 베이스오일 정보 포함
-- 각 브랜드별 베이스오일 등급과 첨가제 기술 상세 표시
-- 디젤 DPF 시스템 보호를 위한 HTHS 점도 유지 추천 로직 적용
-- 유럽 브랜드 제조사 승인 규격 완전 통합 (BMW LL, MB 229.x, VW 50x.00 등)
+### 2025-01-30: 전체 브랜드 맞춤형 오일 추천 시스템 완성
+- **독일 프리미엄 브랜드**: VW 507.00, BMW LL-04, MB 229.52 승인 규격으로 Shell Helix Ultra ECT C3, Ravenol VMP 등 최고급 디젤 오일 추천
+- **한국차 브랜드**: ACEA C3, API CK-4 승인으로 SK ZIC X9 Diesel, GS칼텍스 Kixx Diesel Ultra 등 현대기아 최적화 오일 추천
+- **일본차 브랜드**: ACEA C2/C3, JASO DH-2 승인으로 Idemitsu Zepro, Eneos Sustina 등 일본 기술 오일 추천, 가솔린은 0W-20 저점도 적용
+- **미국차 브랜드**: API CK-4 중심으로 Mobil 1 Turbo Diesel, Shell Rotella T6 등 대형 디젤 엔진용 오일 추천
+- **프랑스차 브랜드**: PSA B71 2290 승인으로 Total Quartz INEO, Elf Evolution 등 프랑스 기술 오일 추천
+- 제조사별 맞춤 설명과 기술적 특성 반영한 한국어 추천 이유 제공
+- 디젤 엔진 전용 5W-30 카테고리로 자동 전환 (HTHS ≥ 3.5)

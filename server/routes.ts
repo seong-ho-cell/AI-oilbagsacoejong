@@ -20,33 +20,138 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log('API 요청 받음:', data.vehicleInfo);
       console.log('엔진 타입:', data.vehicleInfo.engineType);
       
-      // 독일 프리미엄 브랜드 감지
-      const isGermanPremium = data.vehicleInfo.manufacturer.toLowerCase().includes('bmw') || 
-                             data.vehicleInfo.manufacturer.toLowerCase().includes('벤츠') || 
-                             data.vehicleInfo.manufacturer.toLowerCase().includes('mercedes') ||
-                             data.vehicleInfo.manufacturer.toLowerCase().includes('아우디') || 
-                             data.vehicleInfo.manufacturer.toLowerCase().includes('audi');
+      // 차량 제조사별 분류
+      const manufacturer = data.vehicleInfo.manufacturer.toLowerCase();
+      const isGermanPremium = manufacturer.includes('bmw') || manufacturer.includes('벤츠') || 
+                             manufacturer.includes('mercedes') || manufacturer.includes('아우디') || 
+                             manufacturer.includes('audi');
+      const isKorean = manufacturer.includes('현대') || manufacturer.includes('기아') || 
+                      manufacturer.includes('제네시스') || manufacturer.includes('쌍용');
+      const isJapanese = manufacturer.includes('토요타') || manufacturer.includes('혼다') || 
+                        manufacturer.includes('닛산') || manufacturer.includes('마쓰다') || 
+                        manufacturer.includes('렉서스') || manufacturer.includes('인피니티');
+      const isAmerican = manufacturer.includes('포드') || manufacturer.includes('쉐보레') || 
+                        manufacturer.includes('지엠') || manufacturer.includes('크라이슬러') || 
+                        manufacturer.includes('램');
+      const isFrench = manufacturer.includes('푸조') || manufacturer.includes('시트로엥') || 
+                      manufacturer.includes('르노');
       
-      console.log('독일 프리미엄 브랜드:', isGermanPremium);
+      console.log('제조사 분류:', { isGermanPremium, isKorean, isJapanese, isAmerican, isFrench });
       
-      // 디젤 엔진 체크 및 오일 추천
+      // 디젤 엔진 체크 및 브랜드별 맞춤 오일 추천
       let recommendedViscosity = "5W-30";
-      let oilBrands = [
-        { brand: "Mobil 1", product: "ESP Formula 5W-30", rating: 5 },
-        { brand: "Castrol", product: "EDGE 5W-30", rating: 5 },
-        { brand: "Shell", product: "Helix Ultra 5W-30", rating: 4.5 }
-      ];
+      let oilBrands = [];
+      let manufacturerApproval = "";
+      let estimatedCostRange = "85,000-120,000원";
       
-      if (data.vehicleInfo.engineType === 'diesel' && isGermanPremium) {
-        console.log('디젤 독일 프리미엄 감지 - 디젤 전용 오일 적용');
+      if (data.vehicleInfo.engineType === 'diesel') {
+        console.log('디젤 엔진 감지 - 전용 오일 적용');
         recommendedViscosity = "5W-30 디젤";
-        oilBrands = [
-          { brand: "Shell", product: "Helix Ultra ECT C3 5W-30", rating: 5 },
-          { brand: "Ravenol", product: "VMP 5W-30", rating: 5 },
-          { brand: "Motul", product: "8100 X-Clean+ 5W-30", rating: 5 },
-          { brand: "Liqui Moly", product: "Top Tec 4200 5W-30", rating: 4.5 },
-          { brand: "Fuchs", product: "Titan GT1 Pro C-3 5W-30", rating: 4.5 }
-        ];
+        estimatedCostRange = "95,000-125,000원";
+        
+        if (isGermanPremium) {
+          console.log('독일 프리미엄 디젤 - 최고급 오일');
+          manufacturerApproval = "VW 507.00, BMW LL-04, MB 229.52";
+          estimatedCostRange = "105,000-135,000원";
+          oilBrands = [
+            { brand: "Shell", product: "Helix Ultra ECT C3 5W-30", rating: 5 },
+            { brand: "Ravenol", product: "VMP 5W-30", rating: 5 },
+            { brand: "Motul", product: "8100 X-Clean+ 5W-30", rating: 5 },
+            { brand: "Liqui Moly", product: "Top Tec 4200 5W-30", rating: 4.5 },
+            { brand: "Fuchs", product: "Titan GT1 Pro C-3 5W-30", rating: 4.5 }
+          ];
+        } else if (isKorean) {
+          console.log('한국차 디젤 - 현대기아 최적화');
+          manufacturerApproval = "ACEA C3, API CK-4";
+          oilBrands = [
+            { brand: "SK ZIC", product: "X9 Diesel 5W-30", rating: 5 },
+            { brand: "GS칼텍스", product: "Kixx Diesel Ultra C3 5W-30", rating: 4.5 },
+            { brand: "S-Oil", product: "Seven Blue Diesel 5W-30", rating: 4.5 },
+            { brand: "Shell", product: "Helix Ultra ECT C3 5W-30", rating: 5 },
+            { brand: "Castrol", product: "Edge Professional C3 5W-30", rating: 4.5 }
+          ];
+        } else if (isJapanese) {
+          console.log('일본차 디젤 - 일본 브랜드 최적화');
+          manufacturerApproval = "ACEA C2/C3, JASO DH-2";
+          oilBrands = [
+            { brand: "Idemitsu", product: "Zepro Euro Spec Diesel 5W-30", rating: 5 },
+            { brand: "Eneos", product: "Sustina Diesel 5W-30", rating: 4.5 },
+            { brand: "Total", product: "Quartz INEO MC3 5W-30", rating: 4.5 },
+            { brand: "Shell", product: "Helix Ultra ECT C3 5W-30", rating: 5 },
+            { brand: "Mobil 1", product: "ESP Formula 5W-30", rating: 4.5 }
+          ];
+        } else if (isAmerican) {
+          console.log('미국차 디젤 - API CK-4 중심');
+          manufacturerApproval = "API CK-4, ACEA C3";
+          oilBrands = [
+            { brand: "Mobil 1", product: "Turbo Diesel Truck 5W-30", rating: 5 },
+            { brand: "Valvoline", product: "Premium Blue Extreme 5W-30", rating: 4.5 },
+            { brand: "Castrol", product: "GTX Diesel 5W-30", rating: 4.5 },
+            { brand: "Shell", product: "Rotella T6 5W-30", rating: 5 },
+            { brand: "Chevron", product: "Delo 400 SDE 5W-30", rating: 4.5 }
+          ];
+        } else if (isFrench) {
+          console.log('프랑스차 디젤 - PSA 승인 중심');
+          manufacturerApproval = "PSA B71 2290, ACEA C2/C3";
+          oilBrands = [
+            { brand: "Total", product: "Quartz INEO MC3 5W-30", rating: 5 },
+            { brand: "Elf", product: "Evolution Full-Tech VSX 5W-30", rating: 4.5 },
+            { brand: "Motul", product: "8100 X-Clean+ 5W-30", rating: 5 },
+            { brand: "Shell", product: "Helix Ultra ECT C3 5W-30", rating: 4.5 },
+            { brand: "Castrol", product: "Edge Professional C3 5W-30", rating: 4.5 }
+          ];
+        } else {
+          // 기타 브랜드 디젤
+          console.log('기타 브랜드 디젤 - 범용 고급 오일');
+          manufacturerApproval = "ACEA C3, API CK-4";
+          oilBrands = [
+            { brand: "Shell", product: "Helix Ultra ECT C3 5W-30", rating: 5 },
+            { brand: "Mobil 1", product: "ESP Formula 5W-30", rating: 4.5 },
+            { brand: "Castrol", product: "Edge Professional C3 5W-30", rating: 4.5 },
+            { brand: "Total", product: "Quartz INEO MC3 5W-30", rating: 4.5 },
+            { brand: "SK ZIC", product: "X9 Diesel 5W-30", rating: 4.5 }
+          ];
+        }
+      } else {
+        // 가솔린/하이브리드 엔진
+        if (isKorean) {
+          manufacturerApproval = "API SP, ILSAC GF-6A";
+          oilBrands = [
+            { brand: "SK ZIC", product: "X9 5W-30", rating: 5 },
+            { brand: "GS칼텍스", product: "Kixx PAO 5W-30", rating: 4.5 },
+            { brand: "S-Oil", product: "Seven Blue 5W-30", rating: 4.5 },
+            { brand: "Mobil 1", product: "Advanced Full Synthetic 5W-30", rating: 5 },
+            { brand: "Shell", product: "Helix Ultra 5W-30", rating: 4.5 }
+          ];
+        } else if (isJapanese) {
+          manufacturerApproval = "API SP, ILSAC GF-6A";
+          recommendedViscosity = "0W-20"; // 일본차는 저점도 선호
+          oilBrands = [
+            { brand: "Idemitsu", product: "Zepro Euro Spec 0W-20", rating: 5 },
+            { brand: "Eneos", product: "Sustina 0W-20", rating: 4.5 },
+            { brand: "Mobil 1", product: "Advanced Fuel Economy 0W-20", rating: 5 },
+            { brand: "Castrol", product: "GTX Magnatec 0W-20", rating: 4.5 },
+            { brand: "Shell", product: "Helix Ultra 0W-20", rating: 4.5 }
+          ];
+        } else if (isGermanPremium) {
+          manufacturerApproval = "VW 502.00/504.00, BMW LL-01/04, MB 229.5";
+          oilBrands = [
+            { brand: "Mobil 1", product: "ESP Formula 5W-30", rating: 5 },
+            { brand: "Castrol", product: "Edge 5W-30", rating: 5 },
+            { brand: "Shell", product: "Helix Ultra 5W-30", rating: 4.5 },
+            { brand: "Liqui Moly", product: "Top Tec 4200 5W-30", rating: 4.5 },
+            { brand: "Fuchs", product: "Titan GT1 Pro C-3 5W-30", rating: 4.5 }
+          ];
+        } else {
+          // 기타 브랜드
+          oilBrands = [
+            { brand: "Mobil 1", product: "Advanced Full Synthetic 5W-30", rating: 5 },
+            { brand: "Castrol", product: "GTX Magnatec 5W-30", rating: 4.5 },
+            { brand: "Shell", product: "Helix Ultra 5W-30", rating: 4.5 },
+            { brand: "Valvoline", product: "Advanced Full Synthetic 5W-30", rating: 4.5 },
+            { brand: "Total", product: "Quartz 9000 5W-30", rating: 4.5 }
+          ];
+        }
       }
       
       const recommendations = {
@@ -55,12 +160,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
           type: "완전 합성 오일",
           apiRating: data.vehicleInfo.engineType === 'diesel' ? "CK-4" : "SP",
           aceaRating: data.vehicleInfo.engineType === 'diesel' ? "C3" : "A3/B4",
-          manufacturerApproval: isGermanPremium && data.vehicleInfo.engineType === 'diesel' ? "VW 507.00, BMW LL-04, MB 229.52" : undefined,
+          manufacturerApproval: manufacturerApproval || undefined,
           brands: oilBrands,
           capacity: "5.0L",
           drainInterval: "10,000 km",
           filterType: "카트리지형",
-          estimatedCost: data.vehicleInfo.engineType === 'diesel' && isGermanPremium ? "105,000-115,000원" : "85,000-120,000원",
+          estimatedCost: estimatedCostRange,
           matchPercentage: 98
         },
         alternatives: [
@@ -88,10 +193,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
             `${data.vehicleInfo.manufacturer} ${data.vehicleInfo.model}의 ${data.vehicleInfo.engineType === 'diesel' ? '디젤' : '가솔린'} 엔진은 특별한 보호가 필요합니다`,
             `${data.vehicleInfo.hasTurbo ? '터보차지드 엔진으로 고온 환경에서 우수한 보호성능' : '자연흡기 엔진으로 안정적인 윤활성능'}이 요구됩니다`,
             `${data.vehicleInfo.displacement}L 배기량에 최적화된 오일 특성을 고려했습니다`,
-            data.vehicleInfo.engineType === 'diesel' && isGermanPremium ? 
-              'DPF 시스템과 터보차저 보호를 위해 고급 디젤 전용 오일이 필요합니다 (HTHS ≥ 3.5)' : 
-              data.vehicleInfo.engineType === 'diesel' ?
-              'DPF 시스템 보호를 위해 HTHS ≥ 3.5 점도 유지가 필요합니다' :
+            data.vehicleInfo.engineType === 'diesel' ? 
+              (isGermanPremium ? 'DPF 시스템과 터보차저 보호를 위해 고급 디젤 전용 오일이 필요합니다 (HTHS ≥ 3.5)' : 
+               isKorean ? '현대기아 디젤 엔진에 최적화된 DPF 호환 오일을 선택했습니다' :
+               isJapanese ? '일본차 디젤 엔진의 정밀한 연료분사 시스템에 맞는 저애시 오일입니다' :
+               isAmerican ? '대형 디젤 엔진의 견고함과 내구성을 위한 고점도 오일입니다' :
+               isFrench ? '프랑스 디젤 기술에 최적화된 DPF 시스템 보호 오일입니다' :
+               'DPF 시스템 보호를 위해 HTHS ≥ 3.5 점도 유지가 필요합니다') :
               '가솔린 엔진에 최적화된 첨가제 패키지를 선택했습니다'
           ],
           drivingFactors: [
