@@ -352,7 +352,7 @@ export function VehicleOilWizard() {
                         <FormLabel>연간 주행거리</FormLabel>
                         <Select 
                           onValueChange={field.onChange}
-                          value={field.value}
+                          defaultValue={field.value}
                         >
                           <FormControl>
                             <SelectTrigger>
