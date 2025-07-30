@@ -15,7 +15,9 @@ interface RecommendationData {
         product: string;
         price: string;
         rating: number;
+        approvals?: string[];
       }>;
+      manufacturerApproval?: string;
       capacity: string;
       drainInterval: string;
       filterType: string;
@@ -119,6 +121,12 @@ export function OilRecommendationResults({ recommendation, onStartOver }: OilRec
                     <span className="text-slate-600">ACEA 등급:</span>
                     <span className="font-medium">{primary.aceaRating}</span>
                   </div>
+                  {primary.manufacturerApproval && (
+                    <div className="flex justify-between">
+                      <span className="text-slate-600">제조사 승인:</span>
+                      <span className="font-medium text-blue-600">{primary.manufacturerApproval}</span>
+                    </div>
+                  )}
                 </div>
               </CardContent>
             </Card>
@@ -136,7 +144,12 @@ export function OilRecommendationResults({ recommendation, onStartOver }: OilRec
                         </div>
                       </div>
                       <div className="text-xs text-slate-600 mb-1">{brand.product}</div>
-                      <div className="text-sm font-semibold text-green-600">{brand.price}</div>
+                      <div className="text-sm font-semibold text-green-600 mb-1">{brand.price}</div>
+                      {brand.approvals && brand.approvals.length > 0 && (
+                        <div className="text-xs text-blue-600">
+                          승인: {brand.approvals.join(', ')}
+                        </div>
+                      )}
                     </div>
                   ))}
                 </div>

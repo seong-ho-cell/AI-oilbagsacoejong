@@ -8,10 +8,13 @@ export interface OilRecommendation {
     type: string;
     apiRating: string;
     aceaRating: string;
+    manufacturerApproval?: string;
     brands: Array<{
       brand: string;
       product: string;
+      price: string;
       rating: number;
+      approvals?: string[];
     }>;
     capacity: string;
     drainInterval: string;
@@ -32,6 +35,106 @@ export interface OilRecommendation {
     vehicleFactors: string[];
     drivingFactors: string[];
   };
+}
+
+// Helper functions for approvals and ratings
+function getApiRating(manufacturer: string, engineType: string): string {
+  if (engineType === 'diesel') return 'CK-4';
+  return 'SP'; // Latest gasoline standard
+}
+
+function getAceaRating(manufacturer: string, engineType: string): string {
+  const lowerManufacturer = manufacturer.toLowerCase();
+  if (engineType === 'diesel') return 'C3';
+  
+  if (lowerManufacturer.includes('bmw') || lowerManufacturer.includes('벤츠') || lowerManufacturer.includes('mercedes')) {
+    return 'A3/B4, C3';
+  }
+  return 'A3/B4';
+}
+
+function getManufacturerApproval(manufacturer: string, viscosity: string): string {
+  const lowerManufacturer = manufacturer.toLowerCase();
+  
+  if (lowerManufacturer.includes('bmw')) {
+    if (viscosity === '0W-30') return 'BMW Longlife-12 FE';
+    if (viscosity === '5W-30') return 'BMW Longlife-04';
+    if (viscosity === '0W-40' || viscosity === '5W-40') return 'BMW Longlife-01';
+    return 'BMW Longlife-04';
+  }
+  
+  if (lowerManufacturer.includes('벤츠') || lowerManufacturer.includes('mercedes')) {
+    if (viscosity === '0W-30') return 'MB 229.71';
+    if (viscosity === '5W-30') return 'MB 229.52';
+    if (viscosity === '0W-40' || viscosity === '5W-40') return 'MB 229.5';
+    return 'MB 229.52';
+  }
+  
+  if (lowerManufacturer.includes('아우디') || lowerManufacturer.includes('audi')) {
+    if (viscosity === '0W-30') return 'VW 508.00/509.00';
+    if (viscosity === '5W-30') return 'VW 504.00/507.00';
+    return 'VW 502.00/505.00';
+  }
+  
+  if (lowerManufacturer.includes('폭스바겐') || lowerManufacturer.includes('volkswagen')) {
+    if (viscosity === '0W-30') return 'VW 508.00/509.00';
+    if (viscosity === '5W-30') return 'VW 504.00/507.00';
+    return 'VW 502.00/505.00';
+  }
+  
+  if (lowerManufacturer.includes('포르쉐') || lowerManufacturer.includes('porsche')) {
+    if (viscosity === '0W-40' || viscosity === '5W-40') return 'Porsche A40';
+    return 'Porsche C30';
+  }
+  
+  if (lowerManufacturer.includes('현대') || lowerManufacturer.includes('기아')) {
+    return 'MS-CD';
+  }
+  
+  return 'ILSAC GF-6A';
+}
+
+function getOilApprovals(brand: string, manufacturer: string): string[] {
+  const approvals: string[] = [];
+  const lowerBrand = brand.toLowerCase();
+  const lowerManufacturer = manufacturer.toLowerCase();
+  
+  // BMW specific approvals
+  if (lowerManufacturer.includes('bmw')) {
+    if (lowerBrand.includes('mobil')) approvals.push('BMW LL-01', 'BMW LL-04');
+    if (lowerBrand.includes('castrol')) approvals.push('BMW LL-01', 'BMW LL-04');
+    if (lowerBrand.includes('shell')) approvals.push('BMW LL-01', 'BMW LL-04');
+    if (lowerBrand.includes('liqui moly')) approvals.push('BMW LL-01', 'BMW LL-04', 'BMW LL-12 FE');
+    if (lowerBrand.includes('bmw')) approvals.push('BMW LL-01', 'BMW LL-04', 'BMW LL-12 FE');
+  }
+  
+  // Mercedes-Benz specific approvals
+  if (lowerManufacturer.includes('벤츠') || lowerManufacturer.includes('mercedes')) {
+    if (lowerBrand.includes('mobil')) approvals.push('MB 229.5', 'MB 229.52');
+    if (lowerBrand.includes('castrol')) approvals.push('MB 229.5', 'MB 229.52');
+    if (lowerBrand.includes('shell')) approvals.push('MB 229.5', 'MB 229.52');
+    if (lowerBrand.includes('fuchs')) approvals.push('MB 229.5', 'MB 229.52', 'MB 229.71');
+    if (lowerBrand.includes('mercedes')) approvals.push('MB 229.5', 'MB 229.52', 'MB 229.71');
+  }
+  
+  // Audi/VW specific approvals
+  if (lowerManufacturer.includes('아우디') || lowerManufacturer.includes('audi') || 
+      lowerManufacturer.includes('폭스바겐') || lowerManufacturer.includes('volkswagen')) {
+    if (lowerBrand.includes('mobil')) approvals.push('VW 502.00', 'VW 504.00');
+    if (lowerBrand.includes('castrol')) approvals.push('VW 502.00', 'VW 504.00', 'VW 508.00');
+    if (lowerBrand.includes('shell')) approvals.push('VW 502.00', 'VW 504.00');
+    if (lowerBrand.includes('audi')) approvals.push('VW 502.00', 'VW 504.00', 'VW 508.00');
+  }
+  
+  // Porsche specific approvals
+  if (lowerManufacturer.includes('포르쉐') || lowerManufacturer.includes('porsche')) {
+    if (lowerBrand.includes('mobil')) approvals.push('Porsche A40');
+    if (lowerBrand.includes('castrol')) approvals.push('Porsche A40');
+    if (lowerBrand.includes('shell')) approvals.push('Porsche A40');
+    if (lowerBrand.includes('porsche')) approvals.push('Porsche A40', 'Porsche C30');
+  }
+  
+  return approvals;
 }
 
 export function generateOilRecommendation(
@@ -162,13 +265,15 @@ export function generateOilRecommendation(
     primary: {
       viscosity: recommendedViscosity,
       type: oilType,
-      apiRating: 'SP',
-      aceaRating: 'A3/B4',
+      apiRating: getApiRating(vehicleInfo.manufacturer, vehicleInfo.engineType),
+      aceaRating: getAceaRating(vehicleInfo.manufacturer, vehicleInfo.engineType),
+      manufacturerApproval: getManufacturerApproval(vehicleInfo.manufacturer, recommendedViscosity),
       brands: recommendedBrands.map(brand => ({
         brand: brand.브랜드,
         product: brand.제품명,
         price: brand.가격,
-        rating: 5
+        rating: 5,
+        approvals: getOilApprovals(brand.브랜드, vehicleInfo.manufacturer)
       })),
       capacity,
       drainInterval,
