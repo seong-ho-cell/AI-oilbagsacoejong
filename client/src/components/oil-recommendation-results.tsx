@@ -15,6 +15,8 @@ interface RecommendationData {
         product: string;
         price: string;
         rating: number;
+        baseOil?: string;
+        additives?: string;
         approvals?: string[];
       }>;
       manufacturerApproval?: string;
@@ -145,6 +147,16 @@ export function OilRecommendationResults({ recommendation, onStartOver }: OilRec
                       </div>
                       <div className="text-xs text-slate-600 mb-1">{brand.product}</div>
                       <div className="text-sm font-semibold text-green-600 mb-1">{brand.price}</div>
+                      {brand.baseOil && (
+                        <div className="text-xs text-purple-600 mb-1">
+                          베이스오일: {brand.baseOil}
+                        </div>
+                      )}
+                      {brand.additives && (
+                        <div className="text-xs text-orange-600 mb-1">
+                          첨가제: {brand.additives}
+                        </div>
+                      )}
                       {brand.approvals && brand.approvals.length > 0 && (
                         <div className="text-xs text-blue-600">
                           승인: {brand.approvals.join(', ')}

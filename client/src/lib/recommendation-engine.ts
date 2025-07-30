@@ -14,6 +14,8 @@ export interface OilRecommendation {
       product: string;
       price: string;
       rating: number;
+      baseOil?: string;
+      additives?: string;
       approvals?: string[];
     }>;
     capacity: string;
@@ -273,6 +275,8 @@ export function generateOilRecommendation(
         product: brand.제품명,
         price: brand.가격,
         rating: 5,
+        baseOil: brand.베이스오일 || 'Group III',
+        additives: brand.첨가제 || '기본 첨가제',
         approvals: getOilApprovals(brand.브랜드, vehicleInfo.manufacturer)
       })),
       capacity,
