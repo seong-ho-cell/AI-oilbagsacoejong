@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Card, CardContent } from "@/components/ui/card";
@@ -57,7 +57,6 @@ export function VehicleOilWizard() {
       hasTurbo: false,
       currentOil: "",
     },
-    mode: "onChange",
   });
 
   const drivingForm = useForm<DrivingConditions>({
@@ -69,8 +68,8 @@ export function VehicleOilWizard() {
       aggressiveDrivingFrequency: "",
       highwayRatio: "",
       shortTripFrequency: "",
+      ...wizardData.drivingConditions,
     },
-    mode: "onChange",
   });
 
   const environmentForm = useForm<EnvironmentalFactors>({
@@ -83,14 +82,11 @@ export function VehicleOilWizard() {
       oilPreference: "",
       budgetLevel: "",
     },
-    mode: "onChange",
   });
 
   const manufacturers = getManufacturers();
   const selectedManufacturer = vehicleForm.watch("manufacturer");
   const models = selectedManufacturer ? getModels(selectedManufacturer) : [];
-
-  // Forms will maintain their values through React Hook Form's internal state
 
   const progress = (currentStep / 4) * 100;
   const stepTitles = ["차량 정보", "주행 조건", "환경 요인", "추천 결과"];
@@ -99,9 +95,7 @@ export function VehicleOilWizard() {
     if (currentStep === 1) {
       const isValid = await vehicleForm.trigger();
       if (isValid) {
-        const vehicleData = vehicleForm.getValues();
-        console.log('Vehicle data:', vehicleData);
-        setWizardData(prev => ({ ...prev, vehicleInfo: vehicleData }));
+        setWizardData(prev => ({ ...prev, vehicleInfo: vehicleForm.getValues() }));
         setCurrentStep(2);
       }
     } else if (currentStep === 2) {
@@ -110,9 +104,7 @@ export function VehicleOilWizard() {
       console.log('Form values:', drivingForm.getValues());
       console.log('Form errors:', drivingForm.formState.errors);
       if (isValid) {
-        const drivingData = drivingForm.getValues();
-        console.log('Driving data:', drivingData);
-        setWizardData(prev => ({ ...prev, drivingConditions: drivingData }));
+        setWizardData(prev => ({ ...prev, drivingConditions: drivingForm.getValues() }));
         setCurrentStep(3);
       }
     } else if (currentStep === 3) {
@@ -219,7 +211,7 @@ export function VehicleOilWizard() {
                               <SelectValue placeholder="연식 선택" />
                             </SelectTrigger>
                           </FormControl>
-                          <SelectContent className="max-h-60 overflow-y-auto">
+                          <SelectContent>
                             {Array.from({ length: 15 }, (_, i) => 2024 - i).map((year) => (
                               <SelectItem key={year} value={year.toString()}>
                                 {year}
