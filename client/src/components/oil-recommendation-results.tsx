@@ -126,7 +126,14 @@ export function OilRecommendationResults({ recommendation, onStartOver }: OilRec
                   {primary.manufacturerApproval && (
                     <div className="flex justify-between">
                       <span className="text-slate-600">제조사 승인:</span>
-                      <span className="font-medium text-blue-600">{primary.manufacturerApproval}</span>
+                      <span className="font-medium text-blue-600 text-sm">{primary.manufacturerApproval}</span>
+                    </div>
+                  )}
+                  {primary.viscosity.includes('디젤') && (
+                    <div className="mt-2 p-2 bg-yellow-50 border border-yellow-200 rounded">
+                      <div className="text-xs text-yellow-800">
+                        🔧 <strong>디젤 전용 오일:</strong> HTHS ≥ 3.5로 DPF 시스템 보호
+                      </div>
                     </div>
                   )}
                 </div>

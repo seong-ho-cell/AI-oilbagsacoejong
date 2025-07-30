@@ -55,10 +55,14 @@ function getAceaRating(manufacturer: string, engineType: string): string {
   return 'A3/B4';
 }
 
-function getManufacturerApproval(manufacturer: string, viscosity: string): string {
+function getManufacturerApproval(manufacturer: string, viscosity: string, engineType?: string): string {
   const lowerManufacturer = manufacturer.toLowerCase();
   
   if (lowerManufacturer.includes('bmw')) {
+    if (engineType === 'diesel') {
+      if (viscosity === '5W-30 디젤') return 'BMW Longlife-04';
+      return 'BMW Longlife-04';
+    }
     if (viscosity === '0W-30') return 'BMW Longlife-12 FE';
     if (viscosity === '5W-30') return 'BMW Longlife-04';
     if (viscosity === '0W-40' || viscosity === '5W-40') return 'BMW Longlife-01';
@@ -66,6 +70,10 @@ function getManufacturerApproval(manufacturer: string, viscosity: string): strin
   }
   
   if (lowerManufacturer.includes('벤츠') || lowerManufacturer.includes('mercedes')) {
+    if (engineType === 'diesel') {
+      if (viscosity === '5W-30 디젤') return 'MB 229.52';
+      return 'MB 229.52';
+    }
     if (viscosity === '0W-30') return 'MB 229.71';
     if (viscosity === '5W-30') return 'MB 229.52';
     if (viscosity === '0W-40' || viscosity === '5W-40') return 'MB 229.5';
@@ -73,12 +81,20 @@ function getManufacturerApproval(manufacturer: string, viscosity: string): strin
   }
   
   if (lowerManufacturer.includes('아우디') || lowerManufacturer.includes('audi')) {
+    if (engineType === 'diesel') {
+      if (viscosity === '5W-30 디젤') return 'VW 507.00';
+      return 'VW 507.00';
+    }
     if (viscosity === '0W-30') return 'VW 508.00/509.00';
     if (viscosity === '5W-30') return 'VW 504.00/507.00';
     return 'VW 502.00/505.00';
   }
   
   if (lowerManufacturer.includes('폭스바겐') || lowerManufacturer.includes('volkswagen')) {
+    if (engineType === 'diesel') {
+      if (viscosity === '5W-30 디젤') return 'VW 507.00';
+      return 'VW 507.00';
+    }
     if (viscosity === '0W-30') return 'VW 508.00/509.00';
     if (viscosity === '5W-30') return 'VW 504.00/507.00';
     return 'VW 502.00/505.00';
@@ -159,7 +175,16 @@ export function generateOilRecommendation(
   // Adjust based on engine type and driving conditions
   if (vehicleInfo.engineType === 'diesel') {
     // 디젤 엔진의 경우 HTHS 3.5 이상 필요
-    if (baseOil === '5W-30') {
+    const isGermanPremium = vehicleInfo.manufacturer.toLowerCase().includes('bmw') || 
+                           vehicleInfo.manufacturer.toLowerCase().includes('벤츠') || 
+                           vehicleInfo.manufacturer.toLowerCase().includes('mercedes') ||
+                           vehicleInfo.manufacturer.toLowerCase().includes('아우디') || 
+                           vehicleInfo.manufacturer.toLowerCase().includes('audi');
+    
+    if (isGermanPremium && (baseOil === '5W-30' || baseOil === '0W-30')) {
+      recommendedViscosity = '5W-30 디젤';
+      oilType = '완전 합성 오일';
+    } else if (baseOil === '5W-30') {
       recommendedViscosity = '5W-30 디젤';
     } else if (baseOil === '0W-30') {
       recommendedViscosity = '5W-30 디젤';
@@ -260,12 +285,22 @@ export function generateOilRecommendation(
     'variable': '계절별 온도 변화가 큰 기후'
   };
 
+  const isGermanPremium = vehicleInfo.manufacturer.toLowerCase().includes('bmw') || 
+                         vehicleInfo.manufacturer.toLowerCase().includes('벤츠') || 
+                         vehicleInfo.manufacturer.toLowerCase().includes('mercedes') ||
+                         vehicleInfo.manufacturer.toLowerCase().includes('아우디') || 
+                         vehicleInfo.manufacturer.toLowerCase().includes('audi');
+
   const vehicleFactors = [
     `${vehicleInfo.manufacturer} ${vehicleInfo.model}의 ${vehicleFactorMessages[vehicleInfo.engineType] || vehicleInfo.engineType} 엔진은 특별한 보호가 필요합니다`,
     `제조사에서 권장하는 기본 점도는 ${baseOil}입니다`,
     `${vehicleInfo.hasTurbo ? '터보차지드 엔진으로 고온 환경에서 우수한 보호성능' : '자연흡기 엔진으로 안정적인 윤활성능'}이 요구됩니다`,
     `${vehicleInfo.displacement}L 배기량에 최적화된 오일 특성을 고려했습니다`,
-    `${vehicleInfo.engineType === 'diesel' ? 'DPF 시스템 보호를 위해 HTHS ≥ 3.5 점도 유지가 필요합니다' : '가솔린 엔진에 최적화된 첨가제 패키지를 선택했습니다'}`
+    `${vehicleInfo.engineType === 'diesel' ? 
+      (isGermanPremium ? 
+        'DPF 시스템과 터보차저 보호를 위해 고급 디젤 전용 오일이 필요합니다 (HTHS ≥ 3.5)' : 
+        'DPF 시스템 보호를 위해 HTHS ≥ 3.5 점도 유지가 필요합니다') : 
+      '가솔린 엔진에 최적화된 첨가제 패키지를 선택했습니다'}`
   ];
   
   const drivingFactors = [
@@ -282,14 +317,14 @@ export function generateOilRecommendation(
       type: oilType,
       apiRating: getApiRating(vehicleInfo.manufacturer, vehicleInfo.engineType),
       aceaRating: getAceaRating(vehicleInfo.manufacturer, vehicleInfo.engineType),
-      manufacturerApproval: getManufacturerApproval(vehicleInfo.manufacturer, recommendedViscosity),
+      manufacturerApproval: getManufacturerApproval(vehicleInfo.manufacturer, recommendedViscosity, vehicleInfo.engineType),
       brands: recommendedBrands.map(brand => ({
         brand: brand.브랜드,
         product: brand.제품명,
         price: brand.가격,
         rating: 5,
-        baseOil: brand.베이스오일 || 'Group III',
-        additives: brand.첨가제 || '기본 첨가제',
+        baseOil: (brand as any).베이스오일 || 'Group III',
+        additives: (brand as any).첨가제 || '기본 첨가제',
         approvals: getOilApprovals(brand.브랜드, vehicleInfo.manufacturer)
       })),
       capacity,
