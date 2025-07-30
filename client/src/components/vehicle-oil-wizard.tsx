@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Card, CardContent } from "@/components/ui/card";
@@ -62,7 +62,7 @@ export function VehicleOilWizard() {
 
   const drivingForm = useForm<DrivingConditions>({
     resolver: zodResolver(drivingConditionsSchema),
-    values: wizardData.drivingConditions || {
+    defaultValues: wizardData.drivingConditions || {
       annualMileage: "",
       drivingPattern: "",
       trafficFrequency: "",
@@ -89,6 +89,19 @@ export function VehicleOilWizard() {
   const manufacturers = getManufacturers();
   const selectedManufacturer = vehicleForm.watch("manufacturer");
   const models = selectedManufacturer ? getModels(selectedManufacturer) : [];
+
+  // Update form values when wizard data changes
+  useEffect(() => {
+    if (wizardData.drivingConditions) {
+      drivingForm.reset(wizardData.drivingConditions);
+    }
+  }, [wizardData.drivingConditions, drivingForm]);
+
+  useEffect(() => {
+    if (wizardData.environmentalFactors) {
+      environmentForm.reset(wizardData.environmentalFactors);
+    }
+  }, [wizardData.environmentalFactors, environmentForm]);
 
   const progress = (currentStep / 4) * 100;
   const stepTitles = ["차량 정보", "주행 조건", "환경 요인", "추천 결과"];
