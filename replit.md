@@ -4,9 +4,12 @@
 
 This is a comprehensive vehicle oil recommendation system built as a full-stack web application. The system helps users find the optimal engine oil for their vehicles by collecting information about their vehicle specifications, driving conditions, and environmental factors. It provides personalized recommendations with detailed explanations and alternative options.
 
+The interface has been localized to Korean (한글) language to serve Korean-speaking users with intuitive, native-language experience throughout the multi-step wizard process.
+
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
+UI Language: Korean (한글) - All interface elements should be in Korean language.
 
 ## System Architecture
 

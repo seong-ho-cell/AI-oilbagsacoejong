@@ -88,7 +88,7 @@ export function VehicleOilWizard() {
   const models = selectedManufacturer ? getModels(selectedManufacturer) : [];
 
   const progress = (currentStep / 4) * 100;
-  const stepTitles = ["Vehicle Information", "Driving Conditions", "Environmental Factors", "Recommendation Results"];
+  const stepTitles = ["차량 정보", "주행 조건", "환경 요인", "추천 결과"];
 
   const handleNext = async () => {
     if (currentStep === 1) {
@@ -138,8 +138,8 @@ export function VehicleOilWizard() {
         return (
           <div className="space-y-6">
             <div className="mb-6">
-              <h2 className="text-2xl font-bold text-slate-800 mb-2">Vehicle Information</h2>
-              <p className="text-slate-600">Please provide your vehicle details for accurate oil recommendations</p>
+              <h2 className="text-2xl font-bold text-slate-800 mb-2">차량 정보</h2>
+              <p className="text-slate-600">정확한 오일 추천을 위해 차량 정보를 입력해 주세요</p>
             </div>
 
             <Form {...vehicleForm}>
@@ -150,11 +150,11 @@ export function VehicleOilWizard() {
                     name="manufacturer"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Manufacturer</FormLabel>
+                        <FormLabel>제조사</FormLabel>
                         <Select onValueChange={field.onChange} defaultValue={field.value}>
                           <FormControl>
                             <SelectTrigger>
-                              <SelectValue placeholder="Select manufacturer" />
+                              <SelectValue placeholder="제조사 선택" />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
@@ -175,11 +175,11 @@ export function VehicleOilWizard() {
                     name="model"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Model</FormLabel>
+                        <FormLabel>모델</FormLabel>
                         <Select onValueChange={field.onChange} defaultValue={field.value} disabled={!selectedManufacturer}>
                           <FormControl>
                             <SelectTrigger>
-                              <SelectValue placeholder={selectedManufacturer ? "Select model" : "Select manufacturer first"} />
+                              <SelectValue placeholder={selectedManufacturer ? "모델 선택" : "먼저 제조사를 선택하세요"} />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
@@ -200,11 +200,11 @@ export function VehicleOilWizard() {
                     name="year"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Year</FormLabel>
+                        <FormLabel>연식</FormLabel>
                         <Select onValueChange={field.onChange} defaultValue={field.value}>
                           <FormControl>
                             <SelectTrigger>
-                              <SelectValue placeholder="Select year" />
+                              <SelectValue placeholder="연식 선택" />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
@@ -225,18 +225,18 @@ export function VehicleOilWizard() {
                     name="engineType"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Engine Type</FormLabel>
+                        <FormLabel>엔진 타입</FormLabel>
                         <Select onValueChange={field.onChange} defaultValue={field.value}>
                           <FormControl>
                             <SelectTrigger>
-                              <SelectValue placeholder="Select engine type" />
+                              <SelectValue placeholder="엔진 타입 선택" />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            <SelectItem value="gasoline">Gasoline</SelectItem>
-                            <SelectItem value="diesel">Diesel</SelectItem>
-                            <SelectItem value="hybrid">Hybrid</SelectItem>
-                            <SelectItem value="electric">Electric</SelectItem>
+                            <SelectItem value="gasoline">가솔린</SelectItem>
+                            <SelectItem value="diesel">디젤</SelectItem>
+                            <SelectItem value="hybrid">하이브리드</SelectItem>
+                            <SelectItem value="electric">전기</SelectItem>
                           </SelectContent>
                         </Select>
                         <FormMessage />
@@ -249,9 +249,9 @@ export function VehicleOilWizard() {
                     name="displacement"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Engine Displacement (L)</FormLabel>
+                        <FormLabel>배기량 (L)</FormLabel>
                         <FormControl>
-                          <Input placeholder="e.g., 2.0" {...field} />
+                          <Input placeholder="예: 2.0" {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -263,9 +263,9 @@ export function VehicleOilWizard() {
                     name="currentOil"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Current Oil (Optional)</FormLabel>
+                        <FormLabel>현재 사용 오일 (선택사항)</FormLabel>
                         <FormControl>
-                          <Input placeholder="e.g., 5W-30 Synthetic" {...field} />
+                          <Input placeholder="예: 5W-30 합성유" {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -285,7 +285,7 @@ export function VehicleOilWizard() {
                         />
                       </FormControl>
                       <div className="space-y-1 leading-none">
-                        <FormLabel>Turbocharged Engine</FormLabel>
+                        <FormLabel>터보 엔진</FormLabel>
                       </div>
                     </FormItem>
                   )}
@@ -299,11 +299,11 @@ export function VehicleOilWizard() {
                   <Info className="h-5 w-5 text-blue-600" />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-slate-800 mb-2">Vehicle Information Tips</h3>
+                  <h3 className="font-semibold text-slate-800 mb-2">차량 정보 입력 팁</h3>
                   <ul className="text-sm text-slate-600 space-y-1">
-                    <li>• Check your owner's manual for accurate engine specifications</li>
-                    <li>• VIN lookup can provide detailed vehicle information</li>
-                    <li>• Current oil information helps in transition recommendations</li>
+                    <li>• 정확한 엔진 사양은 차량 매뉴얼을 확인하세요</li>
+                    <li>• 차대번호(VIN) 조회로 상세 차량 정보를 확인할 수 있습니다</li>
+                    <li>• 현재 사용 오일 정보는 교체 추천에 도움이 됩니다</li>
                   </ul>
                 </div>
               </div>
@@ -315,8 +315,8 @@ export function VehicleOilWizard() {
         return (
           <div className="space-y-6">
             <div className="mb-6">
-              <h2 className="text-2xl font-bold text-slate-800 mb-2">Driving Conditions</h2>
-              <p className="text-slate-600">Tell us about your driving patterns for optimal oil selection</p>
+              <h2 className="text-2xl font-bold text-slate-800 mb-2">주행 조건</h2>
+              <p className="text-slate-600">최적의 오일 선택을 위해 주행 패턴을 알려주세요</p>
             </div>
 
             <Form {...drivingForm}>
@@ -327,18 +327,18 @@ export function VehicleOilWizard() {
                     name="annualMileage"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Annual Mileage</FormLabel>
+                        <FormLabel>연간 주행거리</FormLabel>
                         <Select onValueChange={field.onChange} defaultValue={field.value}>
                           <FormControl>
                             <SelectTrigger>
-                              <SelectValue placeholder="Select mileage range" />
+                              <SelectValue placeholder="주행거리 범위 선택" />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            <SelectItem value="low">Low (0-10,000 km)</SelectItem>
-                            <SelectItem value="normal">Normal (10,000-20,000 km)</SelectItem>
-                            <SelectItem value="high">High (20,000-30,000 km)</SelectItem>
-                            <SelectItem value="very-high">Very High (30,000+ km)</SelectItem>
+                            <SelectItem value="low">적음 (0-10,000 km)</SelectItem>
+                            <SelectItem value="normal">보통 (10,000-20,000 km)</SelectItem>
+                            <SelectItem value="high">많음 (20,000-30,000 km)</SelectItem>
+                            <SelectItem value="very-high">매우 많음 (30,000+ km)</SelectItem>
                           </SelectContent>
                         </Select>
                         <FormMessage />
@@ -351,18 +351,18 @@ export function VehicleOilWizard() {
                     name="drivingPattern"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Primary Driving Pattern</FormLabel>
+                        <FormLabel>주요 주행 패턴</FormLabel>
                         <Select onValueChange={field.onChange} defaultValue={field.value}>
                           <FormControl>
                             <SelectTrigger>
-                              <SelectValue placeholder="Select pattern" />
+                              <SelectValue placeholder="주행 패턴 선택" />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            <SelectItem value="city">City Driving</SelectItem>
-                            <SelectItem value="highway">Highway Driving</SelectItem>
-                            <SelectItem value="mixed">Mixed Driving</SelectItem>
-                            <SelectItem value="performance">Performance Driving</SelectItem>
+                            <SelectItem value="city">도심 주행</SelectItem>
+                            <SelectItem value="highway">고속도로 주행</SelectItem>
+                            <SelectItem value="mixed">혼합 주행</SelectItem>
+                            <SelectItem value="performance">스포츠 주행</SelectItem>
                           </SelectContent>
                         </Select>
                         <FormMessage />
@@ -375,18 +375,18 @@ export function VehicleOilWizard() {
                     name="trafficFrequency"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Traffic Frequency</FormLabel>
+                        <FormLabel>교통 체증 빈도</FormLabel>
                         <Select onValueChange={field.onChange} defaultValue={field.value}>
                           <FormControl>
                             <SelectTrigger>
-                              <SelectValue placeholder="Select frequency" />
+                              <SelectValue placeholder="체증 빈도 선택" />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            <SelectItem value="rare">Rarely in traffic</SelectItem>
-                            <SelectItem value="occasional">Occasional traffic</SelectItem>
-                            <SelectItem value="frequent">Frequent traffic</SelectItem>
-                            <SelectItem value="heavy">Heavy traffic daily</SelectItem>
+                            <SelectItem value="rare">거의 없음</SelectItem>
+                            <SelectItem value="occasional">가끔</SelectItem>
+                            <SelectItem value="frequent">자주</SelectItem>
+                            <SelectItem value="heavy">매일 심함</SelectItem>
                           </SelectContent>
                         </Select>
                         <FormMessage />
@@ -399,18 +399,18 @@ export function VehicleOilWizard() {
                     name="highwayRatio"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Highway Driving Ratio</FormLabel>
+                        <FormLabel>고속도로 주행 비율</FormLabel>
                         <Select onValueChange={field.onChange} defaultValue={field.value}>
                           <FormControl>
                             <SelectTrigger>
-                              <SelectValue placeholder="Select ratio" />
+                              <SelectValue placeholder="비율 선택" />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            <SelectItem value="low">Less than 25%</SelectItem>
+                            <SelectItem value="low">25% 미만</SelectItem>
                             <SelectItem value="medium">25-50%</SelectItem>
                             <SelectItem value="high">50-75%</SelectItem>
-                            <SelectItem value="very-high">More than 75%</SelectItem>
+                            <SelectItem value="very-high">75% 이상</SelectItem>
                           </SelectContent>
                         </Select>
                         <FormMessage />
@@ -423,18 +423,18 @@ export function VehicleOilWizard() {
                     name="shortTripFrequency"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Short Trip Frequency</FormLabel>
+                        <FormLabel>단거리 주행 빈도</FormLabel>
                         <Select onValueChange={field.onChange} defaultValue={field.value}>
                           <FormControl>
                             <SelectTrigger>
-                              <SelectValue placeholder="Select frequency" />
+                              <SelectValue placeholder="단거리 주행 빈도 선택" />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            <SelectItem value="rare">Rarely (trips {'>'} 20km)</SelectItem>
-                            <SelectItem value="occasional">Occasional short trips</SelectItem>
-                            <SelectItem value="frequent">Frequent short trips</SelectItem>
-                            <SelectItem value="mostly">Mostly short trips ({'<'} 10km)</SelectItem>
+                            <SelectItem value="rare">거의 없음 (20km 이상 주행)</SelectItem>
+                            <SelectItem value="occasional">가끔 단거리</SelectItem>
+                            <SelectItem value="frequent">자주 단거리</SelectItem>
+                            <SelectItem value="mostly">대부분 단거리 (10km 미만)</SelectItem>
                           </SelectContent>
                         </Select>
                         <FormMessage />
@@ -447,18 +447,18 @@ export function VehicleOilWizard() {
                     name="aggressiveDrivingFrequency"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Aggressive Driving Frequency</FormLabel>
+                        <FormLabel>과격한 운전 빈도</FormLabel>
                         <Select onValueChange={field.onChange} defaultValue={field.value}>
                           <FormControl>
                             <SelectTrigger>
-                              <SelectValue placeholder="Select frequency" />
+                              <SelectValue placeholder="과격한 운전 빈도 선택" />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            <SelectItem value="never">Never</SelectItem>
-                            <SelectItem value="rarely">Rarely</SelectItem>
-                            <SelectItem value="occasionally">Occasionally</SelectItem>
-                            <SelectItem value="frequently">Frequently</SelectItem>
+                            <SelectItem value="never">전혀 하지 않음</SelectItem>
+                            <SelectItem value="rarely">거의 하지 않음</SelectItem>
+                            <SelectItem value="occasionally">가끔</SelectItem>
+                            <SelectItem value="frequently">자주</SelectItem>
                           </SelectContent>
                         </Select>
                         <FormMessage />
@@ -500,8 +500,8 @@ export function VehicleOilWizard() {
         return (
           <div className="space-y-6">
             <div className="mb-6">
-              <h2 className="text-2xl font-bold text-slate-800 mb-2">Environmental Factors</h2>
-              <p className="text-slate-600">Environmental conditions affect oil performance and longevity</p>
+              <h2 className="text-2xl font-bold text-slate-800 mb-2">환경 요인</h2>
+              <p className="text-slate-600">오일 성능에 영향을 주는 환경 조건들</p>
             </div>
 
             <Form {...environmentForm}>
@@ -512,19 +512,19 @@ export function VehicleOilWizard() {
                     name="region"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Climate Region</FormLabel>
+                        <FormLabel>기후 지역</FormLabel>
                         <Select onValueChange={field.onChange} defaultValue={field.value}>
                           <FormControl>
                             <SelectTrigger>
-                              <SelectValue placeholder="Select region" />
+                              <SelectValue placeholder="지역 선택" />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            <SelectItem value="temperate">Temperate</SelectItem>
-                            <SelectItem value="cold">Cold/Arctic</SelectItem>
-                            <SelectItem value="hot">Hot/Desert</SelectItem>
-                            <SelectItem value="tropical">Tropical/Humid</SelectItem>
-                            <SelectItem value="variable">Variable Seasons</SelectItem>
+                            <SelectItem value="temperate">온대</SelectItem>
+                            <SelectItem value="cold">한랭/극지</SelectItem>
+                            <SelectItem value="hot">고온/사막</SelectItem>
+                            <SelectItem value="tropical">열대/습윤</SelectItem>
+                            <SelectItem value="variable">사계절 변화</SelectItem>
                           </SelectContent>
                         </Select>
                         <FormMessage />
@@ -537,11 +537,11 @@ export function VehicleOilWizard() {
                     name="seasonalCharacteristics"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Seasonal Temperature Range</FormLabel>
+                        <FormLabel>계절별 온도 범위</FormLabel>
                         <Select onValueChange={field.onChange} defaultValue={field.value}>
                           <FormControl>
                             <SelectTrigger>
-                              <SelectValue placeholder="Select range" />
+                              <SelectValue placeholder="온도 범위 선택" />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
@@ -740,7 +740,7 @@ export function VehicleOilWizard() {
                 disabled={currentStep === 1}
               >
                 <ChevronLeft className="h-4 w-4 mr-2" />
-                Previous
+                이전
               </Button>
               <div className="flex space-x-3">
                 <Button variant="outline">
@@ -751,7 +751,7 @@ export function VehicleOilWizard() {
                   onClick={handleNext}
                   disabled={generateRecommendation.isPending}
                 >
-                  {generateRecommendation.isPending ? "Generating..." : currentStep === 3 ? "Generate Recommendation" : "Next"}
+                  {generateRecommendation.isPending ? "추천 생성 중..." : currentStep === 3 ? "추천 생성" : "다음"}
                   {!generateRecommendation.isPending && <ChevronRight className="h-4 w-4 ml-2" />}
                 </Button>
               </div>
