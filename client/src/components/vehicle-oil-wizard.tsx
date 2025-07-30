@@ -99,6 +99,18 @@ export function VehicleOilWizard() {
         setCurrentStep(2);
       }
     } else if (currentStep === 2) {
+      // 모든 필드 값을 강제로 다시 설정
+      const currentValues = drivingForm.getValues();
+      console.log('Before validation - current values:', currentValues);
+      
+      // 각 필드를 명시적으로 재설정
+      Object.keys(currentValues).forEach(key => {
+        const value = currentValues[key as keyof typeof currentValues];
+        if (value) {
+          drivingForm.setValue(key as keyof typeof currentValues, value, { shouldValidate: true });
+        }
+      });
+
       const isValid = await drivingForm.trigger();
       console.log('Driving form validation:', isValid);
       console.log('Driving form values:', drivingForm.getValues());
