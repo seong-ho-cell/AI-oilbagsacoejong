@@ -700,8 +700,8 @@ export function VehicleOilWizard() {
                 <Car className="h-6 w-6 text-white" />
               </div>
               <div>
-                <h1 className="text-xl font-bold text-slate-800">Vehicle Oil Recommendation System</h1>
-                <p className="text-sm text-slate-600">Professional automotive service solution</p>
+                <h1 className="text-xl font-bold text-slate-800">차량 오일 추천 시스템</h1>
+                <p className="text-sm text-slate-600">전문적인 자동차 서비스 솔루션</p>
               </div>
             </div>
           </div>
@@ -713,15 +713,15 @@ export function VehicleOilWizard() {
         {/* Progress Bar */}
         <div className="mb-8">
           <div className="flex items-center justify-between mb-4">
-            <span className="text-sm font-medium text-blue-600">Step {currentStep} of 4</span>
+            <span className="text-sm font-medium text-blue-600">단계 {currentStep} / 4</span>
             <span className="text-sm text-slate-600">{stepTitles[currentStep - 1]}</span>
           </div>
           <Progress value={progress} className="h-2" />
           <div className="flex justify-between mt-2 text-xs text-slate-600">
-            <span className={currentStep >= 1 ? "text-blue-600 font-medium" : ""}>Vehicle Info</span>
-            <span className={currentStep >= 2 ? "text-blue-600 font-medium" : ""}>Driving Conditions</span>
-            <span className={currentStep >= 3 ? "text-blue-600 font-medium" : ""}>Environment</span>
-            <span className={currentStep >= 4 ? "text-blue-600 font-medium" : ""}>Results</span>
+            <span className={currentStep >= 1 ? "text-blue-600 font-medium" : ""}>차량 정보</span>
+            <span className={currentStep >= 2 ? "text-blue-600 font-medium" : ""}>주행 조건</span>
+            <span className={currentStep >= 3 ? "text-blue-600 font-medium" : ""}>환경 요인</span>
+            <span className={currentStep >= 4 ? "text-blue-600 font-medium" : ""}>추천 결과</span>
           </div>
         </div>
 
@@ -745,7 +745,7 @@ export function VehicleOilWizard() {
               <div className="flex space-x-3">
                 <Button variant="outline">
                   <Save className="h-4 w-4 mr-2" />
-                  Save Progress
+                  임시저장
                 </Button>
                 <Button 
                   onClick={handleNext}
