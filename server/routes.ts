@@ -38,6 +38,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       console.log('제조사 분류:', { isGermanPremium, isKorean, isJapanese, isAmerican, isFrench });
       
+      // 주행거리별 오일 교환 주기 및 타입 결정
+      const mileageCategory = data.drivingConditions.annualMileage;
+      let drainInterval = "10,000 km";
+      let oilTypeRecommendation = "완전 합성 오일";
+      
+      if (mileageCategory === 'high') {
+        drainInterval = "7,500 km";
+        oilTypeRecommendation = "고성능 완전 합성 오일";
+      } else if (mileageCategory === 'low') {
+        drainInterval = "12,000 km";
+        oilTypeRecommendation = "장수명 완전 합성 오일";
+      }
+      
+      console.log('주행거리 기반 추천:', { mileageCategory, drainInterval, oilTypeRecommendation });
+      
       // 디젤 엔진 체크 및 브랜드별 맞춤 오일 추천
       let recommendedViscosity = "5W-30";
       let oilBrands = [];
@@ -52,24 +67,69 @@ export async function registerRoutes(app: Express): Promise<Server> {
         if (isGermanPremium) {
           console.log('독일 프리미엄 디젤 - 최고급 오일');
           manufacturerApproval = "VW 507.00, BMW LL-04, MB 229.52";
-          estimatedCostRange = "105,000-135,000원";
-          oilBrands = [
-            { brand: "Shell", product: "Helix Ultra ECT C3 5W-30", rating: 5 },
-            { brand: "Ravenol", product: "VMP 5W-30", rating: 5 },
-            { brand: "Motul", product: "8100 X-Clean+ 5W-30", rating: 5 },
-            { brand: "Liqui Moly", product: "Top Tec 4200 5W-30", rating: 4.5 },
-            { brand: "Fuchs", product: "Titan GT1 Pro C-3 5W-30", rating: 4.5 }
-          ];
+          
+          if (mileageCategory === 'high') {
+            estimatedCostRange = "115,000-145,000원";
+            drainInterval = "7,500 km";
+            oilBrands = [
+              { brand: "Shell", product: "Helix Ultra ECT C3 5W-30", rating: 5 },
+              { brand: "Ravenol", product: "VMP 5W-30", rating: 5 },
+              { brand: "Motul", product: "8100 X-Clean+ 5W-30", rating: 5 }
+            ];
+          } else if (mileageCategory === 'low') {
+            estimatedCostRange = "105,000-125,000원";
+            drainInterval = "15,000 km";
+            oilBrands = [
+              { brand: "Mobil 1", product: "ESP Formula 5W-30 Long Life", rating: 5 },
+              { brand: "Castrol", product: "Edge Professional LL 5W-30", rating: 5 },
+              { brand: "Shell", product: "Helix Ultra ECT C3 5W-30", rating: 4.5 }
+            ];
+          } else {
+            estimatedCostRange = "105,000-135,000원";
+            oilBrands = [
+              { brand: "Shell", product: "Helix Ultra ECT C3 5W-30", rating: 5 },
+              { brand: "Ravenol", product: "VMP 5W-30", rating: 5 },
+              { brand: "Motul", product: "8100 X-Clean+ 5W-30", rating: 5 },
+              { brand: "Liqui Moly", product: "Top Tec 4200 5W-30", rating: 4.5 },
+              { brand: "Fuchs", product: "Titan GT1 Pro C-3 5W-30", rating: 4.5 }
+            ];
+          }
         } else if (isKorean) {
           console.log('한국차 디젤 - 현대기아 최적화');
           manufacturerApproval = "ACEA C3, API CK-4";
-          oilBrands = [
-            { brand: "SK ZIC", product: "X9 Diesel 5W-30", rating: 5 },
-            { brand: "GS칼텍스", product: "Kixx Diesel Ultra C3 5W-30", rating: 4.5 },
-            { brand: "S-Oil", product: "Seven Blue Diesel 5W-30", rating: 4.5 },
-            { brand: "Shell", product: "Helix Ultra ECT C3 5W-30", rating: 5 },
-            { brand: "Castrol", product: "Edge Professional C3 5W-30", rating: 4.5 }
-          ];
+          
+          if (mileageCategory === 'high') {
+            estimatedCostRange = "75,000-95,000원";
+            drainInterval = "7,500 km";
+            oilTypeRecommendation = "고주행용 완전 합성 오일";
+            console.log('한국차 고주행 - 7,500km 주기');
+            oilBrands = [
+              { brand: "SK ZIC", product: "X9 Diesel 5W-30", rating: 5 },
+              { brand: "GS칼텍스", product: "Kixx Diesel Ultra C3 5W-30", rating: 4.5 },
+              { brand: "Shell", product: "Helix Ultra ECT C3 5W-30", rating: 5 }
+            ];
+          } else if (mileageCategory === 'low') {
+            estimatedCostRange = "65,000-85,000원";
+            drainInterval = "12,000 km";
+            oilTypeRecommendation = "장수명 완전 합성 오일";
+            console.log('한국차 저주행 - 12,000km 주기');
+            oilBrands = [
+              { brand: "SK ZIC", product: "X9 LS Diesel 5W-30", rating: 5 },
+              { brand: "GS칼텍스", product: "Kixx PAO Diesel 5W-30", rating: 4.5 },
+              { brand: "S-Oil", product: "Seven Blue Long Life 5W-30", rating: 4.5 }
+            ];
+          } else {
+            estimatedCostRange = "70,000-90,000원";
+            drainInterval = "10,000 km";
+            console.log('한국차 일반주행 - 10,000km 주기');
+            oilBrands = [
+              { brand: "SK ZIC", product: "X9 Diesel 5W-30", rating: 5 },
+              { brand: "GS칼텍스", product: "Kixx Diesel Ultra C3 5W-30", rating: 4.5 },
+              { brand: "S-Oil", product: "Seven Blue Diesel 5W-30", rating: 4.5 },
+              { brand: "Shell", product: "Helix Ultra ECT C3 5W-30", rating: 5 },
+              { brand: "Castrol", product: "Edge Professional C3 5W-30", rating: 4.5 }
+            ];
+          }
         } else if (isJapanese) {
           console.log('일본차 디젤 - 일본 브랜드 최적화');
           manufacturerApproval = "ACEA C2/C3, JASO DH-2";
@@ -157,13 +217,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const recommendations = {
         primary: {
           viscosity: recommendedViscosity,
-          type: "완전 합성 오일",
+          type: oilTypeRecommendation,
           apiRating: data.vehicleInfo.engineType === 'diesel' ? "CK-4" : "SP",
           aceaRating: data.vehicleInfo.engineType === 'diesel' ? "C3" : "A3/B4",
           manufacturerApproval: manufacturerApproval || undefined,
           brands: oilBrands,
           capacity: "5.0L",
-          drainInterval: "10,000 km",
+          drainInterval: drainInterval,
           filterType: "카트리지형",
           estimatedCost: estimatedCostRange,
           matchPercentage: 98
@@ -192,7 +252,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           vehicleFactors: [
             `${data.vehicleInfo.manufacturer} ${data.vehicleInfo.model}의 ${data.vehicleInfo.engineType === 'diesel' ? '디젤' : '가솔린'} 엔진은 특별한 보호가 필요합니다`,
             `${data.vehicleInfo.hasTurbo ? '터보차지드 엔진으로 고온 환경에서 우수한 보호성능' : '자연흡기 엔진으로 안정적인 윤활성능'}이 요구됩니다`,
-            `${data.vehicleInfo.displacement}L 배기량에 최적화된 오일 특성을 고려했습니다`,
+            `연간 ${data.drivingConditions.annualMileage === 'high' ? '고주행' : data.drivingConditions.annualMileage === 'normal' ? '일반주행' : '저주행'} 패턴에 최적화된 오일 특성을 고려했습니다`,
             data.vehicleInfo.engineType === 'diesel' ? 
               (isGermanPremium ? 'DPF 시스템과 터보차저 보호를 위해 고급 디젤 전용 오일이 필요합니다 (HTHS ≥ 3.5)' : 
                isKorean ? '현대기아 디젤 엔진에 최적화된 DPF 호환 오일을 선택했습니다' :
@@ -203,9 +263,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
               '가솔린 엔진에 최적화된 첨가제 패키지를 선택했습니다'
           ],
           drivingFactors: [
-            `${data.drivingConditions.drivingPattern === 'mixed' ? '복합형' : data.drivingConditions.drivingPattern} 주행환경에 맞는 교환주기를 적용했습니다`,
-            `${data.drivingConditions.trafficFrequency === 'occasional' ? '가끔 교통체증' : data.drivingConditions.trafficFrequency} 상황이 엔진오일의 산화와 오염에 영향을 미칩니다`,
-            `연간 ${data.drivingConditions.annualMileage === 'normal' ? '일반' : data.drivingConditions.annualMileage} 주행거리를 고려한 오일 교환 간격을 설정했습니다`
+            `연간 ${mileageCategory === 'high' ? '고주행(20,000km+)' : mileageCategory === 'normal' ? '일반주행(10,000-20,000km)' : '저주행(10,000km 미만)'} 패턴에 맞춘 ${drainInterval} 교환주기를 적용했습니다`,
+            `${data.drivingConditions.drivingPattern === 'mixed' ? '복합형' : data.drivingConditions.drivingPattern} 주행환경이 오일 열화에 미치는 영향을 고려했습니다`,
+            `${data.drivingConditions.trafficFrequency === 'frequent' ? '잦은 교통체증' : data.drivingConditions.trafficFrequency === 'occasional' ? '가끔 교통체증' : '원활한 교통'} 상황이 엔진오일의 산화와 오염에 영향을 미칩니다`
           ]
         }
       };
