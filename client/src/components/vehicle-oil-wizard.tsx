@@ -178,7 +178,12 @@ export function VehicleOilWizard() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>제조사</FormLabel>
-                        <Select onValueChange={(value) => { console.log("교통체증:", value); field.onChange(value); drivingForm.setValue("trafficFrequency", value); field.onChange(value); environmentForm.setValue(field.name, value); }} value={field.value || ""}>
+                        <Select onValueChange={(value) => { 
+                          field.onChange(value); 
+                          // 제조사 변경 시 모델과 연식 초기화
+                          vehicleForm.setValue("model", "");
+                          vehicleForm.setValue("year", "");
+                        }} value={field.value || ""}>
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="제조사 선택" />
@@ -203,7 +208,11 @@ export function VehicleOilWizard() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>모델</FormLabel>
-                        <Select onValueChange={(value) => { console.log("교통체증:", value); field.onChange(value); drivingForm.setValue("trafficFrequency", value); field.onChange(value); environmentForm.setValue(field.name, value); }} value={field.value || ""} disabled={!selectedManufacturer}>
+                        <Select onValueChange={(value) => { 
+                          field.onChange(value); 
+                          // 모델 변경 시 연식 초기화
+                          vehicleForm.setValue("year", "");
+                        }} value={field.value || ""} disabled={!selectedManufacturer}>
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder={selectedManufacturer ? "모델 선택" : "먼저 제조사를 선택하세요"} />
