@@ -140,7 +140,8 @@ function getOilApprovals(brand: string, manufacturer: string): string[] {
   
   // Audi/VW specific approvals
   if (lowerManufacturer.includes('아우디') || lowerManufacturer.includes('audi') || 
-      lowerManufacturer.includes('폭스바겐') || lowerManufacturer.includes('volkswagen')) {
+      lowerManufacturer.includes('폭스바겐') || lowerManufacturer.includes('volkswagen') ||
+      lowerManufacturer.includes('포르쉐') || lowerManufacturer.includes('porsche')) {
     if (lowerBrand.includes('mobil')) approvals.push('VW 502.00', 'VW 504.00');
     if (lowerBrand.includes('castrol')) approvals.push('VW 502.00', 'VW 504.00', 'VW 508.00');
     if (lowerBrand.includes('shell')) approvals.push('VW 502.00', 'VW 504.00', 'VW 507.00');
@@ -184,7 +185,11 @@ export function generateOilRecommendation(
                            vehicleInfo.manufacturer.toLowerCase().includes('벤츠') || 
                            vehicleInfo.manufacturer.toLowerCase().includes('mercedes') ||
                            vehicleInfo.manufacturer.toLowerCase().includes('아우디') || 
-                           vehicleInfo.manufacturer.toLowerCase().includes('audi');
+                           vehicleInfo.manufacturer.toLowerCase().includes('audi') ||
+                           vehicleInfo.manufacturer.toLowerCase().includes('폭스바겐') ||
+                           vehicleInfo.manufacturer.toLowerCase().includes('volkswagen') ||
+                           vehicleInfo.manufacturer.toLowerCase().includes('포르쉐') ||
+                           vehicleInfo.manufacturer.toLowerCase().includes('porsche');
     
     console.log('디젤 엔진 감지:', vehicleInfo.manufacturer, vehicleInfo.model, 'isGermanPremium:', isGermanPremium);
     
