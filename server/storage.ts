@@ -1,5 +1,7 @@
-import { type User, type InsertUser, type VehicleRecommendation, type InsertVehicleRecommendation } from "@shared/schema";
+import { users, vehicleRecommendations, type User, type InsertUser, type VehicleRecommendation, type InsertVehicleRecommendation } from "@shared/schema";
 import { randomUUID } from "crypto";
+import { db } from "./db";
+import { eq } from "drizzle-orm";
 
 export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
@@ -58,4 +60,42 @@ export class MemStorage implements IStorage {
   }
 }
 
-export const storage = new MemStorage();
+export class DatabaseStorage implements IStorage {
+  async getUser(id: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user || undefined;
+  }
+
+  async getUserByUsername(username: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.username, username));
+    return user || undefined;
+  }
+
+  async createUser(insertUser: InsertUser): Promise<User> {
+    const [user] = await db
+      .insert(users)
+      .values(insertUser)
+      .returning();
+    return user;
+  }
+
+  async saveRecommendation(insertRecommendation: InsertVehicleRecommendation): Promise<VehicleRecommendation> {
+    const [recommendation] = await db
+      .insert(vehicleRecommendations)
+      .values(insertRecommendation)
+      .returning();
+    return recommendation;
+  }
+
+  async getRecommendation(id: string): Promise<VehicleRecommendation | undefined> {
+    const [recommendation] = await db.select().from(vehicleRecommendations).where(eq(vehicleRecommendations.id, id));
+    return recommendation || undefined;
+  }
+
+  async getUserRecommendations(userId?: string): Promise<VehicleRecommendation[]> {
+    const recommendations = await db.select().from(vehicleRecommendations).orderBy(vehicleRecommendations.createdAt);
+    return recommendations.reverse(); // Most recent first
+  }
+}
+
+export const storage = new DatabaseStorage();

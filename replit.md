@@ -32,10 +32,11 @@ The application follows a modern full-stack architecture with a clear separation
 ## Key Components
 
 ### Data Layer
-- **Database**: PostgreSQL with Drizzle ORM
+- **Database**: PostgreSQL with Drizzle ORM (Connected and Active)
 - **Schema**: Shared TypeScript schemas between client and server
-- **Storage**: Memory storage implementation with interface for future database integration
+- **Storage**: DatabaseStorage implementation with PostgreSQL backend
 - **Tables**: Users and vehicle recommendations with JSON fields for complex data
+- **Connection**: Neon serverless PostgreSQL with environment variable configuration
 
 ### Core Features
 1. **Multi-step Wizard**: Progressive data collection through vehicle info, driving conditions, and environmental factors
