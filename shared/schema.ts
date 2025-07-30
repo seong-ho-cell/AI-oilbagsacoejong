@@ -24,10 +24,10 @@ export const insertUserSchema = createInsertSchema(users).pick({
 });
 
 export const vehicleInfoSchema = z.object({
-  manufacturer: z.string().min(1, "Manufacturer is required"),
-  model: z.string().min(1, "Model is required"),
-  year: z.string().min(4, "Year is required"),
-  engineType: z.string().min(1, "Engine type is required"),
+  manufacturer: z.string().min(1, "제조사를 선택해주세요"),
+  model: z.string().min(1, "모델을 선택해주세요"),
+  year: z.string().min(1, "연식을 선택해주세요"),
+  engineType: z.string().min(1, "엔진 타입을 선택해주세요"),
   displacement: z.string().optional(),
   hasTurbo: z.boolean().default(false),
   currentOil: z.string().optional(),
@@ -43,12 +43,12 @@ export const drivingConditionsSchema = z.object({
 });
 
 export const environmentalFactorsSchema = z.object({
-  region: z.string().min(1, "Region is required"),
-  seasonalCharacteristics: z.string().min(1, "Seasonal characteristics is required"),
-  parkingEnvironment: z.string().min(1, "Parking environment is required"),
-  maintenanceInterval: z.string().min(1, "Maintenance interval is required"),
+  region: z.string().min(1, "기후 지역을 선택해주세요"),
+  seasonalCharacteristics: z.string().min(1, "계절별 온도 범위를 선택해주세요"),
+  parkingEnvironment: z.string().min(1, "주차 환경을 선택해주세요"),
+  maintenanceInterval: z.string().min(1, "유지보수 주기를 선택해주세요"),
   oilPreference: z.string().optional(),
-  budgetLevel: z.string().min(1, "Budget level is required"),
+  budgetLevel: z.string().min(1, "예산 수준을 선택해주세요"),
 });
 
 export const insertVehicleRecommendationSchema = createInsertSchema(vehicleRecommendations).omit({
