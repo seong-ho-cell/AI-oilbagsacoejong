@@ -263,10 +263,27 @@ export function VehicleOilWizard() {
                     name="currentOil"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>현재 사용 오일 (선택사항)</FormLabel>
-                        <FormControl>
-                          <Input placeholder="예: 5W-30 합성유" {...field} />
-                        </FormControl>
+                        <FormLabel>현재 사용 오일 점도</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="현재 오일 점도 선택" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="0W-16">0W-16</SelectItem>
+                            <SelectItem value="0W-20">0W-20</SelectItem>
+                            <SelectItem value="0W-30">0W-30</SelectItem>
+                            <SelectItem value="5W-20">5W-20</SelectItem>
+                            <SelectItem value="5W-30">5W-30</SelectItem>
+                            <SelectItem value="5W-40">5W-40</SelectItem>
+                            <SelectItem value="10W-30">10W-30</SelectItem>
+                            <SelectItem value="10W-40">10W-40</SelectItem>
+                            <SelectItem value="15W-40">15W-40</SelectItem>
+                            <SelectItem value="20W-50">20W-50</SelectItem>
+                            <SelectItem value="모름">모름/처음 교체</SelectItem>
+                          </SelectContent>
+                        </Select>
                         <FormMessage />
                       </FormItem>
                     )}
