@@ -299,9 +299,11 @@ export function VehicleOilWizard() {
                             <SelectItem value="0W-16">0W-16</SelectItem>
                             <SelectItem value="0W-20">0W-20</SelectItem>
                             <SelectItem value="0W-30">0W-30</SelectItem>
+                            <SelectItem value="0W-40">0W-40</SelectItem>
                             <SelectItem value="5W-20">5W-20</SelectItem>
                             <SelectItem value="5W-30">5W-30</SelectItem>
                             <SelectItem value="5W-40">5W-40</SelectItem>
+                            <SelectItem value="5W-50">5W-50</SelectItem>
                             <SelectItem value="10W-30">10W-30</SelectItem>
                             <SelectItem value="10W-40">10W-40</SelectItem>
                             <SelectItem value="15W-40">15W-40</SelectItem>
