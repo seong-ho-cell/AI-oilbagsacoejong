@@ -101,3 +101,13 @@ The application is configured for deployment with:
 - Cartographer plugin for enhanced development tools (development only)
 
 The system is designed to be easily deployable to various platforms while maintaining development-friendly features in the Replit environment.
+
+## Recent Changes
+
+### 2025-01-30: Select 컴포넌트 문제 완전 해결
+- shadcn/ui Select와 react-hook-form 통합 문제 해결
+- `field.name` undefined 오류로 인한 setValue 실패 수정
+- 각 Select 컴포넌트에 정확한 필드명 직접 지정
+- `shouldValidate: true` 옵션으로 실시간 검증 활성화
+- 주행조건 단계의 모든 Select 필드 정상 작동 확인
+- 환경요인 메뉴 완전 한글화 완료
