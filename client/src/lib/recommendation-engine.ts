@@ -239,12 +239,30 @@ export function generateOilRecommendation(
   // Get oil characteristics
   console.log('추천 점도:', recommendedViscosity);
   const oilChar = getOilCharacteristics(recommendedViscosity);
-  const recommendedBrands = oilChar?.추천브랜드 || [];
+  let recommendedBrands = oilChar?.추천브랜드 || [];
   console.log('추천 브랜드 수:', recommendedBrands.length);
   if (recommendedBrands.length === 0) {
     console.error(`No oil recommendations found for viscosity: ${recommendedViscosity}`);
     console.log('Available viscosities:', Object.keys(oilCharacteristics));
   }
+
+  // Sort brands by base oil quality (best to worst)
+  const baseOilRanking = {
+    'Group V (Ester)': 1,
+    'Group IV (PAO)': 2,
+    'Group III+ (GTL)': 3,
+    'Group III+': 4,
+    'Group III': 5,
+    'Group II+': 6,
+    'Group II': 7,
+    'Group I': 8
+  };
+
+  recommendedBrands = recommendedBrands.sort((a, b) => {
+    const aRanking = baseOilRanking[(a as any).베이스오일 as keyof typeof baseOilRanking] || 9;
+    const bRanking = baseOilRanking[(b as any).베이스오일 as keyof typeof baseOilRanking] || 9;
+    return aRanking - bRanking;
+  });
   
   // Calculate drain interval
   let drainInterval = '10,000 km';
