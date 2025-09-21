@@ -5,16 +5,16 @@ export const oilCharacteristics = {
     부적합조건: '고온다습, 심한 주행',
     가격대: '고가',
     추천브랜드: [
-      { 브랜드: 'Mobil 1', 제품명: 'Advanced Fuel Economy 0W-20', 특징: '미국 연비최적화', 가격: '95,000원', 베이스오일: 'Group III', 첨가제: 'PAO 혼합' },
-      { 브랜드: 'Castrol', 제품명: 'GTX Magnatec 0W-20', 특징: '영국 엔진보호', 가격: '89,000원', 베이스오일: 'Group III', 첨가제: 'Intelligent Molecules' },
-      { 브랜드: 'Shell', 제품명: 'Helix Ultra 0W-20', 특징: '네덜란드 프리미엄', 가격: '92,000원', 베이스오일: 'Group III+', 첨가제: 'PurePlus 기술' },
-      { 브랜드: 'Total', 제품명: 'Quartz INEO First 0W-20', 특징: '프랑스 기술', 가격: '88,000원', 베이스오일: 'Group III', 첨가제: 'ART 기술' },
-      { 브랜드: 'Liqui Moly', 제품명: 'Top Tec 6200 0W-20', 특징: '독일 프리미엄', 가격: '105,000원', 베이스오일: 'Group IV (PAO)', 첨가제: 'HC 합성기술' },
-      { 브랜드: 'Motul', 제품명: '8100 X-cess 0W-20', 특징: '프랑스 고성능', 가격: '98,000원', 베이스오일: 'Group III+', 첨가제: 'Ester 혼합' },
-      { 브랜드: 'SK ZIC', 제품명: 'X9 0W-20', 특징: '국산차 최적화', 가격: '78,000원', 베이스오일: 'Group III', 첨가제: 'VHVI 기술' },
-      { 브랜드: 'GS칼텍스', 제품명: 'Kixx PAO 0W-20', 특징: '국산 프리미엄', 가격: '82,000원', 베이스오일: 'Group IV (PAO)', 첨가제: 'PAO 베이스' },
-      { 브랜드: 'S-Oil', 제품명: 'Seven Blue 0W-20', 특징: '국산 브랜드', 가격: '75,000원', 베이스오일: 'Group III', 첨가제: 'VHVI 기술' },
-      { 브랜드: 'Idemitsu', 제품명: 'Zepro Eco Medalist 0W-20', 특징: '일본 기술', 가격: '85,000원', 베이스오일: 'Group III', 첨가제: 'SN 기술' }
+      { 브랜드: 'Mobil 1', 제품명: 'Advanced Fuel Economy 0W-20', 특징: '미국 연비최적화', 가격: '95,000원', 베이스오일: 'Group III', 첨가제: 'PAO 혼합', 로고: '🔴' },
+      { 브랜드: 'Castrol', 제품명: 'GTX Magnatec 0W-20', 특징: '영국 엔진보호', 가격: '89,000원', 베이스오일: 'Group III', 첨가제: 'Intelligent Molecules', 로고: '🟢' },
+      { 브랜드: 'Shell', 제품명: 'Helix Ultra 0W-20', 특징: '네덜란드 프리미엄', 가격: '92,000원', 베이스오일: 'Group III+', 첨가제: 'PurePlus 기술', 로고: '🟡' },
+      { 브랜드: 'Total', 제품명: 'Quartz INEO First 0W-20', 특징: '프랑스 기술', 가격: '88,000원', 베이스오일: 'Group III', 첨가제: 'ART 기술', 로고: '🔵' },
+      { 브랜드: 'Liqui Moly', 제품명: 'Top Tec 6200 0W-20', 특징: '독일 프리미엄', 가격: '105,000원', 베이스오일: 'Group IV (PAO)', 첨가제: 'HC 합성기술', 로고: '⚫' },
+      { 브랜드: 'Motul', 제품명: '8100 X-cess 0W-20', 특징: '프랑스 고성능', 가격: '98,000원', 베이스오일: 'Group III+', 첨가제: 'Ester 혼합', 로고: '🔴' },
+      { 브랜드: 'SK ZIC', 제품명: 'X9 0W-20', 특징: '국산차 최적화', 가격: '78,000원', 베이스오일: 'Group III', 첨가제: 'VHVI 기술', 로고: '🟠' },
+      { 브랜드: 'GS칼텍스', 제품명: 'Kixx PAO 0W-20', 특징: '국산 프리미엄', 가격: '82,000원', 베이스오일: 'Group IV (PAO)', 첨가제: 'PAO 베이스', 로고: '🔵' },
+      { 브랜드: 'S-Oil', 제품명: 'Seven Blue 0W-20', 특징: '국산 브랜드', 가격: '75,000원', 베이스오일: 'Group III', 첨가제: 'VHVI 기술', 로고: '🟢' },
+      { 브랜드: 'Idemitsu', 제품명: 'Zepro Eco Medalist 0W-20', 특징: '일본 기술', 가격: '85,000원', 베이스오일: 'Group III', 첨가제: 'SN 기술', 로고: '🟣' }
     ]
   },
   '5W-20': { 

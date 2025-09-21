@@ -2,6 +2,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Star, Download, Save, RotateCcw, Lightbulb } from "lucide-react";
+import { getBrandLogo } from "@/data/brand-logos";
 
 interface RecommendationData {
   recommendations: {
@@ -150,7 +151,10 @@ export function OilRecommendationResults({ recommendation, onStartOver }: OilRec
                   {primary.brands.map((brand, index) => (
                     <div key={index} className="p-3 bg-gray-50 rounded-lg border">
                       <div className="flex items-start justify-between mb-2">
-                        <span className="text-sm font-medium text-slate-800 flex-1">{brand.brand}</span>
+                        <div className="flex items-center gap-2 flex-1">
+                          <span className="text-lg">{getBrandLogo(brand.brand)}</span>
+                          <span className="text-sm font-medium text-slate-800">{brand.brand}</span>
+                        </div>
                         <div className="flex ml-2">
                           {renderStars(brand.rating)}
                         </div>
