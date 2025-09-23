@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -63,26 +63,12 @@ export function VehicleOilWizard() {
 
   const drivingForm = useForm<DrivingConditions>({
     resolver: zodResolver(drivingConditionsSchema),
-    defaultValues: wizardData.drivingConditions || {
-      annualMileage: "",
-      drivingPattern: "",
-      trafficFrequency: "",
-      aggressiveDrivingFrequency: "",
-      highwayRatio: "",
-      shortTripFrequency: "",
-    },
+    defaultValues: wizardData.drivingConditions || {},
   });
 
   const environmentForm = useForm<EnvironmentalFactors>({
     resolver: zodResolver(environmentalFactorsSchema),
-    defaultValues: {
-      region: "",
-      seasonalCharacteristics: "",
-      parkingEnvironment: "",
-      maintenanceInterval: "",
-      oilPreference: "",
-      budgetLevel: "",
-    },
+    defaultValues: {},
   });
 
   const manufacturers = getManufacturers();
@@ -395,9 +381,9 @@ export function VehicleOilWizard() {
             <Form {...drivingForm}>
               <form className="space-y-4 sm:space-y-6">
                 <div className="grid grid-cols-2 gap-3 sm:gap-6">
-                  <FormField
-                    control={drivingForm.control}
+                  <Controller
                     name="annualMileage"
+                    control={drivingForm.control}
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>연간 주행거리</FormLabel>
@@ -406,7 +392,8 @@ export function VehicleOilWizard() {
                             console.log('연간주행거리 선택:', value);
                             field.onChange(value);
                           }} 
-                          value={field.value || ""}
+                          value={field.value}
+                          defaultValue={field.value}
                         >
                           <FormControl>
                             <SelectTrigger>
@@ -425,13 +412,13 @@ export function VehicleOilWizard() {
                     )}
                   />
 
-                  <FormField
-                    control={drivingForm.control}
+                  <Controller
                     name="drivingPattern"
+                    control={drivingForm.control}
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>주요 주행 패턴</FormLabel>
-                        <Select onValueChange={(value) => { console.log("주행패턴:", value); field.onChange(value); }} value={field.value || ""}>
+                        <Select onValueChange={(value) => { console.log("주행패턴:", value); field.onChange(value); }} value={field.value} defaultValue={field.value}>
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="주행 패턴 선택" />
@@ -449,13 +436,13 @@ export function VehicleOilWizard() {
                     )}
                   />
 
-                  <FormField
-                    control={drivingForm.control}
+                  <Controller
                     name="trafficFrequency"
+                    control={drivingForm.control}
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>교통 체증 빈도</FormLabel>
-                        <Select onValueChange={(value) => { console.log("교통체증:", value); field.onChange(value); }} value={field.value || ""}>
+                        <Select onValueChange={(value) => { console.log("교통체증:", value); field.onChange(value); }} value={field.value} defaultValue={field.value}>
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="체증 빈도 선택" />
@@ -473,13 +460,13 @@ export function VehicleOilWizard() {
                     )}
                   />
 
-                  <FormField
-                    control={drivingForm.control}
+                  <Controller
                     name="highwayRatio"
+                    control={drivingForm.control}
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>고속도로 주행 비율</FormLabel>
-                        <Select onValueChange={(value) => { console.log("고속도로:", value); field.onChange(value); }} value={field.value || ""}>
+                        <Select onValueChange={(value) => { console.log("고속도로:", value); field.onChange(value); }} value={field.value} defaultValue={field.value}>
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="비율 선택" />
@@ -497,13 +484,13 @@ export function VehicleOilWizard() {
                     )}
                   />
 
-                  <FormField
-                    control={drivingForm.control}
+                  <Controller
                     name="shortTripFrequency"
+                    control={drivingForm.control}
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>단거리 주행 빈도</FormLabel>
-                        <Select onValueChange={(value) => { console.log("단거리주행:", value); field.onChange(value); drivingForm.setValue("shortTripFrequency", value, { shouldValidate: true }); }} value={field.value || ""}>
+                        <Select onValueChange={(value) => { console.log("단거리주행:", value); field.onChange(value); }} value={field.value} defaultValue={field.value}>
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="단거리 주행 빈도 선택" />
@@ -521,13 +508,13 @@ export function VehicleOilWizard() {
                     )}
                   />
 
-                  <FormField
-                    control={drivingForm.control}
+                  <Controller
                     name="aggressiveDrivingFrequency"
+                    control={drivingForm.control}
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>과격한 운전 빈도</FormLabel>
-                        <Select onValueChange={(value) => { console.log("과격운전:", value); field.onChange(value); drivingForm.setValue("aggressiveDrivingFrequency", value, { shouldValidate: true }); }} value={field.value || ""}>
+                        <Select onValueChange={(value) => { console.log("과격운전:", value); field.onChange(value); }} value={field.value} defaultValue={field.value}>
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="과격한 운전 빈도 선택" />
@@ -586,13 +573,13 @@ export function VehicleOilWizard() {
             <Form {...environmentForm}>
               <form className="space-y-6">
                 <div className="grid grid-cols-2 gap-3 sm:gap-6">
-                  <FormField
-                    control={environmentForm.control}
+                  <Controller
                     name="region"
+                    control={environmentForm.control}
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>기후 지역</FormLabel>
-                        <Select onValueChange={(value) => { console.log("교통체증:", value); field.onChange(value); drivingForm.setValue("trafficFrequency", value); field.onChange(value); environmentForm.setValue(field.name, value); }} value={field.value || ""}>
+                        <Select onValueChange={(value) => { console.log("지역:", value); field.onChange(value); }} value={field.value} defaultValue={field.value}>
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="지역 선택" />
@@ -611,13 +598,13 @@ export function VehicleOilWizard() {
                     )}
                   />
 
-                  <FormField
-                    control={environmentForm.control}
+                  <Controller
                     name="seasonalCharacteristics"
+                    control={environmentForm.control}
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>계절별 온도 범위</FormLabel>
-                        <Select onValueChange={(value) => { console.log("계절별온도:", value); field.onChange(value); environmentForm.setValue("seasonalCharacteristics", value, { shouldValidate: true }); }} value={field.value || ""}>
+                        <Select onValueChange={(value) => { console.log("계절별온도:", value); field.onChange(value); }} value={field.value} defaultValue={field.value}>
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="온도 범위 선택" />
@@ -635,13 +622,13 @@ export function VehicleOilWizard() {
                     )}
                   />
 
-                  <FormField
-                    control={environmentForm.control}
+                  <Controller
                     name="parkingEnvironment"
+                    control={environmentForm.control}
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>주차 환경</FormLabel>
-                        <Select onValueChange={(value) => { console.log("주차환경:", value); field.onChange(value); environmentForm.setValue("parkingEnvironment", value, { shouldValidate: true }); }} value={field.value || ""}>
+                        <Select onValueChange={(value) => { console.log("주차환경:", value); field.onChange(value); }} value={field.value} defaultValue={field.value}>
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="주차 환경 선택" />
@@ -659,13 +646,13 @@ export function VehicleOilWizard() {
                     )}
                   />
 
-                  <FormField
-                    control={environmentForm.control}
+                  <Controller
                     name="maintenanceInterval"
+                    control={environmentForm.control}
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>정비 주기 선호도</FormLabel>
-                        <Select onValueChange={(value) => { console.log("정비주기:", value); field.onChange(value); environmentForm.setValue("maintenanceInterval", value, { shouldValidate: true }); }} value={field.value || ""}>
+                        <Select onValueChange={(value) => { console.log("정비주기:", value); field.onChange(value); }} value={field.value} defaultValue={field.value}>
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="정비 주기 선택" />
@@ -683,13 +670,13 @@ export function VehicleOilWizard() {
                     )}
                   />
 
-                  <FormField
-                    control={environmentForm.control}
+                  <Controller
                     name="oilPreference"
+                    control={environmentForm.control}
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>오일 타입 선호도</FormLabel>
-                        <Select onValueChange={(value) => { console.log("오일타입:", value); field.onChange(value); environmentForm.setValue("oilPreference", value, { shouldValidate: true }); }} value={field.value || ""}>
+                        <Select onValueChange={(value) => { console.log("오일타입:", value); field.onChange(value); }} value={field.value} defaultValue={field.value}>
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="오일 타입 선택" />
@@ -707,13 +694,13 @@ export function VehicleOilWizard() {
                     )}
                   />
 
-                  <FormField
-                    control={environmentForm.control}
+                  <Controller
                     name="budgetLevel"
+                    control={environmentForm.control}
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>예산 수준</FormLabel>
-                        <Select onValueChange={(value) => { console.log("예산수준:", value); field.onChange(value); environmentForm.setValue("budgetLevel", value, { shouldValidate: true }); }} value={field.value || ""}>
+                        <Select onValueChange={(value) => { console.log("예산수준:", value); field.onChange(value); }} value={field.value} defaultValue={field.value}>
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="예산 수준 선택" />
