@@ -3,7 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { vehicleInfoSchema, drivingConditionsSchema, environmentalFactorsSchema } from "@shared/schema";
 import { z } from "zod";
-import { testOpenAIConnection } from "./ai-service";
+import { testOpenAIConnection, getAIRecommendation, type AIRecommendationRequest } from "./ai-service";
 // import { generateOilRecommendation } from "../client/src/lib/recommendation-engine";
 
 const recommendationRequestSchema = z.object({
@@ -326,6 +326,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(recommendations);
     } catch (error) {
       res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // AI-enhanced recommendation analysis
+  app.post("/api/ai-analysis", async (req, res) => {
+    try {
+      console.log('AI 분석 요청 받음');
+      const aiRequest: AIRecommendationRequest = req.body;
+      
+      // AI 분석 수행
+      const aiAnalysis = await getAIRecommendation(aiRequest);
+      console.log('AI 분석 완료:', aiAnalysis);
+      
+      res.json({
+        success: true,
+        analysis: aiAnalysis,
+        timestamp: new Date().toISOString()
+      });
+      
+    } catch (error) {
+      console.error('AI 분석 오류:', error);
+      res.status(500).json({ 
+        success: false, 
+        message: "AI 분석 중 오류 발생",
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
     }
   });
 

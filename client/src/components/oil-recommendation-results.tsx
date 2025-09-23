@@ -1,8 +1,11 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Star, Download, Save, RotateCcw, Lightbulb } from "lucide-react";
+import { Star, Download, Save, RotateCcw, Lightbulb, Brain, BarChart3 } from "lucide-react";
 import { getBrandLogo } from "@/data/brand-logos";
+import { getOilCharacteristics } from "@/data/oil-characteristics";
+import { useState } from "react";
+import { apiRequest } from "@/lib/queryClient";
 
 interface RecommendationData {
   recommendations: {
@@ -43,12 +46,49 @@ interface RecommendationData {
   };
 }
 
+interface AIAnalysisData {
+  primaryRecommendation: {
+    viscosity: string;
+    confidence: number;
+    reasoning: string;
+  };
+  uoaAnalysis?: {
+    mileageRange: string;
+    wearAnalysis: string;
+    mixingRatio: string;
+    finalViscosity: string;
+    maintenanceInterval: string;
+    corrections: string;
+  };
+  wearMetalTable?: Array<{
+    mileageRange: string;
+    wearTrend: string;
+    mixingRatio: string;
+    finalViscosity: string;
+    interval: string;
+    notes: string;
+  }>;
+  brandRanking: Array<{
+    brand: string;
+    rank: number;
+    reasoning: string;
+  }>;
+  maintenanceTips: string[];
+  warnings?: string[];
+  aiConfidence: number;
+}
+
 interface OilRecommendationResultsProps {
   recommendation: RecommendationData | null;
   onStartOver: () => void;
+  wizardData?: any; // 추천 생성에 사용된 원본 데이터
 }
 
-export function OilRecommendationResults({ recommendation, onStartOver }: OilRecommendationResultsProps) {
+export function OilRecommendationResults({ recommendation, onStartOver, wizardData }: OilRecommendationResultsProps) {
+  const [aiAnalysis, setAiAnalysis] = useState<AIAnalysisData | null>(null);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [showTechnicalSpecs, setShowTechnicalSpecs] = useState(false);
+
   if (!recommendation) {
     return (
       <div className="text-center py-8">
@@ -58,6 +98,47 @@ export function OilRecommendationResults({ recommendation, onStartOver }: OilRec
   }
 
   const { primary, alternatives, reasoning } = recommendation.recommendations;
+
+  // 오일 특성에서 기술 수치 가져오기
+  const oilSpecs = getOilCharacteristics(primary.viscosity);
+
+  const handleAIAnalysis = async () => {
+    if (!wizardData || isAnalyzing) return;
+    
+    setIsAnalyzing(true);
+    try {
+      // AI 분석을 위한 데이터 준비
+      const aiRequest = {
+        vehicleInfo: wizardData.vehicleInfo,
+        drivingConditions: wizardData.drivingConditions,
+        environmentalFactors: wizardData.environmentalFactors,
+        candidateOils: [{
+          viscosity: primary.viscosity,
+          brands: primary.brands.map(brand => ({
+            brand: brand.brand,
+            product: brand.product,
+            price: brand.price,
+            baseOil: brand.baseOil,
+            additives: brand.additives,
+            approvals: brand.approvals
+          }))
+        }]
+      };
+
+      const response = await apiRequest("POST", "/api/ai-analysis", aiRequest);
+      const result = await response.json();
+      
+      if (result.success) {
+        setAiAnalysis(result.analysis);
+      } else {
+        console.error('AI 분석 실패:', result.message);
+      }
+    } catch (error) {
+      console.error('AI 분석 요청 실패:', error);
+    } finally {
+      setIsAnalyzing(false);
+    }
+  };
 
   const handleDownloadReport = () => {
     // In a real implementation, this would generate a PDF report
@@ -106,7 +187,19 @@ export function OilRecommendationResults({ recommendation, onStartOver }: OilRec
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
             <Card>
               <CardContent className="p-3 sm:p-4">
-                <h4 className="font-semibold text-slate-800 mb-2 text-sm sm:text-base">오일 사양</h4>
+                <div className="flex items-center justify-between mb-2">
+                  <h4 className="font-semibold text-slate-800 text-sm sm:text-base">오일 사양</h4>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setShowTechnicalSpecs(!showTechnicalSpecs)}
+                    className="text-xs"
+                  >
+                    <BarChart3 className="w-3 h-3 mr-1" />
+                    전문수치
+                  </Button>
+                </div>
+                
                 <div className="space-y-2 text-xs sm:text-sm">
                   <div className="flex justify-between">
                     <span className="text-slate-600">점도:</span>
@@ -124,6 +217,52 @@ export function OilRecommendationResults({ recommendation, onStartOver }: OilRec
                     <span className="text-slate-600">ACEA 등급:</span>
                     <span className="font-medium">{primary.aceaRating}</span>
                   </div>
+                  
+                  {/* 전문 기술 수치 표시 */}
+                  {showTechnicalSpecs && oilSpecs?.기술수치 && (
+                    <div className="mt-3 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                      <div className="text-xs font-semibold text-blue-800 mb-2">🔬 전문 기술 수치</div>
+                      <div className="space-y-1 text-xs">
+                        {oilSpecs.기술수치.HTHS && (
+                          <div className="flex justify-between">
+                            <span className="text-blue-600">HTHS (고온유동성):</span>
+                            <span className="font-medium text-blue-800">{oilSpecs.기술수치.HTHS}</span>
+                          </div>
+                        )}
+                        {oilSpecs.기술수치.TBN && (
+                          <div className="flex justify-between">
+                            <span className="text-blue-600">TBN (전염기가):</span>
+                            <span className="font-medium text-blue-800">{oilSpecs.기술수치.TBN}</span>
+                          </div>
+                        )}
+                        {oilSpecs.기술수치.점도지수 && (
+                          <div className="flex justify-between">
+                            <span className="text-blue-600">점도지수:</span>
+                            <span className="font-medium text-blue-800">{oilSpecs.기술수치.점도지수}</span>
+                          </div>
+                        )}
+                        {oilSpecs.기술수치.NOACK증발도 && (
+                          <div className="flex justify-between">
+                            <span className="text-blue-600">NOACK 증발도:</span>
+                            <span className="font-medium text-blue-800">{oilSpecs.기술수치.NOACK증발도}</span>
+                          </div>
+                        )}
+                        {oilSpecs.기술수치.인화점 && (
+                          <div className="flex justify-between">
+                            <span className="text-blue-600">인화점:</span>
+                            <span className="font-medium text-blue-800">{oilSpecs.기술수치.인화점}</span>
+                          </div>
+                        )}
+                        {oilSpecs.기술수치.산화안정성 && (
+                          <div className="flex justify-between">
+                            <span className="text-blue-600">산화안정성:</span>
+                            <span className="font-medium text-blue-800">{oilSpecs.기술수치.산화안정성}</span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                  
                   {primary.manufacturerApproval && (
                     <div className="space-y-1">
                       <span className="text-slate-600 text-xs">제조사 승인:</span>
@@ -291,6 +430,183 @@ export function OilRecommendationResults({ recommendation, onStartOver }: OilRec
           </div>
         </CardContent>
       </Card>
+
+      {/* AI Analysis Section */}
+      {wizardData && (
+        <Card className="bg-gradient-to-r from-purple-50 to-blue-50 border-purple-200">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="font-semibold text-slate-800 flex items-center">
+                <Brain className="h-5 w-5 text-purple-600 mr-2" />
+                AI 전문 분석 (GPT-5)
+              </h3>
+              <Button
+                onClick={handleAIAnalysis}
+                disabled={isAnalyzing || !!aiAnalysis}
+                className="bg-purple-600 hover:bg-purple-700 text-white"
+                data-testid="button-ai-analysis"
+              >
+                {isAnalyzing ? (
+                  <>
+                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                    분석 중...
+                  </>
+                ) : aiAnalysis ? (
+                  '분석 완료'
+                ) : (
+                  <>
+                    <Brain className="h-4 w-4 mr-2" />
+                    전문 분석 시작
+                  </>
+                )}
+              </Button>
+            </div>
+            
+            {aiAnalysis && (
+              <div className="space-y-4">
+                <div className="p-4 bg-white rounded-lg border border-purple-200">
+                  <h4 className="font-medium text-purple-800 mb-2">AI 추천 분석</h4>
+                  <div className="text-sm text-slate-700 mb-3 leading-relaxed">
+                    {aiAnalysis.primaryRecommendation?.reasoning || "AI 분석 결과를 처리하는 중입니다..."}
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs text-purple-600">AI 신뢰도:</span>
+                    <Badge className="bg-purple-100 text-purple-800">
+                      {aiAnalysis.aiConfidence || 0}%
+                    </Badge>
+                  </div>
+                </div>
+                
+                {/* UOA 분석 결과 */}
+                {aiAnalysis.uoaAnalysis && (
+                  <div className="p-4 bg-white rounded-lg border border-purple-200">
+                    <h4 className="font-medium text-purple-800 mb-3">🔬 UOA 데이터 기반 마모 분석</h4>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+                      <div className="space-y-2">
+                        <div>
+                          <span className="text-purple-600 font-medium">주행거리 구간:</span>
+                          <div className="text-slate-700">{aiAnalysis.uoaAnalysis.mileageRange}</div>
+                        </div>
+                        <div>
+                          <span className="text-purple-600 font-medium">마모 금속 농도:</span>
+                          <div className="text-slate-700">{aiAnalysis.uoaAnalysis.wearAnalysis}</div>
+                        </div>
+                        <div>
+                          <span className="text-purple-600 font-medium">권장 혼합 비율:</span>
+                          <div className="text-slate-700 font-medium">{aiAnalysis.uoaAnalysis.mixingRatio}</div>
+                        </div>
+                      </div>
+                      <div className="space-y-2">
+                        <div>
+                          <span className="text-purple-600 font-medium">최종 점도:</span>
+                          <div className="text-slate-700 font-medium">{aiAnalysis.uoaAnalysis.finalViscosity}</div>
+                        </div>
+                        <div>
+                          <span className="text-purple-600 font-medium">교환 주기:</span>
+                          <div className="text-slate-700">{aiAnalysis.uoaAnalysis.maintenanceInterval}</div>
+                        </div>
+                        <div>
+                          <span className="text-purple-600 font-medium">운전 조건별 보정:</span>
+                          <div className="text-slate-700 text-xs leading-relaxed">{aiAnalysis.uoaAnalysis.corrections}</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* 주행거리별 마모 데이터 표 */}
+                {aiAnalysis.wearMetalTable && aiAnalysis.wearMetalTable.length > 0 && (
+                  <div className="p-4 bg-white rounded-lg border border-purple-200">
+                    <h4 className="font-medium text-purple-800 mb-3">📊 주행거리별 마모 데이터 표</h4>
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-xs border-collapse">
+                        <thead>
+                          <tr className="bg-purple-50">
+                            <th className="border border-purple-200 p-2 text-left text-purple-800">주행거리 구간</th>
+                            <th className="border border-purple-200 p-2 text-left text-purple-800">예상 마모 경향</th>
+                            <th className="border border-purple-200 p-2 text-left text-purple-800">혼합 비율</th>
+                            <th className="border border-purple-200 p-2 text-left text-purple-800">최종 점도</th>
+                            <th className="border border-purple-200 p-2 text-left text-purple-800">교환 주기</th>
+                            <th className="border border-purple-200 p-2 text-left text-purple-800">주의사항</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {aiAnalysis.wearMetalTable.map((row, index) => (
+                            <tr key={index} className={index % 2 === 0 ? "bg-white" : "bg-slate-50"}>
+                              <td className="border border-purple-200 p-2 font-medium text-slate-800">{row.mileageRange}</td>
+                              <td className="border border-purple-200 p-2 text-slate-700">{row.wearTrend}</td>
+                              <td className="border border-purple-200 p-2 text-slate-700 font-medium">{row.mixingRatio}</td>
+                              <td className="border border-purple-200 p-2 text-slate-700 font-medium">{row.finalViscosity}</td>
+                              <td className="border border-purple-200 p-2 text-slate-700">{row.interval}</td>
+                              <td className="border border-purple-200 p-2 text-slate-600">{row.notes}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                )}
+
+                {aiAnalysis.brandRanking && aiAnalysis.brandRanking.length > 0 && (
+                  <div className="p-4 bg-white rounded-lg border border-purple-200">
+                    <h4 className="font-medium text-purple-800 mb-2">브랜드 순위 분석</h4>
+                    <div className="space-y-2">
+                      {aiAnalysis.brandRanking.map((brand, index) => (
+                        <div key={index} className="text-sm">
+                          <span className="font-medium text-slate-800">
+                            {brand.rank}위. {brand.brand}
+                          </span>
+                          <div className="text-xs text-slate-600 mt-1 leading-relaxed">
+                            {brand.reasoning}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                
+                {aiAnalysis.maintenanceTips && aiAnalysis.maintenanceTips.length > 0 && (
+                  <div className="p-4 bg-white rounded-lg border border-purple-200">
+                    <h4 className="font-medium text-purple-800 mb-2">유지보수 팁</h4>
+                    <ul className="space-y-1 text-sm text-slate-700">
+                      {aiAnalysis.maintenanceTips.map((tip, index) => (
+                        <li key={index} className="leading-relaxed">
+                          <span className="text-purple-600 mr-2">•</span>
+                          {tip}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                
+                {aiAnalysis.warnings && aiAnalysis.warnings.length > 0 && (
+                  <div className="p-4 bg-yellow-50 rounded-lg border border-yellow-200">
+                    <h4 className="font-medium text-yellow-800 mb-2">⚠️ 주의사항</h4>
+                    <ul className="space-y-1 text-sm text-yellow-700">
+                      {aiAnalysis.warnings.map((warning, index) => (
+                        <li key={index} className="leading-relaxed">
+                          <span className="text-yellow-600 mr-2">•</span>
+                          {warning}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            )}
+            
+            {!aiAnalysis && !isAnalyzing && (
+              <div className="text-center py-6 text-slate-600">
+                <Brain className="h-12 w-12 text-purple-400 mx-auto mb-3" />
+                <p className="text-sm">
+                  전문 AI가 차량 조건과 오일 기술 수치를 분석하여<br />
+                  더욱 정확한 추천 근거를 제공합니다.
+                </p>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
 
       {/* Action Buttons */}
       <div className="flex flex-col gap-3 sm:flex-row sm:gap-4">

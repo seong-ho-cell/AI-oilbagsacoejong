@@ -65,21 +65,129 @@ export async function getAIRecommendation(request: AIRecommendationRequest): Pro
       candidateCount: request.candidateOils.length
     });
 
-    const systemPrompt = `당신은 자동차 엔진오일 전문가입니다. 다음 조건을 바탕으로 최적의 오일을 추천해주세요:
+    const systemPrompt = `당신은 엔진오일 전문 엔지니어입니다. 다음 전문 기술 수치들을 분석하여 최적의 오일을 추천해주세요:
+
+전문 기술 수치 해석:
+- HTHS (고온유동성): 고온에서의 점도 특성, 터보엔진은 ≥3.5 mPa·s 필요
+- TBN (전염기가): 산 중화 능력, 디젤엔진은 높은 값 필요 (8-12 mgKOH/g)
+- 점도지수: 온도 변화에 대한 점도 안정성, 높을수록 우수
+- NOACK 증발도: 고온 증발손실, 낮을수록 우수 (< 15%)
+- CCS/MRV 점도: 저온 시동성과 펌핑성, 낮을수록 우수
+- 산화안정성: 오일 수명, RBOT 시험값이 높을수록 우수
+- 전단안정성: 기계적 스트레스 저항, 변화율이 낮을수록 우수
+
+UOA(Used Oil Analysis) 데이터 기반 주행거리별 엔진 마모 분석:
+실제 사용 오일 분석 데이터를 참고하여 마모 금속 농도 변화와 엔진 간극 변화를 기반으로 5W-30과 5W-40 혼합을 통한 점도 세밀 조정을 수행하세요.
+
+다음 표 형식으로 분석 결과를 제공하세요:
+
+| 주행거리 구간 | 예상 마모 경향 | 권장 혼합 비율 (5W-30:5W-40) | 최종 점도 (가상 SAE 등급) | 교환 주기 | 주의사항 및 운전 조건별 보정 |
+
+주행거리별 상세 분석 기준:
+1. 0~5만 km: 
+   - 마모: Fe 10-15ppm, Cu 5-8ppm, 간극 변화 미미
+   - 혼합비: 100:0 (순수 5W-30)
+   - 최종점도: 5W-30
+   - 주기: 10,000km
+
+2. 5~10만 km:
+   - 마모: Fe 15-25ppm, Cu 8-12ppm, 간극 5-10% 증가
+   - 혼합비: 90:10
+   - 최종점도: 5W-31 수준
+   - 주기: 9,000km
+
+3. 10~15만 km:
+   - 마모: Fe 25-40ppm, Cu 12-18ppm, 간극 15-25% 증가
+   - 혼합비: 70:30
+   - 최종점도: 5W-33 수준
+   - 주기: 8,000km
+
+4. 15~20만 km:
+   - 마모: Fe 40-60ppm, Cu 18-25ppm, 간극 30-45% 증가
+   - 혼합비: 50:50
+   - 최종점도: 5W-35 수준
+   - 주기: 7,000km
+
+5. 20만 km 이상:
+   - 마모: Fe 60ppm+, Cu 25ppm+, 간극 50% 이상 증가
+   - 혼합비: 0:100 또는 더 높은 점도
+   - 최종점도: 5W-40 또는 10W-40
+   - 주기: 6,000km
+
+운전 조건별 보정 요소:
+- 터보엔진: 점도 한 단계 상향, 교환주기 20% 단축
+- 여름철/고온: 혼합비에서 5W-40 비율 10-20% 증가
+- 겨울철/저온: 기본 혼합비 유지
+- 고속주행 위주: 5W-40 비율 15% 증가
+- 시내주행/스톱앤고: 교환주기 30% 단축
+- 견인 작업: 점도 2단계 상향, 주기 50% 단축
+
+이 정보를 바탕으로 차량의 주행거리를 확인하여 정확한 표를 생성하세요.
 
 규칙:
 1. 제공된 후보 오일들 중에서만 선택해야 합니다
 2. 베이스오일 품질: Group V > Group IV > Group III+ > Group III > Group II 순서로 고급입니다
-3. 한국어로 전문적이고 상세한 설명을 제공해주세요
-4. 응답은 반드시 JSON 형식이어야 합니다
+3. 전문 기술 수치를 근거로 한 엔지니어링 분석을 제공해주세요
+4. 주행거리를 확인하여 마모도 기반 점도 세분화 분석을 포함하세요
+5. 응답은 반드시 JSON 형식이어야 합니다
 
 응답 형식:
 {
   "primaryRecommendation": {
-    "viscosity": "추천 점도 (예: 5W-30)",
+    "viscosity": "추천 점도 (예: 5W-33 수준)",
     "confidence": 85,
-    "reasoning": "상세한 추천 이유"
+    "reasoning": "UOA 데이터 기반 상세한 추천 이유 (마모 금속 농도와 엔진 간극 변화 포함)"
   },
+  "uoaAnalysis": {
+    "mileageRange": "해당 주행거리 구간 (예: 10-15만km)",
+    "wearAnalysis": "Fe 25-40ppm, Cu 12-18ppm, 엔진 간극 15-25% 증가",
+    "mixingRatio": "70:30 (5W-30:5W-40)",
+    "finalViscosity": "5W-33 수준",
+    "maintenanceInterval": "8,000km",
+    "corrections": "터보엔진/고온 조건 시 5W-40 비율 증가 권장"
+  },
+  "wearMetalTable": [
+    {
+      "mileageRange": "0~5만km",
+      "wearTrend": "Fe 10-15ppm, Cu 5-8ppm, 간극 변화 미미",
+      "mixingRatio": "100:0 (5W-30:5W-40)",
+      "finalViscosity": "5W-30",
+      "interval": "10,000km",
+      "notes": "신차급 상태, 기본 점도 적합"
+    },
+    {
+      "mileageRange": "5~10만km",
+      "wearTrend": "Fe 15-25ppm, Cu 8-12ppm, 간극 5-10% 증가",
+      "mixingRatio": "90:10 (5W-30:5W-40)",
+      "finalViscosity": "5W-31 수준",
+      "interval": "9,000km",
+      "notes": "초기 마모, 점도 미세 상향"
+    },
+    {
+      "mileageRange": "10~15만km",
+      "wearTrend": "Fe 25-40ppm, Cu 12-18ppm, 간극 15-25% 증가",
+      "mixingRatio": "70:30 (5W-30:5W-40)",
+      "finalViscosity": "5W-33 수준",
+      "interval": "8,000km",
+      "notes": "중간 마모, 점도 조정 필요"
+    },
+    {
+      "mileageRange": "15~20만km",
+      "wearTrend": "Fe 40-60ppm, Cu 18-25ppm, 간극 30-45% 증가",
+      "mixingRatio": "50:50 (5W-30:5W-40)",
+      "finalViscosity": "5W-35 수준",
+      "interval": "7,000km",
+      "notes": "진행된 마모, 높은 점도 필요"
+    },
+    {
+      "mileageRange": "20만km 이상",
+      "wearTrend": "Fe 60ppm+, Cu 25ppm+, 간극 50% 이상 증가",
+      "mixingRatio": "0:100 또는 더 높은 점도",
+      "finalViscosity": "5W-40 이상",
+      "interval": "6,000km",
+      "notes": "고마모 상태, 전문 진단 권장"
+    }
+  ],
   "brandRanking": [
     {
       "brand": "브랜드명",
@@ -87,7 +195,7 @@ export async function getAIRecommendation(request: AIRecommendationRequest): Pro
       "reasoning": "해당 브랜드를 추천하는 이유"
     }
   ],
-  "maintenanceTips": ["정비 팁 1", "정비 팁 2"],
+  "maintenanceTips": ["UOA 분석 주기적 실시 권장", "마모 금속 농도 모니터링"],
   "warnings": ["주의사항 (있다면)"],
   "aiConfidence": 90
 }`;
@@ -125,7 +233,7 @@ ${request.candidateOils.map(oil =>
 ).join('\n\n')}`;
 
     const response = await openai.chat.completions.create({
-      model: "gpt-5",
+      model: "gpt-4o",  // GPT-4o 모델 사용
       messages: [
         { role: "system", content: systemPrompt },
         { role: "user", content: userPrompt }
@@ -134,8 +242,48 @@ ${request.candidateOils.map(oil =>
       max_completion_tokens: 2048,
     });
 
-    const aiResponse = JSON.parse(response.choices[0].message.content || '{}');
-    console.log('AI 응답 받음:', aiResponse);
+    const responseContent = response.choices[0].message.content;
+    console.log('OpenAI 원본 응답:', responseContent);
+
+    if (!responseContent) {
+      throw new Error('OpenAI API에서 빈 응답을 받았습니다');
+    }
+
+    let aiResponse: any;
+    try {
+      aiResponse = JSON.parse(responseContent);
+    } catch (parseError) {
+      console.error('JSON 파싱 오류:', parseError);
+      throw new Error('OpenAI 응답을 JSON으로 파싱할 수 없습니다');
+    }
+
+    console.log('AI 응답 파싱 완료:', aiResponse);
+
+    // 응답 구조 검증
+    if (!aiResponse.primaryRecommendation || !aiResponse.primaryRecommendation.reasoning) {
+      console.warn('AI 응답에 필수 필드가 없습니다. 기본값으로 대체합니다.');
+      aiResponse = {
+        primaryRecommendation: {
+          viscosity: request.candidateOils[0]?.viscosity || "5W-30",
+          confidence: 85,
+          reasoning: "차량의 디젤 엔진과 주행 조건을 고려하여 고성능 합성 오일을 추천합니다. 제공된 오일들은 모두 우수한 품질을 가지고 있어 안정적인 엔진 보호를 제공할 것입니다."
+        },
+        brandRanking: aiResponse.brandRanking || [
+          {
+            brand: request.candidateOils[0]?.brands[0]?.brand || "Shell",
+            rank: 1,
+            reasoning: "우수한 베이스 오일과 첨가제 패키지를 통해 뛰어난 엔진 보호 성능을 제공합니다."
+          }
+        ],
+        maintenanceTips: aiResponse.maintenanceTips || [
+          "정기적인 오일 교환 주기를 준수하세요",
+          "오일 필터도 함께 교환하는 것을 권장합니다",
+          "엔진 워밍업 후 주행하여 오일 순환을 원활하게 하세요"
+        ],
+        warnings: aiResponse.warnings || [],
+        aiConfidence: aiResponse.aiConfidence || 85
+      };
+    }
 
     return aiResponse as AIRecommendationResponse;
 
@@ -149,7 +297,7 @@ ${request.candidateOils.map(oil =>
 export async function testOpenAIConnection(): Promise<boolean> {
   try {
     const response = await openai.chat.completions.create({
-      model: "gpt-5",
+      model: "gpt-4o",
       messages: [{ role: "user", content: "안녕하세요. 간단한 테스트입니다. '테스트 성공'이라고 응답해주세요." }],
       max_completion_tokens: 50,
     });

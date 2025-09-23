@@ -4,6 +4,18 @@ export const oilCharacteristics = {
     적합조건: '신차, 온화한 기후, 경제운전', 
     부적합조건: '고온다습, 심한 주행',
     가격대: '고가',
+    기술수치: {
+      HTHS: '2.6 mPa·s', // High Temperature High Shear - 고온유동성
+      점도지수: '160-180',
+      TBN: '6.5-8.0 mgKOH/g', // Total Base Number - 전염기가
+      인화점: '230°C 이상',
+      유동점: '-45°C 이하',
+      NOACK증발도: '< 13%', // NOACK Volatility - 증발손실
+      CCS점도: '< 6,200 mPa·s (-35°C)', // Cold Cranking Simulator
+      MRV점도: '< 60,000 mPa·s (-40°C)', // Mini Rotary Viscometer
+      산화안정성: '우수 (RBOT > 300분)',
+      전단안정성: '매우 우수 (KV100 변화율 < 10%)'
+    },
     추천브랜드: [
       { 브랜드: 'Mobil 1', 제품명: 'Advanced Fuel Economy 0W-20', 특징: '미국 연비최적화', 가격: '95,000원', 베이스오일: 'Group III', 첨가제: 'PAO 혼합', 로고: '🔴' },
       { 브랜드: 'Castrol', 제품명: 'GTX Magnatec 0W-20', 특징: '영국 엔진보호', 가격: '89,000원', 베이스오일: 'Group III', 첨가제: 'Intelligent Molecules', 로고: '🟢' },
@@ -40,6 +52,20 @@ export const oilCharacteristics = {
     적합조건: '대부분의 주행조건', 
     부적합조건: '극한환경',
     가격대: '중간',
+    기술수치: {
+      HTHS: '3.5 mPa·s', // High Temperature High Shear - 고온유동성
+      점도지수: '155-175',
+      TBN: '7.0-9.5 mgKOH/g', // Total Base Number - 전염기가
+      인화점: '235°C 이상',
+      유동점: '-42°C 이하',
+      NOACK증발도: '< 11%', // NOACK Volatility - 증발손실
+      CCS점도: '< 6,600 mPa·s (-30°C)', // Cold Cranking Simulator
+      MRV점도: '< 60,000 mPa·s (-35°C)', // Mini Rotary Viscometer
+      산화안정성: '매우우수 (RBOT > 350분)',
+      전단안정성: '우수 (KV100 변화율 < 8%)',
+      API분류: 'SN Plus / SP',
+      ACEA규격: 'A3/B4, C2/C3'
+    },
     추천브랜드: [
       { 브랜드: 'Shell', 제품명: 'Helix Ultra 5W-30', 특징: '네덜란드 범용고성능', 가격: '89,000원', 베이스오일: 'Group III+ (GTL)', 첨가제: 'PurePlus 기술' },
       { 브랜드: 'Mobil 1', 제품명: 'ESP Formula 5W-30', 특징: '미국 유럽차전용', 가격: '94,000원', 베이스오일: 'Group III', 첨가제: 'PAO 혼합' },
@@ -79,6 +105,22 @@ export const oilCharacteristics = {
     적합조건: '고성능엔진, 고온환경, 심한주행', 
     부적합조건: '추운지역, 연비중시',
     가격대: '고가',
+    기술수치: {
+      HTHS: '3.7-4.1 mPa·s', // High Temperature High Shear - 고온유동성
+      점도지수: '150-170',
+      TBN: '8.0-11.0 mgKOH/g', // Total Base Number - 전염기가
+      인화점: '240°C 이상',
+      유동점: '-39°C 이하',
+      NOACK증발도: '< 10%', // NOACK Volatility - 증발손실
+      CCS점도: '< 6,600 mPa·s (-30°C)', // Cold Cranking Simulator
+      MRV점도: '< 60,000 mPa·s (-35°C)', // Mini Rotary Viscometer
+      산화안정성: '매우우수 (RBOT > 400분)',
+      전단안정성: '매우우수 (KV100 변화율 < 6%)',
+      API분류: 'SN Plus / SP',
+      ACEA규격: 'A3/B4',
+      터보엔진적합성: '매우우수 (고온/고압 환경)',
+      고성능용도: '스포츠카, 터보엔진, 직분사엔진'
+    },
     추천브랜드: [
       { 브랜드: 'Mobil 1', 제품명: 'FS 5W-40', 특징: '미국 고온보호', 가격: '98,000원' },
       { 브랜드: 'Castrol', 제품명: 'Edge 5W-40', 특징: '영국 극한보호', 가격: '95,000원' },

@@ -754,7 +754,7 @@ export function VehicleOilWizard() {
         );
 
       case 4:
-        return <OilRecommendationResults recommendation={recommendationResult} onStartOver={handleStartOver} />;
+        return <OilRecommendationResults recommendation={recommendationResult} onStartOver={handleStartOver} wizardData={wizardData} />;
 
       default:
         return null;
