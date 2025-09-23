@@ -93,7 +93,7 @@ export function VehicleOilWizard() {
       // 모든 필드 값을 강제로 다시 설정
       const currentValues = drivingForm.getValues();
       console.log('Before validation - current values:', currentValues);
-      
+
       // 각 필드를 명시적으로 재설정
       Object.keys(currentValues).forEach(key => {
         const value = currentValues[key as keyof typeof currentValues];
@@ -165,8 +165,8 @@ export function VehicleOilWizard() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>제조사</FormLabel>
-                        <Select onValueChange={(value) => { 
-                          field.onChange(value); 
+                        <Select onValueChange={(value) => {
+                          field.onChange(value);
                           // 제조사 변경 시 모델과 연식 초기화
                           vehicleForm.setValue("model", "");
                           vehicleForm.setValue("year", "");
@@ -201,8 +201,8 @@ export function VehicleOilWizard() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>모델</FormLabel>
-                        <Select onValueChange={(value) => { 
-                          field.onChange(value); 
+                        <Select onValueChange={(value) => {
+                          field.onChange(value);
                           // 모델 변경 시 연식 초기화
                           vehicleForm.setValue("year", "");
                         }} value={field.value || ""} disabled={!selectedManufacturer}>
@@ -387,11 +387,11 @@ export function VehicleOilWizard() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>연간 주행거리</FormLabel>
-                        <Select 
+                        <Select
                           onValueChange={(value) => {
                             console.log('연간주행거리 선택:', value);
                             field.onChange(value);
-                          }} 
+                          }}
                           value={field.value}
                           defaultValue={field.value}
                         >
@@ -755,6 +755,21 @@ export function VehicleOilWizard() {
     }
   };
 
+  // useEffect hook for persisting driving conditions data
+  useEffect(() => {
+    if (wizardData.drivingConditions) {
+      drivingForm.reset(wizardData.drivingConditions);
+    }
+  }, [wizardData.drivingConditions, drivingForm]);
+
+  // useEffect hook for persisting environmental factors data
+  useEffect(() => {
+    if (wizardData.environmentalFactors) {
+      environmentForm.reset(wizardData.environmentalFactors);
+    }
+  }, [wizardData.environmentalFactors, environmentForm]);
+
+
   return (
     <div className="min-h-screen bg-slate-50">
       {/* Header */}
@@ -785,8 +800,8 @@ export function VehicleOilWizard() {
           <Progress value={progress} className="mb-3 sm:mb-4" />
           <div className="flex justify-between text-xs sm:text-sm text-slate-600">
             {stepTitles.map((title, index) => (
-              <span 
-                key={index} 
+              <span
+                key={index}
                 className={`text-center ${index + 1 <= currentStep ? "text-blue-600 font-medium" : ""}`}
               >
                 {title}
@@ -818,7 +833,7 @@ export function VehicleOilWizard() {
                   <Save className="h-4 w-4 mr-2" />
                   임시저장
                 </Button>
-                <Button 
+                <Button
                   onClick={handleNext}
                   disabled={generateRecommendation.isPending}
                   className="w-full sm:w-auto"
