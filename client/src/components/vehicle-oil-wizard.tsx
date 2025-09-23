@@ -400,7 +400,6 @@ export function VehicleOilWizard() {
                             field.onChange(value);
                           }}
                           value={field.value}
-                          defaultValue={field.value}
                         >
                           <FormControl>
                             <SelectTrigger>
@@ -419,9 +418,9 @@ export function VehicleOilWizard() {
                     )}
                   />
 
-                  <FormField
-                    control={drivingForm.control}
+                  <Controller
                     name="drivingPattern"
+                    control={drivingForm.control}
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>주요 주행 패턴</FormLabel>
@@ -443,9 +442,9 @@ export function VehicleOilWizard() {
                     )}
                   />
 
-                  <FormField
-                    control={drivingForm.control}
+                  <Controller
                     name="trafficFrequency"
+                    control={drivingForm.control}
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>교통 체증 빈도</FormLabel>
@@ -467,9 +466,9 @@ export function VehicleOilWizard() {
                     )}
                   />
 
-                  <FormField
-                    control={drivingForm.control}
+                  <Controller
                     name="highwayRatio"
+                    control={drivingForm.control}
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>고속도로 주행 비율</FormLabel>
@@ -491,9 +490,9 @@ export function VehicleOilWizard() {
                     )}
                   />
 
-                  <FormField
-                    control={drivingForm.control}
+                  <Controller
                     name="shortTripFrequency"
+                    control={drivingForm.control}
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>단거리 주행 빈도</FormLabel>
@@ -515,9 +514,9 @@ export function VehicleOilWizard() {
                     )}
                   />
 
-                  <FormField
-                    control={drivingForm.control}
+                  <Controller
                     name="aggressiveDrivingFrequency"
+                    control={drivingForm.control}
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>과격한 운전 빈도</FormLabel>
