@@ -11,6 +11,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Car, ChevronLeft, ChevronRight, Save, Info, MapPin, Clock, Thermometer } from "lucide-react";
 import { vehicleInfoSchema, drivingConditionsSchema, environmentalFactorsSchema, type VehicleInfo, type DrivingConditions, type EnvironmentalFactors } from "@shared/schema";
 import { getManufacturers, getModels, getVehicleYears } from "../data/vehicle-database";
+import { getManufacturerLogo } from "@/data/manufacturer-logos";
 import { OilRecommendationResults } from "@/components/oil-recommendation-results";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
@@ -190,11 +191,17 @@ export function VehicleOilWizard() {
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            {manufacturers.map((manufacturer) => (
-                              <SelectItem key={manufacturer} value={manufacturer}>
-                                {manufacturer}
-                              </SelectItem>
-                            ))}
+                            {manufacturers.map((manufacturer) => {
+                              const LogoIcon = getManufacturerLogo(manufacturer);
+                              return (
+                                <SelectItem key={manufacturer} value={manufacturer} data-testid={`select-manufacturer-${manufacturer}`}>
+                                  <div className="flex items-center gap-2">
+                                    <LogoIcon className="w-4 h-4 text-slate-600" />
+                                    <span>{manufacturer}</span>
+                                  </div>
+                                </SelectItem>
+                              );
+                            })}
                           </SelectContent>
                         </Select>
                         <FormMessage />
