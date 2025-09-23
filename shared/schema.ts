@@ -18,6 +18,43 @@ export const vehicleRecommendations = pgTable("vehicle_recommendations", {
   createdAt: text("created_at").default(sql`CURRENT_TIMESTAMP`),
 });
 
+export const engineTestPlans = pgTable("engine_test_plans", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  vehicleKey: text("vehicle_key").notNull(), // hash of manufacturer+model+year+engineType
+  odometerKm: integer("odometer_km").notNull(),
+  symptoms: jsonb("symptoms").notNull(), // string[]
+  equipment: jsonb("equipment").notNull(), // equipment available
+  budgetLevel: text("budget_level").notNull(),
+  timeAvailable: text("time_available").notNull(),
+  testSteps: jsonb("test_steps").notNull(), // detailed test plan
+  estimatedCostRange: text("estimated_cost_range"),
+  createdAt: text("created_at").default(sql`CURRENT_TIMESTAMP`),
+});
+
+export const engineTestResults = pgTable("engine_test_results", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  vehicleKey: text("vehicle_key").notNull(),
+  odometerKm: integer("odometer_km").notNull(),
+  readings: jsonb("readings").notNull(), // all test measurements
+  notes: text("notes"),
+  createdAt: text("created_at").default(sql`CURRENT_TIMESTAMP`),
+});
+
+export const wearAssessments = pgTable("wear_assessments", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  vehicleKey: text("vehicle_key").notNull(),
+  resultId: varchar("result_id").references(() => engineTestResults.id),
+  wearScore: integer("wear_score").notNull(), // 0-100
+  wearLevel: text("wear_level").notNull(), // low|moderate|high
+  cylindersAtRisk: jsonb("cylinders_at_risk"), // number[]
+  suspectedRootCauses: jsonb("suspected_root_causes").notNull(), // string[]
+  confidence: integer("confidence").notNull(), // 0-100
+  recommendedMix: text("recommended_mix"), // e.g., "70:30"
+  finalViscosityHint: text("final_viscosity_hint"), // e.g., "5W-33"
+  intervalAdjustmentPct: integer("interval_adjustment_pct").notNull(), // -50 to +30
+  createdAt: text("created_at").default(sql`CURRENT_TIMESTAMP`),
+});
+
 export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
   password: true,
@@ -56,6 +93,102 @@ export const insertVehicleRecommendationSchema = createInsertSchema(vehicleRecom
   createdAt: true,
 });
 
+// 엔진 테스트 관련 스키마
+export const engineTestRequestSchema = z.object({
+  vehicleInfo: vehicleInfoSchema,
+  odometerKm: z.number().min(0, "주행거리는 0 이상이어야 합니다"),
+  symptoms: z.array(z.string()).default([]),
+  equipment: z.object({
+    obd2: z.boolean().default(false),
+    compression: z.boolean().default(false),
+    leakdown: z.boolean().default(false),
+    borescope: z.boolean().default(false),
+    oilAnalysisKit: z.boolean().default(false),
+    oilPressureGauge: z.boolean().default(false),
+    vacuumGauge: z.boolean().default(false),
+  }),
+  budgetLevel: z.enum(["basic", "standard", "premium"]),
+  timeAvailable: z.enum(["1hour", "half_day", "full_day"]),
+});
+
+export const testStepSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  description: z.string(),
+  tools: z.array(z.string()),
+  durationMin: z.number(),
+  difficulty: z.enum(["easy", "medium", "hard"]),
+  safetyNotes: z.string(),
+  dataToCapture: z.array(z.string()),
+  priorityOrder: z.number(),
+});
+
+export const engineTestPlanSchema = z.object({
+  steps: z.array(testStepSchema),
+  estimatedCostRange: z.string(),
+  totalDurationMin: z.number(),
+  difficultyLevel: z.enum(["easy", "medium", "hard"]),
+});
+
+export const testReadingsSchema = z.object({
+  compressionPsi: z.array(z.number()).optional(),
+  leakDownPct: z.array(z.number()).optional(),
+  oilPressureHotIdle: z.number().optional(),
+  oilPressure3000: z.number().optional(),
+  uoa: z.object({
+    Fe: z.number(),
+    Cu: z.number(),
+    Pb: z.number(),
+    Al: z.number(),
+    Si: z.number(),
+    viscosity100C: z.number(),
+    fuelPct: z.number(),
+    waterPct: z.number(),
+    TBN: z.number(),
+    TAN: z.number().optional(),
+    sootPct: z.number().optional(),
+    oxidation: z.number().optional(),
+    nitration: z.number().optional(),
+  }).optional(),
+  misfireCounts: z.array(z.number()).optional(),
+  dtcs: z.array(z.string()).optional(),
+  blowBy: z.enum(["low", "medium", "high"]).optional(),
+  borescopeFindings: z.enum(["normal", "varnish", "scuffing", "scored"]).optional(),
+});
+
+export const engineTestResultSchema = z.object({
+  vehicleKey: z.string(),
+  odometerKm: z.number().min(0),
+  readings: testReadingsSchema,
+  notes: z.string().optional(),
+});
+
+export const wearAssessmentSchema = z.object({
+  wearScore: z.number().min(0).max(100),
+  wearLevel: z.enum(["low", "moderate", "high"]),
+  cylindersAtRisk: z.array(z.number()).optional(),
+  suspectedRootCauses: z.array(z.string()),
+  confidence: z.number().min(0).max(100),
+  recommendedMix: z.string().optional(),
+  finalViscosityHint: z.string().optional(),
+  intervalAdjustmentPct: z.number().min(-50).max(30),
+});
+
+export const insertEngineTestPlanSchema = createInsertSchema(engineTestPlans).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertEngineTestResultSchema = createInsertSchema(engineTestResults).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertWearAssessmentSchema = createInsertSchema(wearAssessments).omit({
+  id: true,
+  createdAt: true,
+});
+
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 export type VehicleInfo = z.infer<typeof vehicleInfoSchema>;
@@ -63,3 +196,17 @@ export type DrivingConditions = z.infer<typeof drivingConditionsSchema>;
 export type EnvironmentalFactors = z.infer<typeof environmentalFactorsSchema>;
 export type VehicleRecommendation = typeof vehicleRecommendations.$inferSelect;
 export type InsertVehicleRecommendation = z.infer<typeof insertVehicleRecommendationSchema>;
+
+// 엔진 테스트 관련 타입
+export type EngineTestRequest = z.infer<typeof engineTestRequestSchema>;
+export type TestStep = z.infer<typeof testStepSchema>;
+export type EngineTestPlan = z.infer<typeof engineTestPlanSchema>;
+export type TestReadings = z.infer<typeof testReadingsSchema>;
+export type EngineTestResult = z.infer<typeof engineTestResultSchema>;
+export type WearAssessment = z.infer<typeof wearAssessmentSchema>;
+export type EngineTestPlanRecord = typeof engineTestPlans.$inferSelect;
+export type EngineTestResultRecord = typeof engineTestResults.$inferSelect;
+export type WearAssessmentRecord = typeof wearAssessments.$inferSelect;
+export type InsertEngineTestPlan = z.infer<typeof insertEngineTestPlanSchema>;
+export type InsertEngineTestResult = z.infer<typeof insertEngineTestResultSchema>;
+export type InsertWearAssessment = z.infer<typeof insertWearAssessmentSchema>;
