@@ -246,7 +246,7 @@ export function generateOilRecommendation(
     console.log('Available viscosities:', Object.keys(oilCharacteristics));
   }
 
-  // Sort brands by base oil quality (best to worst)
+  // Sort brands by base oil quality (고급부터 기본 순서로)
   const baseOilRanking = {
     'Group V (Ester)': 1,
     'Group IV (PAO)': 2,
@@ -261,7 +261,7 @@ export function generateOilRecommendation(
   recommendedBrands = recommendedBrands.sort((a, b) => {
     const aRanking = baseOilRanking[(a as any).베이스오일 as keyof typeof baseOilRanking] || 9;
     const bRanking = baseOilRanking[(b as any).베이스오일 as keyof typeof baseOilRanking] || 9;
-    return aRanking - bRanking;
+    return aRanking - bRanking; // 숫자가 작을수록 고급이므로 오름차순 = 고급부터
   });
   
   // Calculate drain interval
