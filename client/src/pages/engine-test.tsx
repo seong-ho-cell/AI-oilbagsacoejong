@@ -46,7 +46,9 @@ const EngineTestPage = () => {
       manufacturer: "",
       model: "",
       year: "",
-      engineType: "gasoline"
+      engineType: "gasoline",
+      mileageRange: "medium",
+      hasTurbo: false
     },
     odometerKm: 0,
     symptoms: [],
@@ -59,7 +61,7 @@ const EngineTestPage = () => {
       "오일분석 키트": false
     },
     budgetLevel: "standard",
-    timeAvailable: "2-4시간"
+    timeAvailable: "2-4시간" as "2-4시간"
   });
   const [testPlan, setTestPlan] = useState<EngineTestPlan | null>(null);
   const [testResults, setTestResults] = useState<Partial<TestReadings>>({});
@@ -71,14 +73,10 @@ const EngineTestPage = () => {
   const generateTestMethods = useMutation({
     mutationFn: async (request: EngineTestRequest) => {
       console.log('테스트 방법 요청:', request);
-      const response = await apiRequest('/api/engine-test/methods', {
-        method: 'POST',
-        body: JSON.stringify(request),
-        headers: { 'Content-Type': 'application/json' }
-      });
+      const response = await apiRequest('POST', '/api/engine-test/methods', request);
       return response;
     },
-    onSuccess: (data) => {
+    onSuccess: (data: any) => {
       console.log('테스트 방법 응답:', data);
       setTestPlan(data);
       toast({ 
@@ -101,14 +99,10 @@ const EngineTestPage = () => {
   const submitTestResults = useMutation({
     mutationFn: async (result: EngineTestResult) => {
       console.log('테스트 결과 제출:', result);
-      const response = await apiRequest('/api/engine-test/results', {
-        method: 'POST',
-        body: JSON.stringify(result),
-        headers: { 'Content-Type': 'application/json' }
-      });
+      const response = await apiRequest('POST', '/api/engine-test/results', result);
       return response;
     },
-    onSuccess: (data) => {
+    onSuccess: (data: any) => {
       console.log('테스트 결과 응답:', data);
       setWearAssessment(data.wearAssessment);
       toast({ 
@@ -343,7 +337,7 @@ const EngineTestPage = () => {
                     value={testRequest.timeAvailable || "2-4시간"}
                     onValueChange={(value) => setTestRequest(prev => ({
                       ...prev,
-                      timeAvailable: value
+                      timeAvailable: value as "1시간 이내" | "2-4시간" | "하루 종일" | "여러 날"
                     }))}
                   >
                     <SelectTrigger data-testid="select-time">

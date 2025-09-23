@@ -250,7 +250,14 @@ export function generateOilRecommendation(
   console.log('추천 브랜드 수:', recommendedBrands.length);
   if (recommendedBrands.length === 0) {
     console.error(`No oil recommendations found for viscosity: ${recommendedViscosity}`);
-    console.log('Available viscosities:', Object.keys(oilCharacteristics));
+    // 대체 점도로 시도해보기
+    const alternativeViscosity = recommendedViscosity === '5W-30' ? '5W-40' : '5W-30';
+    const altOilChar = getOilCharacteristics(alternativeViscosity);
+    if (altOilChar?.추천브랜드) {
+      recommendedBrands = altOilChar.추천브랜드;
+      recommendedViscosity = alternativeViscosity;
+      console.log(`Alternative viscosity used: ${alternativeViscosity}`);
+    }
   }
 
   // Sort brands by base oil quality (고급부터 기본 순서로)
@@ -279,15 +286,19 @@ export function generateOilRecommendation(
     drainInterval = '7,500 km';
   }
   
-  // Estimate capacity based on engine displacement
+  // Estimate capacity based on vehicle size (using manufacturer and model as proxy)
   let capacity = '4.2L';
-  if (vehicleInfo.displacement) {
-    const displacement = parseFloat(vehicleInfo.displacement);
-    if (displacement <= 1.5) capacity = '3.5L';
-    else if (displacement <= 2.0) capacity = '4.0L';
-    else if (displacement <= 2.5) capacity = '4.5L';
-    else if (displacement <= 3.0) capacity = '5.0L';
-    else capacity = '5.5L';
+  const manufacturer = vehicleInfo.manufacturer.toLowerCase();
+  
+  // Estimate capacity based on manufacturer typical sizes
+  if (manufacturer.includes('경차') || manufacturer.includes('대우') || manufacturer.includes('쉐보레')) {
+    capacity = '3.5L';
+  } else if (manufacturer.includes('현대') || manufacturer.includes('기아')) {
+    capacity = '4.2L';
+  } else if (manufacturer.includes('벤츠') || manufacturer.includes('bmw') || manufacturer.includes('아우디')) {
+    capacity = '5.0L';
+  } else {
+    capacity = '4.5L';
   }
   
   // Estimate cost based on oil type and capacity
@@ -338,7 +349,7 @@ export function generateOilRecommendation(
     `${vehicleInfo.manufacturer} ${vehicleInfo.model}의 ${vehicleFactorMessages[vehicleInfo.engineType] || vehicleInfo.engineType} 엔진은 특별한 보호가 필요합니다`,
     `제조사에서 권장하는 기본 점도는 ${baseOil}입니다`,
     `${vehicleInfo.hasTurbo ? '터보차지드 엔진으로 고온 환경에서 우수한 보호성능' : '자연흡기 엔진으로 안정적인 윤활성능'}이 요구됩니다`,
-    `${vehicleInfo.displacement}L 배기량에 최적화된 오일 특성을 고려했습니다`,
+    `${vehicleInfo.manufacturer} ${vehicleInfo.model}에 최적화된 오일 특성을 고려했습니다`,
     `${vehicleInfo.engineType === 'diesel' ? 
       (isGermanPremium ? 
         'DPF 시스템과 터보차저 보호를 위해 고급 디젤 전용 오일이 필요합니다 (HTHS ≥ 3.5)' : 
