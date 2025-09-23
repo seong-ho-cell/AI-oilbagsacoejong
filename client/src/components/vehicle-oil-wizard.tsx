@@ -68,7 +68,14 @@ export function VehicleOilWizard() {
 
   const environmentForm = useForm<EnvironmentalFactors>({
     resolver: zodResolver(environmentalFactorsSchema),
-    defaultValues: {},
+    defaultValues: wizardData.environmentalFactors || {
+      region: "",
+      seasonalCharacteristics: "",
+      parkingEnvironment: "",
+      maintenanceInterval: "",
+      oilPreference: "",
+      budgetLevel: "",
+    },
   });
 
   const manufacturers = getManufacturers();
