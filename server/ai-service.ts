@@ -1,4 +1,5 @@
 import OpenAI from "openai";
+import { EngineTestRequest, EngineTestPlan, TestStep } from "@shared/schema";
 
 // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
@@ -290,6 +291,151 @@ ${request.candidateOils.map(oil =>
   } catch (error) {
     console.error('OpenAI API 오류:', error);
     throw new Error(`AI 추천 실패: ${error instanceof Error ? error.message : 'Unknown error'}`);
+  }
+}
+
+// 엔진 테스트 방법 제시 AI 기능
+export async function getEngineTestMethods(request: EngineTestRequest): Promise<EngineTestPlan> {
+  try {
+    console.log('AI 엔진 테스트 방법 요청 시작:', {
+      vehicle: `${request.vehicleInfo.manufacturer} ${request.vehicleInfo.model}`,
+      odometer: `${request.odometerKm}km`,
+      equipment: Object.entries(request.equipment).filter(([, available]) => available).map(([name]) => name)
+    });
+
+    // 차량 키 생성 (manufacturer+model+year+engineType 해시)
+    const vehicleKey = `${request.vehicleInfo.manufacturer}-${request.vehicleInfo.model}-${request.vehicleInfo.year}-${request.vehicleInfo.engineType}`;
+
+    const systemPrompt = `당신은 자동차 엔진 진단 전문가입니다. 주행거리별 정확한 엔진 마모상태를 측정할 수 있는 체계적인 테스트 방법을 제시해주세요.
+
+전문 진단 기준:
+- 압축비 테스트: 실린더별 압축 상태 (정상 범위, 편차 기준)
+- 누설검사(Leak Down): 밸브, 피스톤링, 헤드가스켓 상태
+- 오일분석(UOA): 마모금속(Fe, Cu, Al, Pb), 오염물질, 첨가제 잔존량
+- 오일압력: 아이들/고RPM에서의 압력 측정
+- OBD2 진단: 실화, DTC 코드, 연료트림
+- 보어스코프: 실린더 내부 직접 육안 검사
+
+주행거리별 예상 마모 수준:
+- 0-5만km: 런인 완료, 정상 마모
+- 5-10만km: 초기 마모, 점도 미세 조정 고려
+- 10-15만km: 중간 마모, 점도 상향 조정
+- 15-20만km: 진행된 마모, 높은 점도 필요
+- 20만km+: 고마모, 전면적 점검 필요
+
+보유 장비에 따른 단계별 접근:
+1. 기본 장비: OBD2, 압축게이지 → 기본 진단
+2. 중급 장비: + 누설검사기, 오일압력게이지 → 정밀 진단  
+3. 전문 장비: + 보어스코프, 오일분석키트 → 완전 진단
+
+각 테스트의 안전주의사항과 정확한 수치 기준을 포함해주세요.`;
+
+    const userPrompt = `차량 정보:
+- 제조사/모델: ${request.vehicleInfo.manufacturer} ${request.vehicleInfo.model}
+- 연식: ${request.vehicleInfo.year}
+- 엔진 타입: ${request.vehicleInfo.engineType}
+- 현재 주행거리: ${request.odometerKm.toLocaleString()}km
+
+증상:
+${request.symptoms.length > 0 ? request.symptoms.map(s => `- ${s}`).join('\n') : '- 특별한 증상 없음 (정기 점검)'}
+
+보유 장비:
+${Object.entries(request.equipment).map(([name, available]) => `- ${name}: ${available ? '보유' : '미보유'}`).join('\n')}
+
+예산 수준: ${request.budgetLevel}
+소요 시간: ${request.timeAvailable}
+
+위 조건에 맞는 체계적인 엔진 테스트 계획을 JSON 형식으로 제시해주세요:
+
+{
+  "steps": [
+    {
+      "id": "step-1",
+      "name": "테스트 단계명",
+      "description": "상세 설명",
+      "tools": ["필요한 도구들"],
+      "durationMin": 30,
+      "difficulty": "easy|medium|hard",
+      "safetyNotes": "안전 주의사항",
+      "dataToCapture": ["측정할 데이터들"],
+      "priorityOrder": 1
+    }
+  ],
+  "estimatedCostRange": "예상 비용 범위",
+  "totalDurationMin": 120,
+  "difficultyLevel": "medium"
+}`;
+
+    const response = await openai.chat.completions.create({
+      model: "gpt-4o",
+      messages: [
+        { role: "system", content: systemPrompt },
+        { role: "user", content: userPrompt }
+      ],
+      max_completion_tokens: 2000,
+      temperature: 0.3,
+    });
+
+    const aiResponseText = response.choices[0].message.content;
+    console.log('OpenAI 엔진 테스트 원본 응답:', aiResponseText);
+
+    // JSON 파싱
+    let aiResponse;
+    try {
+      // JSON 코드 블록에서 JSON 추출
+      const jsonMatch = aiResponseText?.match(/```json\n([\s\S]*?)\n```/) || aiResponseText?.match(/```\n([\s\S]*?)\n```/) || aiResponseText?.match(/\{[\s\S]*\}/);
+      const jsonString = jsonMatch ? jsonMatch[1] || jsonMatch[0] : aiResponseText;
+      aiResponse = JSON.parse(jsonString || '{}');
+    } catch (parseError) {
+      console.error('JSON 파싱 실패:', parseError);
+      console.log('파싱 시도한 텍스트:', aiResponseText);
+      
+      // 기본 응답 생성
+      aiResponse = {
+        steps: [
+          {
+            id: "basic-obd2",
+            name: "OBD2 기본 진단",
+            description: "차량의 기본 오류 코드와 실시간 데이터를 확인합니다",
+            tools: ["OBD2 스캐너"],
+            durationMin: 15,
+            difficulty: "easy",
+            safetyNotes: "엔진을 끄고 시동을 건 상태에서 진행하세요",
+            dataToCapture: ["DTC 코드", "실화 카운터", "연료 트림"],
+            priorityOrder: 1
+          }
+        ],
+        estimatedCostRange: "무료 (보유 장비 활용)",
+        totalDurationMin: 60,
+        difficultyLevel: "easy"
+      };
+    }
+
+    console.log('AI 엔진 테스트 응답 파싱 완료:', aiResponse);
+
+    const testPlan: EngineTestPlan = {
+      steps: aiResponse.steps?.map((step: any, index: number) => ({
+        id: step.id || `step-${index + 1}`,
+        name: step.name || "테스트 단계",
+        description: step.description || "테스트 설명",
+        tools: step.tools || [],
+        durationMin: step.durationMin || 30,
+        difficulty: (step.difficulty === "easy" || step.difficulty === "medium" || step.difficulty === "hard") ? step.difficulty : "medium",
+        safetyNotes: step.safetyNotes || "일반적인 안전 주의사항을 준수하세요",
+        dataToCapture: step.dataToCapture || [],
+        priorityOrder: step.priorityOrder || index + 1,
+      })) || [],
+      estimatedCostRange: aiResponse.estimatedCostRange || "견적 요청",
+      totalDurationMin: aiResponse.totalDurationMin || 120,
+      difficultyLevel: (aiResponse.difficultyLevel === "easy" || aiResponse.difficultyLevel === "medium" || aiResponse.difficultyLevel === "hard") ? aiResponse.difficultyLevel : "medium",
+    };
+
+    console.log('AI 엔진 테스트 계획 완료:', testPlan);
+    return testPlan;
+
+  } catch (error) {
+    console.error('AI 엔진 테스트 방법 요청 실패:', error);
+    throw new Error(`엔진 테스트 방법 생성 실패: ${error instanceof Error ? error.message : 'Unknown error'}`);
   }
 }
 

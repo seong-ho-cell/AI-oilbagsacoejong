@@ -101,6 +101,7 @@ export class MemStorage implements IStorage {
       ...insertPlan,
       id,
       createdAt: new Date().toISOString(),
+      estimatedCostRange: insertPlan.estimatedCostRange ?? null,
     };
     this.engineTestPlans.set(id, plan);
     return plan;
@@ -123,6 +124,7 @@ export class MemStorage implements IStorage {
       ...insertResult,
       id,
       createdAt: new Date().toISOString(),
+      notes: insertResult.notes ?? null,
     };
     this.engineTestResults.set(id, result);
     return result;
@@ -145,6 +147,10 @@ export class MemStorage implements IStorage {
       ...insertAssessment,
       id,
       createdAt: new Date().toISOString(),
+      resultId: insertAssessment.resultId ?? null,
+      cylindersAtRisk: insertAssessment.cylindersAtRisk ?? null,
+      recommendedMix: insertAssessment.recommendedMix ?? null,
+      finalViscosityHint: insertAssessment.finalViscosityHint ?? null,
     };
     this.wearAssessments.set(id, assessment);
     return assessment;
