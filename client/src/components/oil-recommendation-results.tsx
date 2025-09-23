@@ -2,11 +2,13 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Star, Download, Save, RotateCcw, Lightbulb, Brain, BarChart3, Info, Droplets, Thermometer } from "lucide-react";
+import { Star, Download, Save, RotateCcw, Lightbulb, Brain, BarChart3, Info, Droplets, Thermometer, Settings, AlertTriangle, CheckCircle, AlertCircle } from "lucide-react";
 import { getBrandLogo } from "@/data/brand-logos";
 import { getOilCharacteristics } from "@/data/oil-characteristics";
 import { useState } from "react";
 import { apiRequest } from "@/lib/queryClient";
+import { useLocation } from "wouter";
+import type { WearAssessment } from "@shared/schema";
 
 interface RecommendationData {
   recommendations: {
@@ -86,10 +88,14 @@ interface OilRecommendationResultsProps {
 }
 
 export function OilRecommendationResults({ recommendation, onStartOver, wizardData }: OilRecommendationResultsProps) {
+  const [, setLocation] = useLocation();
   const [aiAnalysis, setAiAnalysis] = useState<AIAnalysisData | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [showTechnicalSpecs, setShowTechnicalSpecs] = useState(false);
   const [selectedOil, setSelectedOil] = useState<any>(null);
+  
+  // 엔진 테스트 결과가 있는지 확인
+  const wearAssessment = wizardData?.wearAssessment as WearAssessment | undefined;
 
   if (!recommendation) {
     return (
@@ -150,6 +156,23 @@ export function OilRecommendationResults({ recommendation, onStartOver, wizardDa
   const handleSaveRecommendation = () => {
     // In a real implementation, this would save to user's account
     console.log("Saving recommendation...");
+  };
+
+  const handleEngineTest = () => {
+    // 차량 정보를 엔진 테스트 페이지로 전달
+    const vehicleInfo = wizardData?.vehicleInfo;
+    if (vehicleInfo) {
+      // URL 파라미터로 차량 정보 전달
+      const params = new URLSearchParams({
+        manufacturer: vehicleInfo.manufacturer || '',
+        model: vehicleInfo.model || '',
+        year: vehicleInfo.year || '',
+        engineType: vehicleInfo.engineType || ''
+      });
+      setLocation(`/engine-test?${params.toString()}`);
+    } else {
+      setLocation('/engine-test');
+    }
   };
 
   const renderStars = (rating: number) => {
@@ -589,6 +612,127 @@ export function OilRecommendationResults({ recommendation, onStartOver, wizardDa
               </ul>
             </div>
           </div>
+        </CardContent>
+      </Card>
+
+      {/* Engine Status Section */}
+      <Card className="bg-gradient-to-r from-orange-50 to-amber-50 border-orange-200">
+        <CardContent className="p-6">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="font-semibold text-slate-800 flex items-center">
+              <Settings className="h-5 w-5 text-orange-600 mr-2" />
+              엔진 상태 분석
+            </h3>
+            {!wearAssessment && (
+              <Button
+                onClick={handleEngineTest}
+                className="bg-orange-600 hover:bg-orange-700 text-white"
+                data-testid="button-engine-test"
+              >
+                <Settings className="h-4 w-4 mr-2" />
+                엔진 테스트하기
+              </Button>
+            )}
+          </div>
+          
+          {wearAssessment ? (
+            <div className="space-y-4">
+              {/* 엔진 마모도 표시 */}
+              <div className="p-4 bg-white rounded-lg border border-orange-200">
+                <h4 className="font-medium text-orange-800 mb-3 flex items-center">
+                  {wearAssessment.wearScore >= 80 ? (
+                    <CheckCircle className="h-4 w-4 text-green-600 mr-2" />
+                  ) : wearAssessment.wearScore >= 60 ? (
+                    <AlertCircle className="h-4 w-4 text-yellow-600 mr-2" />
+                  ) : (
+                    <AlertTriangle className="h-4 w-4 text-red-600 mr-2" />
+                  )}
+                  엔진 마모도 분석
+                </h4>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                  <div>
+                    <span className="text-slate-600">전체 마모도:</span>
+                    <Badge className={`ml-2 ${
+                      wearAssessment.wearScore >= 80 ? 'bg-green-100 text-green-800' :
+                      wearAssessment.wearScore >= 60 ? 'bg-yellow-100 text-yellow-800' :
+                      'bg-red-100 text-red-800'
+                    }`}>
+                      {wearAssessment.wearScore}점
+                    </Badge>
+                  </div>
+                  <div>
+                    <span className="text-slate-600">상태:</span>
+                    <span className={`ml-2 font-medium ${
+                      wearAssessment.wearLevel === 'low' ? 'text-green-600' :
+                      wearAssessment.wearLevel === 'moderate' ? 'text-yellow-600' :
+                      'text-red-600'
+                    }`}>
+                      {wearAssessment.wearLevel === 'low' ? '양호' :
+                       wearAssessment.wearLevel === 'moderate' ? '보통' : '주의'}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* 추정 원인 및 조치사항 */}
+              {wearAssessment.suspectedRootCauses && wearAssessment.suspectedRootCauses.length > 0 && (
+                <div className="p-4 bg-white rounded-lg border border-orange-200">
+                  <h4 className="font-medium text-orange-800 mb-2">추정 원인 및 조치사항</h4>
+                  <ul className="space-y-1 text-sm text-slate-700">
+                    {wearAssessment.suspectedRootCauses.map((cause: string, index: number) => (
+                      <li key={index} className="leading-relaxed">
+                        <span className="text-orange-600 mr-2">•</span>
+                        {cause}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {/* 위험 실린더 */}
+              {wearAssessment.cylindersAtRisk && wearAssessment.cylindersAtRisk.length > 0 && (
+                <div className="p-4 bg-white rounded-lg border border-orange-200">
+                  <h4 className="font-medium text-orange-800 mb-2">주의 필요 실린더</h4>
+                  <div className="flex gap-2 text-sm">
+                    {wearAssessment.cylindersAtRisk.map((cylinder: number, index: number) => (
+                      <Badge key={index} className="bg-red-100 text-red-800">
+                        {cylinder}번 실린더
+                      </Badge>
+                    ))}
+                  </div>
+                  <p className="text-xs text-slate-600 mt-2">
+                    위 실린더들에서 정상보다 높은 마모가 감지되었습니다.
+                  </p>
+                </div>
+              )}
+
+              {/* 점검 주기 조정 */}
+              {wearAssessment.intervalAdjustmentPct !== 0 && (
+                <div className="p-4 bg-amber-50 rounded-lg border border-amber-200">
+                  <h4 className="font-medium text-amber-800 mb-2">💡 점검 주기 조정</h4>
+                  <p className="text-sm text-amber-700">
+                    엔진 상태를 고려하여 {wearAssessment.intervalAdjustmentPct > 0 
+                      ? `기본 주기보다 ${wearAssessment.intervalAdjustmentPct}% 늘려서` 
+                      : `기본 주기보다 ${Math.abs(wearAssessment.intervalAdjustmentPct)}% 줄여서`
+                    } 점검하는 것을 권장합니다.
+                  </p>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="text-center py-6 text-slate-600">
+              <Settings className="h-12 w-12 text-orange-400 mx-auto mb-3" />
+              <p className="text-sm mb-4">
+                엔진의 실제 상태를 분석하여<br />
+                더욱 정확한 오일 추천을 받아보세요.
+              </p>
+              <div className="text-xs text-slate-500 space-y-1">
+                <div>• 엔진 마모도 측정 및 분석</div>
+                <div>• 맞춤형 점검 주기 제안</div>
+                <div>• 차량별 최적화된 관리 방법</div>
+              </div>
+            </div>
+          )}
         </CardContent>
       </Card>
 
