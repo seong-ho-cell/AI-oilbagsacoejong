@@ -251,7 +251,7 @@ export function VehicleOilWizard() {
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            {years.slice().reverse().map((year) => (
+                            {years.slice().reverse().map((year: string) => (
                               <SelectItem key={year} value={year}>
                                 {year}년
                               </SelectItem>
@@ -269,7 +269,7 @@ export function VehicleOilWizard() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>엔진 타입</FormLabel>
-                        <Select onValueChange={(value) => { console.log("교통체증:", value); field.onChange(value); drivingForm.setValue("trafficFrequency", value); field.onChange(value); environmentForm.setValue(field.name, value); }} value={field.value || ""}>
+                        <Select onValueChange={(value) => { console.log("엔진타입:", value); field.onChange(value); }} value={field.value || ""}>
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="엔진 타입 선택" />
@@ -318,7 +318,7 @@ export function VehicleOilWizard() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>현재 사용 오일 점도</FormLabel>
-                        <Select onValueChange={(value) => { console.log("교통체증:", value); field.onChange(value); drivingForm.setValue("trafficFrequency", value); field.onChange(value); environmentForm.setValue(field.name, value); }} value={field.value || ""}>
+                        <Select onValueChange={(value) => { console.log("현재오일:", value); field.onChange(value); }} value={field.value || ""}>
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="현재 오일 점도 선택" />
@@ -404,8 +404,7 @@ export function VehicleOilWizard() {
                         <Select 
                           onValueChange={(value) => {
                             console.log('연간주행거리 선택:', value);
-                            field.onChange(value); environmentForm.setValue(field.name, value);
-                            drivingForm.setValue('annualMileage', value);
+                            field.onChange(value);
                           }} 
                           value={field.value || ""}
                         >
@@ -432,7 +431,7 @@ export function VehicleOilWizard() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>주요 주행 패턴</FormLabel>
-                        <Select onValueChange={(value) => { console.log("주행패턴:", value); field.onChange(value); drivingForm.setValue("drivingPattern", value); field.onChange(value); environmentForm.setValue(field.name, value); }} value={field.value || ""}>
+                        <Select onValueChange={(value) => { console.log("주행패턴:", value); field.onChange(value); }} value={field.value || ""}>
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="주행 패턴 선택" />
@@ -456,7 +455,7 @@ export function VehicleOilWizard() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>교통 체증 빈도</FormLabel>
-                        <Select onValueChange={(value) => { console.log("교통체증:", value); field.onChange(value); drivingForm.setValue("trafficFrequency", value); field.onChange(value); environmentForm.setValue(field.name, value); }} value={field.value || ""}>
+                        <Select onValueChange={(value) => { console.log("교통체증:", value); field.onChange(value); }} value={field.value || ""}>
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="체증 빈도 선택" />
@@ -480,7 +479,7 @@ export function VehicleOilWizard() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>고속도로 주행 비율</FormLabel>
-                        <Select onValueChange={(value) => { console.log("고속도로:", value); field.onChange(value); drivingForm.setValue("highwayRatio", value); field.onChange(value); environmentForm.setValue(field.name, value); }} value={field.value || ""}>
+                        <Select onValueChange={(value) => { console.log("고속도로:", value); field.onChange(value); }} value={field.value || ""}>
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="비율 선택" />
