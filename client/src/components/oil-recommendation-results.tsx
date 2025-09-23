@@ -152,7 +152,10 @@ export function OilRecommendationResults({ recommendation, onStartOver }: OilRec
                     <div key={index} className="p-3 bg-gray-50 rounded-lg border">
                       <div className="flex items-start justify-between mb-2">
                         <div className="flex items-center gap-2 flex-1">
-                          <span className="text-lg">{getBrandLogo(brand.brand)}</span>
+                          {(() => {
+                            const LogoIcon = getBrandLogo(brand.brand);
+                            return <LogoIcon className="w-5 h-5 text-slate-600" />;
+                          })()}
                           <span className="text-sm font-medium text-slate-800">{brand.brand}</span>
                         </div>
                         <div className="flex ml-2">
