@@ -8,7 +8,8 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Car, ChevronLeft, ChevronRight, Save, Info, MapPin, Clock, Thermometer } from "lucide-react";
+import { Car, ChevronLeft, ChevronRight, Save, Info, MapPin, Clock, Thermometer, Wrench } from "lucide-react";
+import { Link } from "wouter";
 import { vehicleInfoSchema, drivingConditionsSchema, environmentalFactorsSchema, type VehicleInfo, type DrivingConditions, type EnvironmentalFactors } from "@shared/schema";
 import { getManufacturers, getModels, getVehicleYears } from "../data/vehicle-database";
 import { getManufacturerLogo } from "@/data/manufacturer-logos";
@@ -790,6 +791,14 @@ export function VehicleOilWizard() {
                 <h1 className="text-lg sm:text-xl font-bold text-slate-800">차량 오일 추천 시스템</h1>
                 <p className="text-xs sm:text-sm text-slate-600 hidden sm:block">전문적인 자동차 서비스 솔루션</p>
               </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <Link href="/engine-test">
+                <Button variant="outline" size="sm" className="flex items-center gap-2" data-testid="button-engine-test">
+                  <Wrench className="h-4 w-4" />
+                  <span className="hidden sm:inline">엔진 테스트</span>
+                </Button>
+              </Link>
             </div>
           </div>
         </div>
