@@ -289,19 +289,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       };
 
+      console.log('추천 데이터 생성 완료, 저장 시도 중...');
+      console.log('추천 데이터:', JSON.stringify(recommendations, null, 2));
+      
       const savedRecommendation = await storage.saveRecommendation({
         vehicleInfo: data.vehicleInfo,
         drivingConditions: data.drivingConditions,
         environmentalFactors: data.environmentalFactors,
         recommendations: recommendations,
       });
+      
+      console.log('추천 데이터 저장 완료:', savedRecommendation.id);
 
       res.json(savedRecommendation);
     } catch (error) {
+      console.error('추천 생성 중 에러 발생:', error);
+      console.error('에러 스택:', error instanceof Error ? error.stack : 'No stack trace');
+      
       if (error instanceof z.ZodError) {
+        console.error('Zod 검증 에러:', error.errors);
         res.status(400).json({ message: "Invalid request data", errors: error.errors });
       } else {
-        res.status(500).json({ message: "Internal server error" });
+        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+        console.error('일반 에러:', errorMessage);
+        res.status(500).json({ 
+          message: "Internal server error", 
+          error: errorMessage,
+          details: error instanceof Error ? error.stack : 'No details available'
+        });
       }
     }
   });
