@@ -1,4 +1,4 @@
-import { VehicleInfo, DrivingConditions, EnvironmentalFactors } from "@shared/schema";
+import { VehicleInfo, DrivingConditions, EnvironmentalFactors, WearAssessment } from "@shared/schema";
 import { getVehicleInfo } from "../data/vehicle-database";
 import { getOilCharacteristics } from "../data/oil-characteristics";
 
@@ -36,6 +36,13 @@ export interface OilRecommendation {
   reasoning: {
     vehicleFactors: string[];
     drivingFactors: string[];
+  };
+  engineHealth?: {
+    wearAssessment?: WearAssessment;
+    hasTestData: boolean;
+    adjustedViscosity?: string;
+    adjustedInterval?: string;
+    wearBasedRecommendations?: string[];
   };
 }
 
@@ -394,4 +401,140 @@ export function generateOilRecommendation(
       drivingFactors
     }
   };
+}
+
+// 마모 분석 결과를 기반으로 추천 결과를 조정하는 함수
+export function applyWearAssessmentToRecommendation(
+  baseRecommendation: OilRecommendation, 
+  wearAssessment: WearAssessment,
+  vehicleInfo: VehicleInfo
+): OilRecommendation {
+  console.log('마모 분석 결과 적용 시작:', { 
+    wearScore: wearAssessment.wearScore, 
+    wearLevel: wearAssessment.wearLevel,
+    recommendedMix: wearAssessment.recommendedMix 
+  });
+
+  // 마모 상태에 따른 점도 조정
+  let adjustedViscosity = baseRecommendation.primary.viscosity;
+  let adjustedInterval = baseRecommendation.primary.drainInterval;
+  const wearBasedRecommendations: string[] = [];
+
+  // 마모 분석 결과에 따른 점도 조정
+  if (wearAssessment.finalViscosityHint) {
+    adjustedViscosity = wearAssessment.finalViscosityHint;
+    wearBasedRecommendations.push(`실제 측정 결과: ${adjustedViscosity} 점도 권장`);
+  }
+
+  // 교환주기 조정
+  if (wearAssessment.intervalAdjustmentPct < 0) {
+    const currentInterval = parseInt(baseRecommendation.primary.drainInterval.replace(/[^0-9]/g, ''));
+    const adjustedIntervalKm = Math.round(currentInterval * (100 + wearAssessment.intervalAdjustmentPct) / 100);
+    adjustedInterval = `${adjustedIntervalKm.toLocaleString()} km`;
+    wearBasedRecommendations.push(`측정된 마모도(${wearAssessment.wearScore}점)에 따라 교환주기 ${Math.abs(wearAssessment.intervalAdjustmentPct)}% 단축`);
+  }
+
+  // 마모 수준별 특별 권장사항
+  switch (wearAssessment.wearLevel) {
+    case 'high':
+      wearBasedRecommendations.push('높은 마모도: 즉시 전문 정비소 점검 및 고점도 오일 사용 필요');
+      if (wearAssessment.cylindersAtRisk && wearAssessment.cylindersAtRisk.length > 0) {
+        wearBasedRecommendations.push(`위험 실린더: ${wearAssessment.cylindersAtRisk.join(', ')}번 - 집중 모니터링 필요`);
+      }
+      break;
+    case 'moderate':
+      wearBasedRecommendations.push('중간 마모도: 정기적 모니터링 및 점도 상향 조정');
+      break;
+    case 'low':
+      wearBasedRecommendations.push('낮은 마모도: 현재 관리 상태 양호, 정기 점검 유지');
+      break;
+  }
+
+  // 혼합비 권장사항 추가
+  if (wearAssessment.recommendedMix && !wearAssessment.recommendedMix.includes('100:0')) {
+    wearBasedRecommendations.push(`오일 혼합 권장: ${wearAssessment.recommendedMix}`);
+  }
+
+  // 추정 원인별 추가 권장사항
+  if (wearAssessment.suspectedRootCauses) {
+    wearAssessment.suspectedRootCauses.forEach(cause => {
+      if (cause.includes('압축비')) {
+        wearBasedRecommendations.push('압축비 문제: 실린더 점검 및 고점도 오일 사용');
+      } else if (cause.includes('누설')) {
+        wearBasedRecommendations.push('누설 문제: 밸브시트/피스톤링 점검 필요');
+      } else if (cause.includes('철 농도')) {
+        wearBasedRecommendations.push('마모금속 검출: 짧은 교환주기 및 엔진 보호제 추가');
+      } else if (cause.includes('연료 희석')) {
+        wearBasedRecommendations.push('연료 희석: 연료시스템 점검 및 빈번한 오일 교환');
+      }
+    });
+  }
+
+  // 조정된 추천 결과 생성
+  const adjustedRecommendation: OilRecommendation = {
+    ...baseRecommendation,
+    primary: {
+      ...baseRecommendation.primary,
+      viscosity: adjustedViscosity,
+      drainInterval: adjustedInterval,
+      matchPercentage: Math.max(85, baseRecommendation.primary.matchPercentage - (wearAssessment.wearScore > 70 ? 10 : 5))
+    },
+    engineHealth: {
+      wearAssessment,
+      hasTestData: true,
+      adjustedViscosity,
+      adjustedInterval,
+      wearBasedRecommendations
+    }
+  };
+
+  console.log('마모 분석 적용 완료:', {
+    originalViscosity: baseRecommendation.primary.viscosity,
+    adjustedViscosity,
+    originalInterval: baseRecommendation.primary.drainInterval,
+    adjustedInterval,
+    recommendations: wearBasedRecommendations.length
+  });
+
+  return adjustedRecommendation;
+}
+
+// 차량 키를 생성하는 헬퍼 함수
+export function generateVehicleKey(vehicleInfo: VehicleInfo): string {
+  return `${vehicleInfo.manufacturer}-${vehicleInfo.model}-${vehicleInfo.year}-${vehicleInfo.engineType}`;
+}
+
+// 마모 분석 결과가 있는 경우 추천 시 자동으로 적용하는 통합 함수
+export async function generateEnhancedOilRecommendation(
+  vehicleInfo: VehicleInfo,
+  drivingConditions: DrivingConditions,
+  environmentalFactors: EnvironmentalFactors,
+  wearAssessment?: WearAssessment
+): Promise<OilRecommendation> {
+  console.log('향상된 오일 추천 생성 시작:', {
+    vehicle: `${vehicleInfo.manufacturer} ${vehicleInfo.model}`,
+    hasWearData: !!wearAssessment
+  });
+
+  // 기본 추천 생성
+  const baseRecommendation = generateOilRecommendation(vehicleInfo, drivingConditions, environmentalFactors);
+
+  // 마모 분석 결과가 있으면 적용
+  if (wearAssessment) {
+    const enhancedRecommendation = applyWearAssessmentToRecommendation(baseRecommendation, wearAssessment, vehicleInfo);
+    console.log('마모 분석 결과 적용된 향상된 추천 완료');
+    return enhancedRecommendation;
+  }
+
+  // 마모 분석 결과가 없는 경우 기본 추천에 엔진 상태 정보 추가
+  const recommendationWithHealth: OilRecommendation = {
+    ...baseRecommendation,
+    engineHealth: {
+      hasTestData: false,
+      wearBasedRecommendations: ['엔진 테스트를 통해 더 정확한 추천을 받아보세요']
+    }
+  };
+
+  console.log('기본 추천 완료 (마모 분석 없음)');
+  return recommendationWithHealth;
 }
