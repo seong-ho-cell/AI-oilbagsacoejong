@@ -1,9 +1,18 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { vehicleInfoSchema, drivingConditionsSchema, environmentalFactorsSchema } from "@shared/schema";
+import { 
+  vehicleInfoSchema, 
+  drivingConditionsSchema, 
+  environmentalFactorsSchema,
+  engineTestRequestSchema,
+  engineTestResultSchema,
+  type EngineTestRequest,
+  type TestReadings,
+  type WearAssessment
+} from "@shared/schema";
 import { z } from "zod";
-import { testOpenAIConnection, getAIRecommendation, type AIRecommendationRequest } from "./ai-service";
+import { testOpenAIConnection, getAIRecommendation, getEngineTestMethods, type AIRecommendationRequest } from "./ai-service";
 // import { generateOilRecommendation } from "../client/src/lib/recommendation-engine";
 
 const recommendationRequestSchema = z.object({
@@ -417,6 +426,362 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // 엔진 테스트 방법 제시 API
+  app.post("/api/engine-test/methods", async (req, res) => {
+    try {
+      console.log('엔진 테스트 방법 요청 받음');
+      const testRequest = engineTestRequestSchema.parse(req.body);
+      
+      // 차량 키 생성 
+      const vehicleKey = `${testRequest.vehicleInfo.manufacturer}-${testRequest.vehicleInfo.model}-${testRequest.vehicleInfo.year}-${testRequest.vehicleInfo.engineType}`;
+      
+      // AI를 통한 테스트 방법 제시
+      const testPlan = await getEngineTestMethods(testRequest);
+      
+      // 테스트 계획 저장
+      try {
+        const savedPlan = await storage.saveEngineTestPlan({
+          vehicleKey,
+          odometerKm: testRequest.odometerKm,
+          symptoms: testRequest.symptoms,
+          equipment: testRequest.equipment,
+          budgetLevel: testRequest.budgetLevel,
+          timeAvailable: testRequest.timeAvailable,
+          testSteps: testPlan.steps,
+          estimatedCostRange: testPlan.estimatedCostRange,
+        });
+        
+        console.log('엔진 테스트 계획 저장 완료:', savedPlan.id);
+        res.json({ ...testPlan, planId: savedPlan.id });
+      } catch (storageError) {
+        console.warn('테스트 계획 저장 실패, 계획만 반환:', storageError instanceof Error ? storageError.message : 'Unknown storage error');
+        res.json({ ...testPlan, planId: `temp-${Date.now()}` });
+      }
+      
+    } catch (error) {
+      console.error('엔진 테스트 방법 생성 오류:', error);
+      
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ 
+          success: false, 
+          message: "입력 데이터가 올바르지 않습니다", 
+          errors: error.errors 
+        });
+      } else {
+        res.status(500).json({ 
+          success: false, 
+          message: "엔진 테스트 방법 생성 중 오류 발생",
+          error: error instanceof Error ? error.message : 'Unknown error'
+        });
+      }
+    }
+  });
+
+  // 엔진 테스트 결과 입력 및 마모 분석 API
+  app.post("/api/engine-test/results", async (req, res) => {
+    try {
+      console.log('엔진 테스트 결과 입력 받음');
+      const testResult = engineTestResultSchema.parse(req.body);
+      
+      // 테스트 결과 저장
+      let savedResult;
+      try {
+        savedResult = await storage.saveEngineTestResult(testResult);
+        console.log('엔진 테스트 결과 저장 완료:', savedResult.id);
+      } catch (storageError) {
+        console.warn('테스트 결과 저장 실패:', storageError instanceof Error ? storageError.message : 'Unknown storage error');
+        savedResult = {
+          id: `temp-result-${Date.now()}`,
+          ...testResult,
+          createdAt: new Date().toISOString(),
+        };
+      }
+
+      // 마모 분석 수행
+      const wearAssessment = calculateWearAssessment(testResult.readings, testResult.odometerKm);
+      
+      // 마모 분석 결과 저장
+      try {
+        const savedAssessment = await storage.saveWearAssessment({
+          vehicleKey: testResult.vehicleKey,
+          resultId: savedResult.id,
+          wearScore: wearAssessment.wearScore,
+          wearLevel: wearAssessment.wearLevel,
+          cylindersAtRisk: wearAssessment.cylindersAtRisk,
+          suspectedRootCauses: wearAssessment.suspectedRootCauses,
+          confidence: wearAssessment.confidence,
+          recommendedMix: wearAssessment.recommendedMix,
+          finalViscosityHint: wearAssessment.finalViscosityHint,
+          intervalAdjustmentPct: wearAssessment.intervalAdjustmentPct,
+        });
+        
+        console.log('마모 분석 결과 저장 완료:', savedAssessment.id);
+        res.json({
+          success: true,
+          result: savedResult,
+          wearAssessment: savedAssessment,
+          message: "엔진 테스트 결과와 마모 분석이 완료되었습니다"
+        });
+      } catch (storageError) {
+        console.warn('마모 분석 저장 실패, 분석만 반환:', storageError instanceof Error ? storageError.message : 'Unknown storage error');
+        res.json({
+          success: true,
+          result: savedResult,
+          wearAssessment: {
+            id: `temp-assessment-${Date.now()}`,
+            ...wearAssessment,
+            vehicleKey: testResult.vehicleKey,
+            resultId: savedResult.id,
+            createdAt: new Date().toISOString(),
+          },
+          message: "엔진 테스트 결과와 마모 분석이 완료되었습니다 (임시)"
+        });
+      }
+      
+    } catch (error) {
+      console.error('엔진 테스트 결과 처리 오류:', error);
+      
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ 
+          success: false, 
+          message: "테스트 결과 데이터가 올바르지 않습니다", 
+          errors: error.errors 
+        });
+      } else {
+        res.status(500).json({ 
+          success: false, 
+          message: "엔진 테스트 결과 처리 중 오류 발생",
+          error: error instanceof Error ? error.message : 'Unknown error'
+        });
+      }
+    }
+  });
+
+  // 최근 마모 분석 결과 조회 API
+  app.get("/api/engine-test/latest", async (req, res) => {
+    try {
+      const vehicleKey = req.query.vehicleKey as string;
+      
+      if (!vehicleKey) {
+        return res.status(400).json({
+          success: false,
+          message: "vehicleKey 파라미터가 필요합니다"
+        });
+      }
+      
+      console.log('최근 마모 분석 조회 요청:', vehicleKey);
+      
+      const latestAssessment = await storage.getLatestWearAssessment(vehicleKey);
+      
+      if (!latestAssessment) {
+        return res.status(404).json({
+          success: false,
+          message: "해당 차량의 마모 분석 기록이 없습니다"
+        });
+      }
+      
+      console.log('최근 마모 분석 조회 완료:', latestAssessment.id);
+      res.json({
+        success: true,
+        wearAssessment: latestAssessment
+      });
+      
+    } catch (error) {
+      console.error('마모 분석 조회 오류:', error);
+      res.status(500).json({
+        success: false,
+        message: "마모 분석 조회 중 오류 발생",
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
+}
+
+// 마모 분석 계산 함수
+function calculateWearAssessment(readings: TestReadings, odometerKm: number): WearAssessment {
+  let wearScore = 0;
+  let wearLevel: 'low' | 'moderate' | 'high' = 'low';
+  const suspectedRootCauses: string[] = [];
+  const cylindersAtRisk: number[] = [];
+  let confidence = 85;
+  let recommendedMix = "100:0 (5W-30:5W-40)";
+  let finalViscosityHint = "5W-30";
+  let intervalAdjustmentPct = 0;
+
+  // 주행거리 기반 기본 평가
+  if (odometerKm < 50000) {
+    wearScore = 10;
+    finalViscosityHint = "5W-30";
+  } else if (odometerKm < 100000) {
+    wearScore = 25;
+    recommendedMix = "90:10 (5W-30:5W-40)";
+    finalViscosityHint = "5W-31 수준";
+    intervalAdjustmentPct = -10;
+  } else if (odometerKm < 150000) {
+    wearScore = 45;
+    recommendedMix = "70:30 (5W-30:5W-40)";
+    finalViscosityHint = "5W-33 수준";
+    intervalAdjustmentPct = -20;
+  } else if (odometerKm < 200000) {
+    wearScore = 65;
+    recommendedMix = "50:50 (5W-30:5W-40)";
+    finalViscosityHint = "5W-35 수준";
+    intervalAdjustmentPct = -30;
+  } else {
+    wearScore = 80;
+    recommendedMix = "0:100 또는 5W-40";
+    finalViscosityHint = "5W-40 이상";
+    intervalAdjustmentPct = -40;
+  }
+
+  // 압축비 검사 평가
+  if (readings.compressionPsi && readings.compressionPsi.length > 0) {
+    const compressions = readings.compressionPsi;
+    const avgCompression = compressions.reduce((a, b) => a + b, 0) / compressions.length;
+    const maxVariation = Math.max(...compressions) - Math.min(...compressions);
+    
+    if (avgCompression < 120) { // 낮은 압축비
+      wearScore += 20;
+      suspectedRootCauses.push("낮은 압축비 - 피스톤링 또는 밸브 마모");
+    }
+    
+    if (maxVariation > 20) { // 실린더간 편차 큰 경우
+      wearScore += 15;
+      suspectedRootCauses.push("실린더간 압축비 편차 - 불균등 마모");
+      
+      // 압축비가 낮은 실린더 식별
+      compressions.forEach((psi, index) => {
+        if (psi < avgCompression - 10) {
+          cylindersAtRisk.push(index + 1);
+        }
+      });
+    }
+  }
+
+  // 누설 검사 평가
+  if (readings.leakDownPct && readings.leakDownPct.length > 0) {
+    const leakdowns = readings.leakDownPct;
+    const maxLeakdown = Math.max(...leakdowns);
+    
+    if (maxLeakdown > 20) { // 20% 이상 누설
+      wearScore += 25;
+      suspectedRootCauses.push("높은 누설률 - 밸브시트 또는 피스톤링 불량");
+    } else if (maxLeakdown > 10) {
+      wearScore += 10;
+      suspectedRootCauses.push("중간 수준 누설 - 정밀 점검 필요");
+    }
+  }
+
+  // UOA 분석 평가
+  if (readings.uoa) {
+    const uoa = readings.uoa;
+    
+    // 철(Fe) 농도 평가
+    if (uoa.Fe > 60) {
+      wearScore += 20;
+      suspectedRootCauses.push("높은 철 농도 - 실린더/피스톤 마모");
+    } else if (uoa.Fe > 30) {
+      wearScore += 10;
+      suspectedRootCauses.push("중간 철 농도 - 정상 범위 상한");
+    }
+    
+    // 구리(Cu) 농도 평가  
+    if (uoa.Cu > 25) {
+      wearScore += 15;
+      suspectedRootCauses.push("높은 구리 농도 - 베어링 마모");
+    } else if (uoa.Cu > 15) {
+      wearScore += 5;
+      suspectedRootCauses.push("중간 구리 농도 - 베어링 상태 주의");
+    }
+    
+    // 연료 희석 평가
+    if (uoa.fuelPct > 5) {
+      wearScore += 10;
+      suspectedRootCauses.push("연료 희석 - 연료 시스템 점검 필요");
+      intervalAdjustmentPct -= 20; // 교환 주기 단축
+    }
+    
+    // 수분 평가
+    if (uoa.waterPct > 1) {
+      wearScore += 15;
+      suspectedRootCauses.push("수분 침입 - 냉각 시스템 점검 필요");
+    }
+  }
+
+  // 오일 압력 평가
+  if (readings.oilPressureHotIdle !== undefined && readings.oilPressureHotIdle < 10) {
+    wearScore += 15;
+    suspectedRootCauses.push("낮은 오일 압력 - 오일 펌프 또는 베어링 마모");
+  }
+
+  // OBD2 진단 평가
+  if (readings.misfireCounts && readings.misfireCounts.some(count => count > 10)) {
+    wearScore += 10;
+    suspectedRootCauses.push("실화 발생 - 점화 시스템 또는 압축 문제");
+  }
+
+  if (readings.dtcs && readings.dtcs.length > 0) {
+    wearScore += 5;
+    suspectedRootCauses.push(`진단 코드 감지: ${readings.dtcs.join(', ')}`);
+  }
+
+  // 블로우 바이 평가
+  if (readings.blowBy === 'high') {
+    wearScore += 20;
+    suspectedRootCauses.push("높은 블로우 바이 - 피스톤링 마모");
+  } else if (readings.blowBy === 'medium') {
+    wearScore += 10;
+    suspectedRootCauses.push("중간 블로우 바이 - 모니터링 필요");
+  }
+
+  // 보어스코프 평가
+  if (readings.borescopeFindings) {
+    switch (readings.borescopeFindings) {
+      case 'scored':
+        wearScore += 30;
+        suspectedRootCauses.push("실린더 스코어링 - 심각한 마모");
+        break;
+      case 'scuffing':
+        wearScore += 20;
+        suspectedRootCauses.push("실린더 스커핑 - 중간 마모");
+        break;
+      case 'varnish':
+        wearScore += 10;
+        suspectedRootCauses.push("바니시 형성 - 고온 운전 또는 오래된 오일");
+        break;
+    }
+  }
+
+  // 최종 점수 제한 (0-100)
+  wearScore = Math.min(100, Math.max(0, wearScore));
+
+  // 마모 수준 결정
+  if (wearScore >= 70) {
+    wearLevel = 'high';
+    confidence = Math.max(confidence - 15, 60);
+  } else if (wearScore >= 40) {
+    wearLevel = 'moderate';
+    confidence = Math.max(confidence - 5, 70);
+  } else {
+    wearLevel = 'low';
+  }
+
+  // 기본 원인이 없는 경우
+  if (suspectedRootCauses.length === 0) {
+    suspectedRootCauses.push("정상적인 사용 마모");
+  }
+
+  return {
+    wearScore,
+    wearLevel,
+    cylindersAtRisk: cylindersAtRisk.length > 0 ? cylindersAtRisk : undefined,
+    suspectedRootCauses,
+    confidence,
+    recommendedMix,
+    finalViscosityHint,
+    intervalAdjustmentPct,
+  };
 }
