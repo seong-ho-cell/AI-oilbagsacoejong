@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { vehicleInfoSchema, drivingConditionsSchema, environmentalFactorsSchema } from "@shared/schema";
 import { z } from "zod";
+import { testOpenAIConnection } from "./ai-service";
 // import { generateOilRecommendation } from "../client/src/lib/recommendation-engine";
 
 const recommendationRequestSchema = z.object({
@@ -325,6 +326,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(recommendations);
     } catch (error) {
       res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Test OpenAI connection
+  app.get("/api/test-openai", async (req, res) => {
+    console.log('OpenAI 테스트 엔드포인트 호출됨');
+    try {
+      console.log('OpenAI 연결 테스트 시작...');
+      const isConnected = await testOpenAIConnection();
+      console.log('OpenAI 연결 테스트 결과:', isConnected);
+      
+      if (isConnected) {
+        const response = { success: true, message: "OpenAI 연결 성공!" };
+        console.log('성공 응답 전송:', response);
+        res.json(response);
+      } else {
+        const response = { success: false, message: "OpenAI 연결 실패" };
+        console.log('실패 응답 전송:', response);
+        res.status(500).json(response);
+      }
+    } catch (error) {
+      console.error('OpenAI 테스트 오류:', error);
+      const response = { 
+        success: false, 
+        message: "OpenAI 연결 테스트 중 오류 발생",
+        error: error instanceof Error ? error.message : 'Unknown error'
+      };
+      console.log('에러 응답 전송:', response);
+      res.status(500).json(response);
     }
   });
 
