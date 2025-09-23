@@ -292,16 +292,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log('추천 데이터 생성 완료, 저장 시도 중...');
       console.log('추천 데이터:', JSON.stringify(recommendations, null, 2));
       
-      const savedRecommendation = await storage.saveRecommendation({
-        vehicleInfo: data.vehicleInfo,
-        drivingConditions: data.drivingConditions,
-        environmentalFactors: data.environmentalFactors,
-        recommendations: recommendations,
-      });
-      
-      console.log('추천 데이터 저장 완료:', savedRecommendation.id);
-
-      res.json(savedRecommendation);
+      // 데이터베이스 저장 시도, 실패해도 추천은 반환
+      try {
+        const savedRecommendation = await storage.saveRecommendation({
+          vehicleInfo: data.vehicleInfo,
+          drivingConditions: data.drivingConditions,
+          environmentalFactors: data.environmentalFactors,
+          recommendations: recommendations,
+        });
+        
+        console.log('추천 데이터 저장 완료:', savedRecommendation.id);
+        res.json(savedRecommendation);
+      } catch (dbError) {
+        console.warn('데이터베이스 저장 실패, 추천만 반환:', dbError instanceof Error ? dbError.message : 'Unknown DB error');
+        
+        // 저장 실패 시에도 추천 데이터는 반환 (임시 ID 생성)
+        const fallbackRecommendation = {
+          id: `temp-${Date.now()}`,
+          vehicleInfo: data.vehicleInfo,
+          drivingConditions: data.drivingConditions,
+          environmentalFactors: data.environmentalFactors,
+          recommendations: recommendations,
+          createdAt: new Date().toISOString(),
+          temporary: true // 임시 데이터임을 표시
+        };
+        
+        console.log('임시 추천 데이터 반환:', fallbackRecommendation.id);
+        res.json(fallbackRecommendation);
+      }
     } catch (error) {
       console.error('추천 생성 중 에러 발생:', error);
       console.error('에러 스택:', error instanceof Error ? error.stack : 'No stack trace');
