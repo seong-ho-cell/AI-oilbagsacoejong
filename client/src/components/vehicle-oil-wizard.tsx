@@ -589,18 +589,16 @@ export function VehicleOilWizard() {
                         >
                           <FormControl>
                             <SelectTrigger>
-                              <SelectValue placeholder="지역 선택">
-                                {field.value ? (() => {
-                                  const options = {
-                                    'temperate': '온대 기후',
-                                    'cold': '한랭 기후', 
-                                    'hot': '고온 건조 기후',
-                                    'tropical': '열대 습윤 기후',
-                                    'variable': '사계절 변화 기후'
-                                  };
-                                  return options[field.value as keyof typeof options] || field.value;
-                                })() : undefined}
-                              </SelectValue>
+                              {field.value ? (() => {
+                                const options = {
+                                  'temperate': '온대 기후',
+                                  'cold': '한랭 기후', 
+                                  'hot': '고온 건조 기후',
+                                  'tropical': '열대 습윤 기후',
+                                  'variable': '사계절 변화 기후'
+                                };
+                                return <span>{options[field.value as keyof typeof options] || field.value}</span>;
+                              })() : <SelectValue placeholder="지역 선택" />}
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
@@ -632,17 +630,15 @@ export function VehicleOilWizard() {
                         >
                           <FormControl>
                             <SelectTrigger>
-                              <SelectValue placeholder="온도 범위 선택">
-                                {field.value ? (() => {
-                                  const options = {
-                                    'mild': '온화함 (-10°C ~ 30°C)',
-                                    'moderate': '보통 (-20°C ~ 35°C)',
-                                    'extreme': '극한 (-30°C ~ 40°C+)',
-                                    'hot': '고온 (10°C ~ 45°C+)'
-                                  };
-                                  return options[field.value as keyof typeof options] || field.value;
-                                })() : undefined}
-                              </SelectValue>
+                              {field.value ? (() => {
+                                const options = {
+                                  'mild': '온화함 (-10°C ~ 30°C)',
+                                  'moderate': '보통 (-20°C ~ 35°C)',
+                                  'extreme': '극한 (-30°C ~ 40°C+)',
+                                  'hot': '고온 (10°C ~ 45°C+)'
+                                };
+                                return <span>{options[field.value as keyof typeof options] || field.value}</span>;
+                              })() : <SelectValue placeholder="온도 범위 선택" />}
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
@@ -673,17 +669,15 @@ export function VehicleOilWizard() {
                         >
                           <FormControl>
                             <SelectTrigger>
-                              <SelectValue placeholder="주차 환경 선택">
-                                {field.value ? (() => {
-                                  const options = {
-                                    'garage': '실내 차고지',
-                                    'covered': '지붕 있는 주차장',
-                                    'outdoor': '실외 주차장',
-                                    'street': '노상 주차'
-                                  };
-                                  return options[field.value as keyof typeof options] || field.value;
-                                })() : undefined}
-                              </SelectValue>
+                              {field.value ? (() => {
+                                const options = {
+                                  'garage': '실내 차고지',
+                                  'covered': '지붕 있는 주차장',
+                                  'outdoor': '실외 주차장',
+                                  'street': '노상 주차'
+                                };
+                                return <span>{options[field.value as keyof typeof options] || field.value}</span>;
+                              })() : <SelectValue placeholder="주차 환경 선택" />}
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
@@ -714,17 +708,15 @@ export function VehicleOilWizard() {
                         >
                           <FormControl>
                             <SelectTrigger>
-                              <SelectValue placeholder="정비 주기 선택">
-                                {field.value ? (() => {
-                                  const options = {
-                                    'standard': '표준 (10,000-15,000 km)',
-                                    'extended': '연장 (15,000-20,000 km)',
-                                    'severe': '혹독한 조건 (5,000-10,000 km)',
-                                    'manufacturer': '제조사 권장'
-                                  };
-                                  return options[field.value as keyof typeof options] || field.value;
-                                })() : undefined}
-                              </SelectValue>
+                              {field.value ? (() => {
+                                const options = {
+                                  'standard': '표준 (10,000-15,000 km)',
+                                  'extended': '연장 (15,000-20,000 km)',
+                                  'severe': '혹독한 조건 (5,000-10,000 km)',
+                                  'manufacturer': '제조사 권장'
+                                };
+                                return <span>{options[field.value as keyof typeof options] || field.value}</span>;
+                              })() : <SelectValue placeholder="정비 주기 선택" />}
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
@@ -755,17 +747,15 @@ export function VehicleOilWizard() {
                         >
                           <FormControl>
                             <SelectTrigger>
-                              <SelectValue placeholder="오일 타입 선택">
-                                {field.value ? (() => {
-                                  const options = {
-                                    'conventional': '일반 오일',
-                                    'synthetic-blend': '세미 합성 오일',
-                                    'full-synthetic': '완전 합성 오일',
-                                    'high-mileage': '고주행 오일'
-                                  };
-                                  return options[field.value as keyof typeof options] || field.value;
-                                })() : undefined}
-                              </SelectValue>
+                              {field.value ? (() => {
+                                const options = {
+                                  'conventional': '일반 오일',
+                                  'synthetic-blend': '세미 합성 오일',
+                                  'full-synthetic': '완전 합성 오일',
+                                  'high-mileage': '고주행 오일'
+                                };
+                                return <span>{options[field.value as keyof typeof options] || field.value}</span>;
+                              })() : <SelectValue placeholder="오일 타입 선택" />}
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
@@ -796,17 +786,15 @@ export function VehicleOilWizard() {
                         >
                           <FormControl>
                             <SelectTrigger>
-                              <SelectValue placeholder="예산 수준 선택">
-                                {field.value ? (() => {
-                                  const options = {
-                                    'economy': '경제형',
-                                    'standard': '표준형',
-                                    'premium': '프리미엄',
-                                    'no-limit': '고성능/예산 무관'
-                                  };
-                                  return options[field.value as keyof typeof options] || field.value;
-                                })() : undefined}
-                              </SelectValue>
+                              {field.value ? (() => {
+                                const options = {
+                                  'economy': '경제형',
+                                  'standard': '표준형',
+                                  'premium': '프리미엄',
+                                  'no-limit': '고성능/예산 무관'
+                                };
+                                return <span>{options[field.value as keyof typeof options] || field.value}</span>;
+                              })() : <SelectValue placeholder="예산 수준 선택" />}
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
