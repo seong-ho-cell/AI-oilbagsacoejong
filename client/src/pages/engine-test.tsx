@@ -289,7 +289,7 @@ const EngineTestPage = () => {
                       } />
                     </SelectTrigger>
                     <SelectContent>
-                      {years.map((year) => (
+                      {years.map((year: number) => (
                         <SelectItem key={year} value={year.toString()}>
                           {year}년
                         </SelectItem>
@@ -299,7 +299,7 @@ const EngineTestPage = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="engineType">엔진 타입</Label>
                   <Select 
@@ -321,6 +321,26 @@ const EngineTestPage = () => {
                   </Select>
                 </div>
                 <div className="space-y-2">
+                  <Label htmlFor="mileageRange">주행거리 범위</Label>
+                  <Select 
+                    value={testRequest.vehicleInfo?.mileageRange || ""}
+                    onValueChange={(value) => setTestRequest(prev => ({
+                      ...prev,
+                      vehicleInfo: { ...prev.vehicleInfo!, mileageRange: value }
+                    }))}
+                  >
+                    <SelectTrigger data-testid="select-mileage-range">
+                      <SelectValue placeholder="주행거리 범위 선택" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="low">5만km 이하</SelectItem>
+                      <SelectItem value="medium">5-10만km</SelectItem>
+                      <SelectItem value="high">10-20만km</SelectItem>
+                      <SelectItem value="very-high">20만km 이상</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
                   <Label htmlFor="odometer">현재 주행거리 (km)</Label>
                   <Input
                     id="odometer"
@@ -334,6 +354,22 @@ const EngineTestPage = () => {
                     data-testid="input-odometer"
                   />
                 </div>
+              </div>
+
+              {/* 터보 엔진 여부 */}
+              <div className="flex items-center space-x-2">
+                <Checkbox
+                  id="hasTurbo"
+                  checked={testRequest.vehicleInfo?.hasTurbo || false}
+                  onCheckedChange={(checked) => setTestRequest(prev => ({
+                    ...prev,
+                    vehicleInfo: { ...prev.vehicleInfo!, hasTurbo: !!checked }
+                  }))}
+                  data-testid="checkbox-turbo"
+                />
+                <Label htmlFor="hasTurbo" className="text-sm font-medium">
+                  터보 엔진
+                </Label>
               </div>
 
               {/* 보유 장비 */}
