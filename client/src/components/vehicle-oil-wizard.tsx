@@ -85,7 +85,49 @@ export function VehicleOilWizard() {
   const models = selectedManufacturer ? getModels(selectedManufacturer) : [];
   const years = selectedManufacturer && selectedModel ? getVehicleYears(selectedManufacturer, selectedModel) : [];
 
-  const progress = (currentStep / 4) * 100;
+  // 실제 입력된 필드를 기반으로 진행률 계산
+  const calculateProgress = () => {
+    const vehicleValues = vehicleForm.getValues();
+    const drivingValues = drivingForm.getValues();
+    const environmentValues = environmentForm.getValues();
+    
+    // 차량정보 필드 (필수: 6개, 선택: 1개)
+    const vehicleFields = [
+      vehicleValues.manufacturer,
+      vehicleValues.model,
+      vehicleValues.year,
+      vehicleValues.engineType,
+      vehicleValues.mileageRange,
+      vehicleValues.hasTurbo !== undefined ? 'true' : ''
+    ].filter(value => value && value.toString().trim() !== '');
+    
+    // 주행조건 필드 (6개)
+    const drivingFields = [
+      drivingValues.annualMileage,
+      drivingValues.drivingPattern,
+      drivingValues.trafficFrequency,
+      drivingValues.aggressiveDrivingFrequency,
+      drivingValues.highwayRatio,
+      drivingValues.shortTripFrequency
+    ].filter(value => value && value.toString().trim() !== '');
+    
+    // 환경요인 필드 (6개)
+    const environmentFields = [
+      environmentValues.region,
+      environmentValues.seasonalCharacteristics,
+      environmentValues.parkingEnvironment,
+      environmentValues.maintenanceInterval,
+      environmentValues.oilPreference,
+      environmentValues.budgetLevel
+    ].filter(value => value && value.toString().trim() !== '');
+    
+    const totalCompleted = vehicleFields.length + drivingFields.length + environmentFields.length;
+    const totalFields = 6 + 6 + 6; // 총 18개 필수 필드
+    
+    return Math.min((totalCompleted / totalFields) * 100, 100);
+  };
+  
+  const progress = calculateProgress();
   const stepTitles = ["차량 정보", "주행 조건", "환경 요인", "추천 결과"];
 
   const handleNext = async () => {
