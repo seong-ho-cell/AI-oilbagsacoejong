@@ -68,6 +68,13 @@ const EngineTestPage = () => {
   const [testResults, setTestResults] = useState<Partial<TestReadings>>({});
   const [wearAssessment, setWearAssessment] = useState<WearAssessment | null>(null);
   
+  // 차량 데이터베이스 관리
+  const manufacturers = getManufacturers();
+  const selectedManufacturer = testRequest.vehicleInfo?.manufacturer || "";
+  const selectedModel = testRequest.vehicleInfo?.model || "";
+  const models = selectedManufacturer ? getModels(selectedManufacturer) : [];
+  const years = selectedManufacturer && selectedModel ? getVehicleYears(selectedManufacturer, selectedModel) : [];
+  
   const { toast } = useToast();
 
   // 테스트 방법 생성 API 호출
@@ -214,42 +221,81 @@ const EngineTestPage = () => {
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="manufacturer">제조사</Label>
-                  <Input
-                    id="manufacturer"
-                    placeholder="현대"
+                  <Select
                     value={testRequest.vehicleInfo?.manufacturer || ""}
-                    onChange={(e) => setTestRequest(prev => ({
+                    onValueChange={(value) => setTestRequest(prev => ({
                       ...prev,
-                      vehicleInfo: { ...prev.vehicleInfo!, manufacturer: e.target.value }
+                      vehicleInfo: { 
+                        ...prev.vehicleInfo!, 
+                        manufacturer: value,
+                        model: "", // 제조사 변경시 모델 초기화
+                        year: ""   // 제조사 변경시 연도 초기화
+                      }
                     }))}
-                    data-testid="input-manufacturer"
-                  />
+                  >
+                    <SelectTrigger data-testid="select-manufacturer">
+                      <SelectValue placeholder="제조사를 선택하세요" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {manufacturers.map((manufacturer) => (
+                        <SelectItem key={manufacturer} value={manufacturer}>
+                          {manufacturer}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="model">모델</Label>
-                  <Input
-                    id="model"
-                    placeholder="아반떼"
+                  <Select
                     value={testRequest.vehicleInfo?.model || ""}
-                    onChange={(e) => setTestRequest(prev => ({
+                    onValueChange={(value) => setTestRequest(prev => ({
                       ...prev,
-                      vehicleInfo: { ...prev.vehicleInfo!, model: e.target.value }
+                      vehicleInfo: { 
+                        ...prev.vehicleInfo!, 
+                        model: value,
+                        year: "" // 모델 변경시 연도 초기화
+                      }
                     }))}
-                    data-testid="input-model"
-                  />
+                    disabled={!selectedManufacturer}
+                  >
+                    <SelectTrigger data-testid="select-model">
+                      <SelectValue placeholder={selectedManufacturer ? "모델을 선택하세요" : "먼저 제조사를 선택하세요"} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {models.map((model) => (
+                        <SelectItem key={model} value={model}>
+                          {model}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="year">연식</Label>
-                  <Input
-                    id="year"
-                    placeholder="2020"
+                  <Select
                     value={testRequest.vehicleInfo?.year || ""}
-                    onChange={(e) => setTestRequest(prev => ({
+                    onValueChange={(value) => setTestRequest(prev => ({
                       ...prev,
-                      vehicleInfo: { ...prev.vehicleInfo!, year: e.target.value }
+                      vehicleInfo: { ...prev.vehicleInfo!, year: value }
                     }))}
-                    data-testid="input-year"
-                  />
+                    disabled={!selectedManufacturer || !selectedModel}
+                  >
+                    <SelectTrigger data-testid="select-year">
+                      <SelectValue placeholder={
+                        !selectedManufacturer ? "먼저 제조사를 선택하세요" :
+                        !selectedModel ? "먼저 모델을 선택하세요" :
+                        "연식을 선택하세요"
+                      } />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {years.map((year) => (
+                        <SelectItem key={year} value={year.toString()}>
+                          {year}년
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
               </div>
 
