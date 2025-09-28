@@ -151,7 +151,7 @@ export function OilRecommendationResults({ recommendation, onStartOver, wizardDa
   };
 
   const handleDownloadReport = async () => {
-    if (!data) {
+    if (!recommendation) {
       console.error('추천 데이터가 없습니다.');
       return;
     }
@@ -203,7 +203,7 @@ export function OilRecommendationResults({ recommendation, onStartOver, wizardDa
       yPosition += 10;
       
       pdf.setFontSize(11);
-      const primary = data.recommendations.primary;
+      const primary = recommendation.recommendations.primary;
       pdf.text(`점도: ${primary.viscosity}`, margin + 5, yPosition);
       yPosition += 6;
       pdf.text(`타입: ${primary.type}`, margin + 5, yPosition);
@@ -227,7 +227,7 @@ export function OilRecommendationResults({ recommendation, onStartOver, wizardDa
       yPosition += 8;
       
       pdf.setFontSize(10);
-      primary.brands.slice(0, 5).forEach((brand, index) => {
+      primary.brands.slice(0, 5).forEach((brand: any, index: number) => {
         const stars = '★'.repeat(Math.floor(brand.rating)) + '☆'.repeat(5 - Math.floor(brand.rating));
         pdf.text(`${index + 1}. ${brand.brand} ${brand.product} (${stars})`, margin + 10, yPosition);
         yPosition += 5;
@@ -235,13 +235,13 @@ export function OilRecommendationResults({ recommendation, onStartOver, wizardDa
       yPosition += 10;
       
       // 대안 추천
-      if (data.recommendations.alternatives.length > 0) {
+      if (recommendation.recommendations.alternatives.length > 0) {
         pdf.setFontSize(14);
         pdf.text('3. 대안 추천', margin, yPosition);
         yPosition += 10;
         
         pdf.setFontSize(11);
-        data.recommendations.alternatives.forEach((alt, index) => {
+        recommendation.recommendations.alternatives.forEach((alt: any, index: number) => {
           pdf.text(`${index + 1}. ${alt.type}`, margin + 5, yPosition);
           yPosition += 6;
           pdf.text(`   점도: ${alt.viscosity}`, margin + 10, yPosition);
@@ -271,7 +271,7 @@ export function OilRecommendationResults({ recommendation, onStartOver, wizardDa
       yPosition += 8;
       
       pdf.setFontSize(10);
-      data.recommendations.reasoning.vehicleFactors.forEach((factor) => {
+      recommendation.recommendations.reasoning.vehicleFactors.forEach((factor: string) => {
         // 긴 텍스트를 여러 줄로 분할
         const lines = pdf.splitTextToSize(`• ${factor}`, contentWidth - 10);
         lines.forEach((line: string) => {
@@ -288,7 +288,7 @@ export function OilRecommendationResults({ recommendation, onStartOver, wizardDa
       yPosition += 8;
       
       pdf.setFontSize(10);
-      data.recommendations.reasoning.drivingFactors.forEach((factor) => {
+      recommendation.recommendations.reasoning.drivingFactors.forEach((factor: string) => {
         // 긴 텍스트를 여러 줄로 분할
         const lines = pdf.splitTextToSize(`• ${factor}`, contentWidth - 10);
         lines.forEach((line: string) => {
