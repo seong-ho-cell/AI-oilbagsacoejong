@@ -75,6 +75,7 @@ const EngineTestPage = () => {
   const models = selectedManufacturer ? getModels(selectedManufacturer) : [];
   const years = selectedManufacturer && selectedModel ? getVehicleYears(selectedManufacturer, selectedModel) : [];
   
+  
   const { toast } = useToast();
 
   // 테스트 방법 생성 API 호출
@@ -223,15 +224,20 @@ const EngineTestPage = () => {
                   <Label htmlFor="manufacturer">제조사</Label>
                   <Select
                     value={testRequest.vehicleInfo?.manufacturer || ""}
-                    onValueChange={(value) => setTestRequest(prev => ({
-                      ...prev,
-                      vehicleInfo: { 
-                        ...prev.vehicleInfo!, 
-                        manufacturer: value,
-                        model: "", // 제조사 변경시 모델 초기화
-                        year: ""   // 제조사 변경시 연도 초기화
-                      }
-                    }))}
+                    onValueChange={(value) => {
+                      setTestRequest(prev => ({
+                        ...prev,
+                        vehicleInfo: { 
+                          manufacturer: value,
+                          model: "", // 제조사 변경시 모델 초기화
+                          year: "",   // 제조사 변경시 연도 초기화
+                          engineType: prev.vehicleInfo?.engineType || "gasoline",
+                          mileageRange: prev.vehicleInfo?.mileageRange || "medium",
+                          hasTurbo: prev.vehicleInfo?.hasTurbo || false,
+                          currentOil: prev.vehicleInfo?.currentOil || ""
+                        }
+                      }));
+                    }}
                   >
                     <SelectTrigger data-testid="select-manufacturer">
                       <SelectValue placeholder="제조사를 선택하세요" />
@@ -249,14 +255,20 @@ const EngineTestPage = () => {
                   <Label htmlFor="model">모델</Label>
                   <Select
                     value={testRequest.vehicleInfo?.model || ""}
-                    onValueChange={(value) => setTestRequest(prev => ({
-                      ...prev,
-                      vehicleInfo: { 
-                        ...prev.vehicleInfo!, 
-                        model: value,
-                        year: "" // 모델 변경시 연도 초기화
-                      }
-                    }))}
+                    onValueChange={(value) => {
+                      setTestRequest(prev => ({
+                        ...prev,
+                        vehicleInfo: { 
+                          manufacturer: prev.vehicleInfo?.manufacturer || "",
+                          model: value,
+                          year: "", // 모델 변경시 연도 초기화
+                          engineType: prev.vehicleInfo?.engineType || "gasoline",
+                          mileageRange: prev.vehicleInfo?.mileageRange || "medium",
+                          hasTurbo: prev.vehicleInfo?.hasTurbo || false,
+                          currentOil: prev.vehicleInfo?.currentOil || ""
+                        }
+                      }));
+                    }}
                     disabled={!selectedManufacturer}
                   >
                     <SelectTrigger data-testid="select-model">
@@ -275,10 +287,20 @@ const EngineTestPage = () => {
                   <Label htmlFor="year">연식</Label>
                   <Select
                     value={testRequest.vehicleInfo?.year || ""}
-                    onValueChange={(value) => setTestRequest(prev => ({
-                      ...prev,
-                      vehicleInfo: { ...prev.vehicleInfo!, year: value }
-                    }))}
+                    onValueChange={(value) => {
+                      setTestRequest(prev => ({
+                        ...prev,
+                        vehicleInfo: { 
+                          manufacturer: prev.vehicleInfo?.manufacturer || "",
+                          model: prev.vehicleInfo?.model || "",
+                          year: value,
+                          engineType: prev.vehicleInfo?.engineType || "gasoline",
+                          mileageRange: prev.vehicleInfo?.mileageRange || "medium",
+                          hasTurbo: prev.vehicleInfo?.hasTurbo || false,
+                          currentOil: prev.vehicleInfo?.currentOil || ""
+                        }
+                      }));
+                    }}
                     disabled={!selectedManufacturer || !selectedModel}
                   >
                     <SelectTrigger data-testid="select-year">
