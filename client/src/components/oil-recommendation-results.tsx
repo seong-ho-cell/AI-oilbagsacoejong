@@ -423,7 +423,7 @@ export function OilRecommendationResults({ recommendation, onStartOver, wizardDa
                             <span className="font-medium text-blue-800">{oilSpecs.기술수치.인화점}</span>
                           </div>
                         )}
-                        {oilSpecs.기술수치?.산화안정성 && (
+                        {'산화안정성' in oilSpecs.기술수치 && oilSpecs.기술수치.산화안정성 && (
                           <div className="flex justify-between">
                             <span className="text-blue-600">산화안정성:</span>
                             <span className="font-medium text-blue-800">{oilSpecs.기술수치.산화안정성}</span>
@@ -602,6 +602,70 @@ export function OilRecommendationResults({ recommendation, onStartOver, wizardDa
                                     </Badge>
                                   ))}
                                 </div>
+                              </div>
+                            )}
+
+                            {/* 전문 기술 수치 추가 */}
+                            {oilSpecs && '기술수치' in oilSpecs && (
+                              <div className="bg-gradient-to-r from-blue-50 to-blue-100 p-4 rounded-lg border border-blue-200">
+                                <h4 className="font-semibold text-blue-800 mb-3 flex items-center gap-2">
+                                  <BarChart3 className="w-4 h-4" />
+                                  전문 기술 수치
+                                </h4>
+                                <div className="grid grid-cols-2 gap-3 text-sm">
+                                  {oilSpecs.기술수치?.HTHS && (
+                                    <div className="flex justify-between p-2 bg-white rounded border">
+                                      <span className="text-slate-600">HTHS:</span>
+                                      <span className="font-medium text-blue-600">{oilSpecs.기술수치.HTHS}</span>
+                                    </div>
+                                  )}
+                                  {oilSpecs.기술수치?.TBN && (
+                                    <div className="flex justify-between p-2 bg-white rounded border">
+                                      <span className="text-slate-600">TBN:</span>
+                                      <span className="font-medium text-blue-600">{oilSpecs.기술수치.TBN}</span>
+                                    </div>
+                                  )}
+                                  {oilSpecs.기술수치?.점도지수 && (
+                                    <div className="flex justify-between p-2 bg-white rounded border">
+                                      <span className="text-slate-600">점도지수:</span>
+                                      <span className="font-medium text-blue-600">{oilSpecs.기술수치.점도지수}</span>
+                                    </div>
+                                  )}
+                                  {oilSpecs.기술수치?.NOACK증발도 && (
+                                    <div className="flex justify-between p-2 bg-white rounded border">
+                                      <span className="text-slate-600">NOACK 증발도:</span>
+                                      <span className="font-medium text-blue-600">{oilSpecs.기술수치.NOACK증발도}</span>
+                                    </div>
+                                  )}
+                                  {oilSpecs.기술수치?.인화점 && (
+                                    <div className="flex justify-between p-2 bg-white rounded border">
+                                      <span className="text-slate-600">인화점:</span>
+                                      <span className="font-medium text-blue-600">{oilSpecs.기술수치.인화점}</span>
+                                    </div>
+                                  )}
+                                  {oilSpecs.기술수치?.유동점 && (
+                                    <div className="flex justify-between p-2 bg-white rounded border">
+                                      <span className="text-slate-600">유동점:</span>
+                                      <span className="font-medium text-blue-600">{oilSpecs.기술수치.유동점}</span>
+                                    </div>
+                                  )}
+                                </div>
+                                {/* DPF 호환성 표시 */}
+                                {oilSpecs.기술수치?.HTHS && (
+                                  <div className="mt-3 p-2 rounded-lg text-xs">
+                                    {parseFloat(oilSpecs.기술수치.HTHS) >= 3.5 ? (
+                                      <div className="bg-green-100 text-green-800 p-2 rounded flex items-center gap-1">
+                                        <CheckCircle className="w-3 h-3" />
+                                        DPF 시스템 완전 호환 (HTHS ≥ 3.5)
+                                      </div>
+                                    ) : (
+                                      <div className="bg-amber-100 text-amber-800 p-2 rounded flex items-center gap-1">
+                                        <AlertTriangle className="w-3 h-3" />
+                                        DPF 시스템 부분 호환 (HTHS &lt; 3.5)
+                                      </div>
+                                    )}
+                                  </div>
+                                )}
                               </div>
                             )}
 
