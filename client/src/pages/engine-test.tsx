@@ -38,6 +38,7 @@ import {
   engineTestResultSchema
 } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
+import { getManufacturers, getModels, getVehicleYears } from "@/data/vehicle-database";
 
 const EngineTestPage = () => {
   const [activeTab, setActiveTab] = useState("test-methods");
