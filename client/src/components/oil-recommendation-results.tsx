@@ -366,6 +366,15 @@ export function OilRecommendationResults({ recommendation, onStartOver, wizardDa
                         </DialogHeader>
                         
                         <div className="space-y-6 mt-4">
+                          {/* 제품 사양 & 특징 헤더 */}
+                          <div className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white p-4 rounded-lg shadow-lg">
+                            <h3 className="text-xl font-bold flex items-center gap-2">
+                              <Settings className="w-6 h-6" />
+                              제품 사양 & 특징
+                            </h3>
+                            <p className="text-blue-100 text-sm mt-1">상세한 오일 규격 및 성능 정보</p>
+                          </div>
+
                           {/* 기본 정보 */}
                           <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-3">
@@ -375,19 +384,19 @@ export function OilRecommendationResults({ recommendation, onStartOver, wizardDa
                                   기본 정보
                                 </h4>
                                 <div className="space-y-2 text-sm">
-                                  <div className="flex justify-between">
+                                  <div className="flex justify-between p-2 bg-blue-50 rounded">
                                     <span className="text-slate-600">브랜드:</span>
                                     <span className="font-medium">{brand.brand}</span>
                                   </div>
-                                  <div className="flex justify-between">
+                                  <div className="flex justify-between p-2 bg-gray-50 rounded">
                                     <span className="text-slate-600">제품명:</span>
                                     <span className="font-medium text-xs">{brand.product}</span>
                                   </div>
-                                  <div className="flex justify-between">
+                                  <div className="flex justify-between p-2 bg-green-50 rounded">
                                     <span className="text-slate-600">가격:</span>
                                     <span className="font-medium text-green-600">{brand.price}</span>
                                   </div>
-                                  <div className="flex justify-between">
+                                  <div className="flex justify-between p-2 bg-yellow-50 rounded">
                                     <span className="text-slate-600">평점:</span>
                                     <div className="flex">{renderStars(brand.rating)}</div>
                                   </div>
@@ -399,107 +408,75 @@ export function OilRecommendationResults({ recommendation, onStartOver, wizardDa
                               <div>
                                 <h4 className="font-semibold text-slate-800 mb-2 flex items-center gap-2">
                                   <Thermometer className="w-4 h-4 text-red-600" />
-                                  베이스 오일 & 첨가제
+                                  오일 사양
                                 </h4>
                                 <div className="space-y-2 text-sm">
-                                  <div className="flex justify-between">
-                                    <span className="text-slate-600">베이스오일:</span>
-                                    <span className="font-medium text-purple-600">{brand.baseOil || '정보없음'}</span>
+                                  <div className="flex justify-between p-2 bg-purple-50 rounded">
+                                    <span className="text-slate-600">점도 등급:</span>
+                                    <span className="font-medium text-purple-600">{primary.viscosity}</span>
                                   </div>
-                                  <div className="flex justify-between">
-                                    <span className="text-slate-600">첨가제:</span>
-                                    <span className="font-medium text-orange-600">{brand.additives || '정보없음'}</span>
+                                  <div className="flex justify-between p-2 bg-orange-50 rounded">
+                                    <span className="text-slate-600">타입:</span>
+                                    <span className="font-medium text-orange-600">{brand.baseOil || '완전 합성유'}</span>
                                   </div>
-                                  {brand.approvals && brand.approvals.length > 0 && (
-                                    <div>
-                                      <span className="text-slate-600 text-xs">승인 규격:</span>
-                                      <div className="font-medium text-blue-600 text-xs mt-1 leading-relaxed">
-                                        {brand.approvals.join(', ')}
-                                      </div>
-                                    </div>
-                                  )}
+                                  <div className="flex justify-between p-2 bg-cyan-50 rounded">
+                                    <span className="text-slate-600">ACEA:</span>
+                                    <span className="font-medium text-cyan-600">{primary.aceaRating}</span>
+                                  </div>
+                                  <div className="flex justify-between p-2 bg-pink-50 rounded">
+                                    <span className="text-slate-600">API:</span>
+                                    <span className="font-medium text-pink-600">{primary.apiRating}</span>
+                                  </div>
                                 </div>
                               </div>
                             </div>
                           </div>
 
-                          {/* 전문 기술 수치 */}
-                          {oilSpecs && '기술수치' in oilSpecs && (
-                            <div>
-                              <h4 className="font-semibold text-slate-800 mb-3 flex items-center gap-2">
-                                <BarChart3 className="w-4 h-4 text-blue-600" />
-                                전문 기술 수치 (점도: {primary.viscosity})
-                              </h4>
-                              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div className="space-y-2 text-sm">
-                                  {oilSpecs.기술수치?.HTHS && (
-                                    <div className="flex justify-between p-2 bg-blue-50 rounded">
-                                      <span className="text-blue-700 font-medium">HTHS (고온유동성):</span>
-                                      <span className="font-bold text-blue-800">{oilSpecs.기술수치.HTHS}</span>
-                                    </div>
-                                  )}
-                                  {oilSpecs.기술수치?.TBN && (
-                                    <div className="flex justify-between p-2 bg-green-50 rounded">
-                                      <span className="text-green-700 font-medium">TBN (전염기가):</span>
-                                      <span className="font-bold text-green-800">{oilSpecs.기술수치.TBN}</span>
-                                    </div>
-                                  )}
-                                  {oilSpecs.기술수치?.점도지수 && (
-                                    <div className="flex justify-between p-2 bg-purple-50 rounded">
-                                      <span className="text-purple-700 font-medium">점도지수:</span>
-                                      <span className="font-bold text-purple-800">{oilSpecs.기술수치.점도지수}</span>
-                                    </div>
-                                  )}
-                                  {oilSpecs.기술수치?.인화점 && (
-                                    <div className="flex justify-between p-2 bg-red-50 rounded">
-                                      <span className="text-red-700 font-medium">인화점:</span>
-                                      <span className="font-bold text-red-800">{oilSpecs.기술수치.인화점}</span>
-                                    </div>
-                                  )}
-                                </div>
-                                <div className="space-y-2 text-sm">
-                                  {oilSpecs.기술수치?.NOACK증발도 && (
-                                    <div className="flex justify-between p-2 bg-yellow-50 rounded">
-                                      <span className="text-yellow-700 font-medium">NOACK 증발도:</span>
-                                      <span className="font-bold text-yellow-800">{oilSpecs.기술수치.NOACK증발도}</span>
-                                    </div>
-                                  )}
-                                  {oilSpecs.기술수치?.CCS점도 && (
-                                    <div className="flex justify-between p-2 bg-cyan-50 rounded">
-                                      <span className="text-cyan-700 font-medium">저온점도(CCS):</span>
-                                      <span className="font-bold text-cyan-800">{oilSpecs.기술수치.CCS점도}</span>
-                                    </div>
-                                  )}
-                                  {oilSpecs.기술수치?.산화안정성 && (
-                                    <div className="flex justify-between p-2 bg-indigo-50 rounded">
-                                      <span className="text-indigo-700 font-medium">산화안정성:</span>
-                                      <span className="font-bold text-indigo-800">{oilSpecs.기술수치.산화안정성}</span>
-                                    </div>
-                                  )}
-                                  {oilSpecs.기술수치?.전단안정성 && (
-                                    <div className="flex justify-between p-2 bg-pink-50 rounded">
-                                      <span className="text-pink-700 font-medium">전단안정성:</span>
-                                      <span className="font-bold text-pink-800">{oilSpecs.기술수치.전단안정성}</span>
-                                    </div>
-                                  )}
-                                </div>
+                          {/* 고급 정보 */}
+                          <div className="space-y-4">
+                            {brand.additives && (
+                              <div className="bg-gradient-to-r from-purple-50 to-purple-100 p-4 rounded-lg border border-purple-200">
+                                <h4 className="font-semibold text-purple-800 mb-2 flex items-center gap-2">
+                                  <Brain className="w-4 h-4" />
+                                  적용 기술
+                                </h4>
+                                <p className="text-sm text-purple-700">{brand.additives}</p>
                               </div>
-                            </div>
-                          )}
+                            )}
 
-                          {/* 적합성 정보 */}
-                          {oilSpecs && (
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                              <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
-                                <h5 className="font-semibold text-green-800 mb-2">✅ 적합한 조건</h5>
-                                <p className="text-sm text-green-700">{oilSpecs.적합조건}</p>
+                            {brand.approvals && brand.approvals.length > 0 && (
+                              <div className="bg-gradient-to-r from-yellow-50 to-yellow-100 p-4 rounded-lg border border-yellow-200">
+                                <h4 className="font-semibold text-yellow-800 mb-2 flex items-center gap-2">
+                                  <Star className="w-4 h-4" />
+                                  OEM 인증 / 권장
+                                </h4>
+                                <div className="flex flex-wrap gap-2">
+                                  {brand.approvals.map((approval, idx) => (
+                                    <Badge key={idx} variant="secondary" className="bg-yellow-200 text-yellow-800">
+                                      {approval}
+                                    </Badge>
+                                  ))}
+                                </div>
                               </div>
-                              <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
-                                <h5 className="font-semibold text-red-800 mb-2">❌ 부적합한 조건</h5>
-                                <p className="text-sm text-red-700">{oilSpecs.부적합조건}</p>
+                            )}
+
+                            <div className="bg-gradient-to-r from-green-50 to-green-100 p-4 rounded-lg border border-green-200">
+                              <h4 className="font-semibold text-green-800 mb-2 flex items-center gap-2">
+                                <Lightbulb className="w-4 h-4" />
+                                사용 권장사항
+                              </h4>
+                              <div className="grid grid-cols-2 gap-4 text-sm text-green-700">
+                                <div className="space-y-1">
+                                  <div>• 용량: {primary.capacity}</div>
+                                  <div>• 교환주기: {primary.drainInterval}</div>
+                                </div>
+                                <div className="space-y-1">
+                                  <div>• 필터타입: {primary.filterType}</div>
+                                  <div>• 예상비용: {primary.estimatedCost}</div>
+                                </div>
                               </div>
                             </div>
-                          )}
+                          </div>
                         </div>
                       </DialogContent>
                     </Dialog>
