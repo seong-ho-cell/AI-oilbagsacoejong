@@ -82,8 +82,47 @@ export function VehicleOilWizard() {
   const manufacturers = getManufacturers();
   const selectedManufacturer = vehicleForm.watch("manufacturer");
   const selectedModel = vehicleForm.watch("model");
+  const selectedYear = vehicleForm.watch("year");
   const models = selectedManufacturer ? getModels(selectedManufacturer) : [];
   const years = selectedManufacturer && selectedModel ? getVehicleYears(selectedManufacturer, selectedModel) : [];
+
+  // 차량 정보 변경 시 후속 단계들 리셋
+  useEffect(() => {
+    // 제조사가 변경되면 모델과 연식 리셋
+    if (selectedManufacturer) {
+      vehicleForm.setValue("model", "");
+      vehicleForm.setValue("year", "");
+    }
+  }, [selectedManufacturer]);
+
+  useEffect(() => {
+    // 모델이 변경되면 연식 리셋
+    if (selectedModel) {
+      vehicleForm.setValue("year", "");
+    }
+  }, [selectedModel]);
+
+  useEffect(() => {
+    // 차량 정보가 변경되면 주행조건과 환경요인 폼 리셋
+    if (selectedManufacturer || selectedModel || selectedYear) {
+      drivingForm.reset({});
+      environmentForm.reset({
+        region: "",
+        seasonalCharacteristics: "",
+        parkingEnvironment: "",
+        maintenanceInterval: "",
+        oilPreference: "",
+        budgetLevel: "",
+      });
+      
+      // 위저드 데이터에서 후속 단계 데이터 제거
+      setWizardData(prev => ({
+        ...prev,
+        drivingConditions: undefined,
+        environmentalFactors: undefined
+      }));
+    }
+  }, [selectedManufacturer, selectedModel, selectedYear]);
 
   // 실제 입력된 필드를 기반으로 진행률 계산
   const calculateProgress = () => {
