@@ -91,14 +91,13 @@ export function VehicleOilWizard() {
     const drivingValues = drivingForm.getValues();
     const environmentValues = environmentForm.getValues();
     
-    // 차량정보 필드 (필수: 6개, 선택: 1개)
+    // 차량정보 필드 (필수: 5개, hasTurbo는 진행률 계산에서 제외)
     const vehicleFields = [
       vehicleValues.manufacturer,
       vehicleValues.model,
       vehicleValues.year,
       vehicleValues.engineType,
-      vehicleValues.mileageRange,
-      vehicleValues.hasTurbo !== undefined ? 'true' : ''
+      vehicleValues.mileageRange
     ].filter(value => value && value.toString().trim() !== '');
     
     // 주행조건 필드 (6개)
@@ -122,7 +121,7 @@ export function VehicleOilWizard() {
     ].filter(value => value && value.toString().trim() !== '');
     
     const totalCompleted = vehicleFields.length + drivingFields.length + environmentFields.length;
-    const totalFields = 6 + 6 + 6; // 총 18개 필수 필드
+    const totalFields = 5 + 6 + 6; // 총 17개 필수 필드 (hasTurbo 제외)
     
     return Math.min((totalCompleted / totalFields) * 100, 100);
   };
