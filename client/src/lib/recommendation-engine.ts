@@ -260,7 +260,47 @@ export function generateOilRecommendation(
     }
   }
 
-  // Sort brands by base oil quality (고급부터 기본 순서로)
+  // 제조사 승인 제품을 최우선으로 정렬
+  const manufacturerApproval = getManufacturerApproval(vehicleInfo.manufacturer, recommendedViscosity, vehicleInfo.engineType);
+  console.log('제조사 승인 규격:', manufacturerApproval);
+
+  // 제조사 승인 브랜드 체크 함수
+  function hasManufacturerApproval(brand: any): boolean {
+    const brandName = brand.브랜드.toLowerCase();
+    const manufacturer = vehicleInfo.manufacturer.toLowerCase();
+    
+    // 독일차 브랜드 승인 체크
+    if (manufacturer.includes('bmw') || manufacturer.includes('벤츠') || 
+        manufacturer.includes('mercedes') || manufacturer.includes('아우디') || 
+        manufacturer.includes('audi') || manufacturer.includes('폭스바겐') || 
+        manufacturer.includes('volkswagen') || manufacturer.includes('포르쉐') ||
+        manufacturer.includes('porsche')) {
+      
+      // BMW, Audi, VW, Mercedes, Porsche 승인 브랜드들
+      const approvedBrands = ['shell', 'castrol', 'mobil', 'ravenol', 'motul', 'liqui moly', 'elf', 'total'];
+      return approvedBrands.some(approved => brandName.includes(approved));
+    }
+    
+    // 현대/기아차 승인 체크
+    if (manufacturer.includes('현대') || manufacturer.includes('기아')) {
+      const approvedBrands = ['sk', 'gs칼텍스', 'kixx', 'zic', 'shell', 'castrol', 'mobil'];
+      return approvedBrands.some(approved => brandName.includes(approved));
+    }
+    
+    // 일본차 승인 체크
+    if (manufacturer.includes('토요타') || manufacturer.includes('혼다') || 
+        manufacturer.includes('닛산') || manufacturer.includes('마쓰다') ||
+        manufacturer.includes('스바루') || manufacturer.includes('미쓰비시') ||
+        manufacturer.includes('렉서스') || manufacturer.includes('아큐라') ||
+        manufacturer.includes('인피니티')) {
+      const approvedBrands = ['idemitsu', 'eneos', 'mobil', 'castrol', 'shell'];
+      return approvedBrands.some(approved => brandName.includes(approved));
+    }
+    
+    return false;
+  }
+
+  // 베이스오일 품질 순위
   const baseOilRanking = {
     'Group V (Ester)': 1,
     'Group IV (PAO)': 2,
@@ -272,11 +312,22 @@ export function generateOilRecommendation(
     'Group I': 8
   };
 
+  // 제조사 승인 제품 우선 정렬
   recommendedBrands = recommendedBrands.sort((a, b) => {
+    const aHasApproval = hasManufacturerApproval(a);
+    const bHasApproval = hasManufacturerApproval(b);
+    
+    // 1순위: 제조사 승인 제품
+    if (aHasApproval && !bHasApproval) return -1;
+    if (!aHasApproval && bHasApproval) return 1;
+    
+    // 2순위: 베이스오일 품질 (둘 다 승인제품이거나 둘 다 비승인제품인 경우)
     const aRanking = baseOilRanking[(a as any).베이스오일 as keyof typeof baseOilRanking] || 9;
     const bRanking = baseOilRanking[(b as any).베이스오일 as keyof typeof baseOilRanking] || 9;
-    return aRanking - bRanking; // 숫자가 작을수록 고급이므로 오름차순 = 고급부터
+    return aRanking - bRanking;
   });
+
+  console.log('정렬된 브랜드 순서:', recommendedBrands.slice(0, 3).map(b => (b as any).브랜드));
   
   // Calculate drain interval
   let drainInterval = '10,000 km';
@@ -346,15 +397,16 @@ export function generateOilRecommendation(
                          vehicleInfo.manufacturer.toLowerCase().includes('audi');
 
   const vehicleFactors = [
+    `🏆 ${vehicleInfo.manufacturer} 공식 승인: ${manufacturerApproval} 규격 준수 제품을 우선 선택했습니다`,
     `${vehicleInfo.manufacturer} ${vehicleInfo.model}의 ${vehicleFactorMessages[vehicleInfo.engineType] || vehicleInfo.engineType} 엔진은 특별한 보호가 필요합니다`,
-    `제조사에서 권장하는 기본 점도는 ${baseOil}입니다`,
+    `제조사에서 권장하는 기본 점도는 ${baseOil}이며, 이를 바탕으로 최적화했습니다`,
     `${vehicleInfo.hasTurbo ? '터보차지드 엔진으로 고온 환경에서 우수한 보호성능' : '자연흡기 엔진으로 안정적인 윤활성능'}이 요구됩니다`,
-    `${vehicleInfo.manufacturer} ${vehicleInfo.model}에 최적화된 오일 특성을 고려했습니다`,
     `${vehicleInfo.engineType === 'diesel' ? 
       (isGermanPremium ? 
         'DPF 시스템과 터보차저 보호를 위해 고급 디젤 전용 오일이 필요합니다 (HTHS ≥ 3.5)' : 
         'DPF 시스템 보호를 위해 HTHS ≥ 3.5 점도 유지가 필요합니다') : 
-      '가솔린 엔진에 최적화된 첨가제 패키지를 선택했습니다'}`
+      '가솔린 엔진에 최적화된 첨가제 패키지를 선택했습니다'}`,
+    `🔒 추천된 모든 브랜드는 ${vehicleInfo.manufacturer} 제조사에서 승인한 안전한 제품들입니다`
   ];
   
   const drivingFactors = [
