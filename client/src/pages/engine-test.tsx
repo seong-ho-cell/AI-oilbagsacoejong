@@ -177,52 +177,109 @@ const EngineTestPage = () => {
   };
 
   return (
-    <div className="container mx-auto p-4 space-y-6" data-testid="page-engine-test">
-      <div className="text-center space-y-2">
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-white">엔진 테스트 및 마모 분석</h1>
-        <p className="text-gray-600 dark:text-gray-300">
-          AI 기반 맞춤형 엔진 진단으로 정확한 마모 상태를 측정하고 최적의 오일을 추천받으세요
-        </p>
-      </div>
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50 dark:from-gray-900 dark:via-gray-800 dark:to-blue-900" data-testid="page-engine-test">
+      <div className="container mx-auto p-4 space-y-8">
+        <div className="text-center space-y-4 py-8">
+          <div className="flex justify-center mb-4">
+            <div className="bg-gradient-to-r from-blue-600 to-indigo-600 p-4 rounded-full shadow-lg">
+              <Activity className="w-12 h-12 text-white" />
+            </div>
+          </div>
+          <h1 className="text-4xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+            엔진 테스트 및 마모 분석
+          </h1>
+          <p className="text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
+            🔬 AI 기반 맞춤형 엔진 진단으로 정확한 마모 상태를 측정하고 최적의 오일을 추천받으세요
+          </p>
+          <div className="flex justify-center space-x-4 text-sm text-gray-500 dark:text-gray-400">
+            <span className="flex items-center gap-1">
+              <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+              실시간 AI 분석
+            </span>
+            <span className="flex items-center gap-1">
+              <div className="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></div>
+              전문 진단 시스템
+            </span>
+            <span className="flex items-center gap-1">
+              <div className="w-2 h-2 bg-purple-500 rounded-full animate-pulse"></div>
+              맞춤형 추천
+            </span>
+          </div>
+        </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-4">
-          <TabsTrigger value="test-methods" data-testid="tab-test-methods">
+        <TabsList className="grid w-full grid-cols-4 bg-white dark:bg-gray-800 shadow-lg rounded-xl p-2 border-0">
+          <TabsTrigger 
+            value="test-methods" 
+            data-testid="tab-test-methods"
+            className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-500 data-[state=active]:to-indigo-500 data-[state=active]:text-white rounded-lg transition-all duration-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+          >
             <Wrench className="w-4 h-4 mr-2" />
-            테스트 방법
+            <span className="hidden sm:inline">테스트 방법</span>
+            <span className="sm:hidden">방법</span>
           </TabsTrigger>
-          <TabsTrigger value="test-plan" disabled={!testPlan} data-testid="tab-test-plan">
+          <TabsTrigger 
+            value="test-plan" 
+            disabled={!testPlan} 
+            data-testid="tab-test-plan"
+            className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-green-500 data-[state=active]:to-emerald-500 data-[state=active]:text-white rounded-lg transition-all duration-300 hover:bg-gray-100 dark:hover:bg-gray-700 disabled:opacity-50"
+          >
             <ClipboardCheck className="w-4 h-4 mr-2" />
-            테스트 계획
+            <span className="hidden sm:inline">테스트 계획</span>
+            <span className="sm:hidden">계획</span>
           </TabsTrigger>
-          <TabsTrigger value="test-results" data-testid="tab-test-results">
+          <TabsTrigger 
+            value="test-results" 
+            data-testid="tab-test-results"
+            className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-orange-500 data-[state=active]:to-red-500 data-[state=active]:text-white rounded-lg transition-all duration-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+          >
             <Activity className="w-4 h-4 mr-2" />
-            결과 입력
+            <span className="hidden sm:inline">결과 입력</span>
+            <span className="sm:hidden">결과</span>
           </TabsTrigger>
-          <TabsTrigger value="wear-analysis" disabled={!wearAssessment} data-testid="tab-wear-analysis">
+          <TabsTrigger 
+            value="wear-analysis" 
+            disabled={!wearAssessment} 
+            data-testid="tab-wear-analysis"
+            className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-pink-500 data-[state=active]:text-white rounded-lg transition-all duration-300 hover:bg-gray-100 dark:hover:bg-gray-700 disabled:opacity-50"
+          >
             <TrendingUp className="w-4 h-4 mr-2" />
-            마모 분석
+            <span className="hidden sm:inline">마모 분석</span>
+            <span className="sm:hidden">분석</span>
           </TabsTrigger>
         </TabsList>
 
         {/* 테스트 방법 탭 */}
         <TabsContent value="test-methods" className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Wrench className="w-5 h-5" />
-                차량 정보 및 테스트 조건
-              </CardTitle>
-              <CardDescription>
-                차량 정보와 사용 가능한 장비를 입력하면 AI가 맞춤형 테스트 방법을 제시합니다
-              </CardDescription>
+          <Card className="bg-gradient-to-br from-white via-blue-50 to-indigo-50 dark:from-gray-800 dark:via-gray-700 dark:to-blue-900 border-0 shadow-xl">
+            <CardHeader className="pb-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <CardTitle className="flex items-center gap-3 text-xl">
+                    <div className="bg-gradient-to-r from-blue-500 to-indigo-500 p-2 rounded-lg">
+                      <Wrench className="w-6 h-6 text-white" />
+                    </div>
+                    <span className="bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+                      차량 정보 및 테스트 조건
+                    </span>
+                  </CardTitle>
+                  <CardDescription className="mt-2 text-lg">
+                    🚗 차량 정보와 사용 가능한 장비를 입력하면 AI가 맞춤형 테스트 방법을 제시합니다
+                  </CardDescription>
+                </div>
+                <div className="hidden lg:block">
+                  <div className="bg-gradient-to-r from-green-400 to-blue-500 p-3 rounded-full animate-pulse">
+                    <div className="w-6 h-6 bg-white rounded-full opacity-80"></div>
+                  </div>
+                </div>
+              </div>
             </CardHeader>
             <CardContent className="space-y-6">
               {/* 차량 정보 */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="manufacturer">제조사</Label>
-                  <Select
+                    <Select
                     value={testRequest.vehicleInfo?.manufacturer || ""}
                     onValueChange={(value) => {
                       setTestRequest(prev => ({
@@ -906,6 +963,7 @@ const EngineTestPage = () => {
           )}
         </TabsContent>
       </Tabs>
+      </div>
     </div>
   );
 };
