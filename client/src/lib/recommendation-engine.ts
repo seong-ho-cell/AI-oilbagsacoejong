@@ -17,6 +17,20 @@ export interface OilRecommendation {
       baseOil?: string;
       additives?: string;
       approvals?: string[];
+      기술수치?: {
+        HTHS?: string;
+        TBN?: string;
+        점도지수?: string;
+        NOACK증발도?: string;
+        인화점?: string;
+        유동점?: string;
+        CCS점도?: string;
+        MRV점도?: string;
+        산화안정성?: string;
+        전단안정성?: string;
+        API분류?: string;
+        ACEA규격?: string;
+      };
     }>;
     capacity: string;
     drainInterval: string;
@@ -435,7 +449,8 @@ export function generateOilRecommendation(
         rating: 5,
         baseOil: (brand as any).베이스오일 || 'Group III',
         additives: (brand as any).첨가제 || '기본 첨가제',
-        approvals: getOilApprovals(brand.브랜드, vehicleInfo.manufacturer)
+        approvals: getOilApprovals(brand.브랜드, vehicleInfo.manufacturer),
+        기술수치: (brand as any).기술수치
       })),
       capacity,
       drainInterval,

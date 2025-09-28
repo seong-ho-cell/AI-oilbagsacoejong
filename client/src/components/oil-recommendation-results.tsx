@@ -609,7 +609,7 @@ export function OilRecommendationResults({ recommendation, onStartOver, wizardDa
                             )}
 
                             {/* 전문 기술 수치 추가 */}
-                            {(brand.기술수치 || (oilSpecs && '기술수치' in oilSpecs)) && (
+                            {((brand as any).기술수치 || (oilSpecs && '기술수치' in oilSpecs)) && (
                               <div className="bg-gradient-to-r from-blue-50 to-blue-100 p-4 rounded-lg border border-blue-200">
                                 <h4 className="font-semibold text-blue-800 mb-3 flex items-center gap-2">
                                   <BarChart3 className="w-4 h-4" />
@@ -618,7 +618,7 @@ export function OilRecommendationResults({ recommendation, onStartOver, wizardDa
                                 <div className="space-y-2 text-sm">
                                   {(() => {
                                     // 브랜드별 기술수치가 있으면 우선 사용, 없으면 카테고리 기본값 사용
-                                    const techSpecs = brand.기술수치 || oilSpecs.기술수치;
+                                    const techSpecs = (brand as any).기술수치 || (oilSpecs as any).기술수치;
                                     return (
                                       <>
                                         {techSpecs?.HTHS && (
@@ -628,9 +628,23 @@ export function OilRecommendationResults({ recommendation, onStartOver, wizardDa
                                               <span className="text-xs text-blue-600 font-mono">{techSpecs.HTHS}</span>
                                             </div>
                                             <div className="text-xs text-slate-600">
-                                              {parseFloat(techSpecs.HTHS) >= 3.5 
-                                                ? "🛡️ DPF 완벽 보호, 터보엔진 안전, 고속주행 적합" 
-                                                : "⚠️ 연비 중시형, DPF 차량 부적합"}
+                                              {(() => {
+                                                const hthsValue = parseFloat(techSpecs.HTHS);
+                                                if (hthsValue >= 3.5) {
+                                                  const improvement = Math.round(((hthsValue - 3.5) / 3.5) * 100);
+                                                  if (hthsValue >= 3.9) {
+                                                    return `🏆 최고급 고온보호 (기준 대비 +${improvement}% 강화) - DPF 완벽보호`;
+                                                  } else if (hthsValue >= 3.7) {
+                                                    return `⭐ 프리미엄 고온보호 (기준 대비 +${improvement}% 강화) - 터보엔진 안전`;
+                                                  } else if (hthsValue > 3.5) {
+                                                    return `🛡️ 강화된 고온보호 (기준 대비 +${improvement}% 강화) - DPF 안전`;
+                                                  } else {
+                                                    return "🛡️ DPF 완벽 보호, 터보엔진 안전, 고속주행 적합";
+                                                  }
+                                                } else {
+                                                  return "⚠️ 연비 중시형, DPF 차량 부적합";
+                                                }
+                                              })()}
                                             </div>
                                           </div>
                                         )}
@@ -641,7 +655,18 @@ export function OilRecommendationResults({ recommendation, onStartOver, wizardDa
                                               <span className="text-xs text-green-600 font-mono">{techSpecs.TBN}</span>
                                             </div>
                                             <div className="text-xs text-slate-600">
-                                              🧪 엔진 내부 산성물질 중화, 오일 수명 연장, 부품 부식 방지
+                                              {(() => {
+                                                const tbnValue = parseFloat(techSpecs.TBN);
+                                                if (tbnValue >= 9.0) {
+                                                  return "🏆 최고급 중화능력 - 극한환경 장거리 운행 최적화";
+                                                } else if (tbnValue >= 8.5) {
+                                                  return "⭐ 프리미엄 중화능력 - 고급 엔진보호 및 오일수명 연장";
+                                                } else if (tbnValue >= 8.0) {
+                                                  return "🛡️ 강화된 중화능력 - 우수한 엔진보호 성능";
+                                                } else {
+                                                  return "🧪 엔진 내부 산성물질 중화, 오일 수명 연장, 부품 부식 방지";
+                                                }
+                                              })()}
                                             </div>
                                           </div>
                                         )}
@@ -652,7 +677,18 @@ export function OilRecommendationResults({ recommendation, onStartOver, wizardDa
                                               <span className="text-xs text-purple-600 font-mono">{techSpecs.점도지수}</span>
                                             </div>
                                             <div className="text-xs text-slate-600">
-                                              🌡️ 사계절 일정한 점도 유지, 겨울 시동성 + 여름 보호성능
+                                              {(() => {
+                                                const viValue = parseInt(techSpecs.점도지수);
+                                                if (viValue >= 170) {
+                                                  return "🏆 최고급 온도안정성 - 극한 날씨에도 완벽 성능 유지";
+                                                } else if (viValue >= 165) {
+                                                  return "⭐ 프리미엄 온도안정성 - 사계절 우수한 점도 일관성";
+                                                } else if (viValue >= 160) {
+                                                  return "🛡️ 강화된 온도안정성 - 안정적 사계절 성능";
+                                                } else {
+                                                  return "🌡️ 사계절 일정한 점도 유지, 겨울 시동성 + 여름 보호성능";
+                                                }
+                                              })()} 
                                             </div>
                                           </div>
                                         )}
@@ -663,7 +699,18 @@ export function OilRecommendationResults({ recommendation, onStartOver, wizardDa
                                               <span className="text-xs text-orange-600 font-mono">{techSpecs.NOACK증발도}</span>
                                             </div>
                                             <div className="text-xs text-slate-600">
-                                              💨 고온에서 오일 소모량, 낮을수록 보충 빈도 감소
+                                              {(() => {
+                                                const noackValue = parseFloat(techSpecs.NOACK증발도.replace('%', ''));
+                                                if (noackValue <= 9.0) {
+                                                  return "🏆 최고급 증발저항 - 오일소모 최소화, 경제적 운용";
+                                                } else if (noackValue <= 10.0) {
+                                                  return "⭐ 프리미엄 증발저항 - 낮은 오일소모, 보충빈도 감소";
+                                                } else if (noackValue <= 10.5) {
+                                                  return "🛡️ 우수한 증발저항 - 안정적 오일레벨 유지";
+                                                } else {
+                                                  return "💨 고온에서 오일 소모량, 낮을수록 보충 빈도 감소";
+                                                }
+                                              })()} 
                                             </div>
                                           </div>
                                         )}
@@ -674,7 +721,18 @@ export function OilRecommendationResults({ recommendation, onStartOver, wizardDa
                                               <span className="text-xs text-red-600 font-mono">{techSpecs.인화점}</span>
                                             </div>
                                             <div className="text-xs text-slate-600">
-                                              🔥 고온 환경 안전성, 터보/스포츠 주행 시 화재 방지
+                                              {(() => {
+                                                const flashValue = parseInt(techSpecs.인화점.replace('°C', ''));
+                                                if (flashValue >= 240) {
+                                                  return "🏆 최고급 열안전성 - 극한 고온환경 완벽 대응";
+                                                } else if (flashValue >= 238) {
+                                                  return "⭐ 프리미엄 열안전성 - 고성능 터보엔진 최적화";
+                                                } else if (flashValue >= 236) {
+                                                  return "🛡️ 강화된 열안전성 - 안전한 고온 주행";
+                                                } else {
+                                                  return "🔥 고온 환경 안전성, 터보/스포츠 주행 시 화재 방지";
+                                                }
+                                              })()} 
                                             </div>
                                           </div>
                                         )}
@@ -685,7 +743,18 @@ export function OilRecommendationResults({ recommendation, onStartOver, wizardDa
                                               <span className="text-xs text-cyan-600 font-mono">{techSpecs.유동점}</span>
                                             </div>
                                             <div className="text-xs text-slate-600">
-                                              ❄️ 겨울철 시동 용이성, 낮을수록 추위에 강함
+                                              {(() => {
+                                                const pourValue = parseInt(techSpecs.유동점.replace('°C', ''));
+                                                if (pourValue <= -45) {
+                                                  return "🏆 최고급 저온성능 - 극한추위 완벽 시동보장";
+                                                } else if (pourValue <= -44) {
+                                                  return "⭐ 프리미엄 저온성능 - 혹한기 안정적 시동";
+                                                } else if (pourValue <= -43) {
+                                                  return "🛡️ 우수한 저온성능 - 겨울철 신뢰성 확보";
+                                                } else {
+                                                  return "❄️ 겨울철 시동 용이성, 낮을수록 추위에 강함";
+                                                }
+                                              })()} 
                                             </div>
                                           </div>
                                         )}
@@ -694,9 +763,9 @@ export function OilRecommendationResults({ recommendation, onStartOver, wizardDa
                                   })()}
                                 </div>
                                 {/* DPF 호환성 표시 */}
-                                {oilSpecs.기술수치?.HTHS && (
+                                {(oilSpecs as any).기술수치?.HTHS && (
                                   <div className="mt-3 p-2 rounded-lg text-xs">
-                                    {parseFloat(oilSpecs.기술수치.HTHS) >= 3.5 ? (
+                                    {parseFloat((oilSpecs as any).기술수치.HTHS) >= 3.5 ? (
                                       <div className="bg-green-100 text-green-800 p-2 rounded flex items-center gap-1">
                                         <CheckCircle className="w-3 h-3" />
                                         DPF 시스템 완전 호환 (HTHS ≥ 3.5)
