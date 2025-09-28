@@ -630,17 +630,35 @@ export function OilRecommendationResults({ recommendation, onStartOver, wizardDa
                                             <div className="text-xs text-slate-600">
                                               {(() => {
                                                 const hthsValue = parseFloat(techSpecs.HTHS);
-                                                if (hthsValue >= 3.5) {
-                                                  const improvement = Math.round(((hthsValue - 3.5) / 3.5) * 100);
+                                                const baselineValue = 3.5; // DPF 보호 기준값
+                                                if (hthsValue >= baselineValue) {
+                                                  const difference = (hthsValue - baselineValue).toFixed(1);
+                                                  const improvement = Math.round(((hthsValue - baselineValue) / baselineValue) * 100);
+                                                  let grade = "";
+                                                  let description = "";
+                                                  
                                                   if (hthsValue >= 3.9) {
-                                                    return `🏆 최고급 고온보호 (기준 대비 +${improvement}% 강화) - DPF 완벽보호`;
+                                                    grade = "🏆 최고급 고온보호";
+                                                    description = "- DPF 완벽보호";
                                                   } else if (hthsValue >= 3.7) {
-                                                    return `⭐ 프리미엄 고온보호 (기준 대비 +${improvement}% 강화) - 터보엔진 안전`;
-                                                  } else if (hthsValue > 3.5) {
-                                                    return `🛡️ 강화된 고온보호 (기준 대비 +${improvement}% 강화) - DPF 안전`;
+                                                    grade = "⭐ 프리미엄 고온보호";
+                                                    description = "- 터보엔진 안전";
+                                                  } else if (hthsValue > baselineValue) {
+                                                    grade = "🛡️ 강화된 고온보호";
+                                                    description = "- DPF 안전";
                                                   } else {
                                                     return "🛡️ DPF 완벽 보호, 터보엔진 안전, 고속주행 적합";
                                                   }
+                                                  
+                                                  return (
+                                                    <div>
+                                                      <div className="font-medium">{grade}</div>
+                                                      <div className="text-xs text-blue-500 mt-1">
+                                                        기준 {baselineValue} → 이 제품 {hthsValue} (+{difference} 향상)
+                                                      </div>
+                                                      <div className="text-xs">{description}</div>
+                                                    </div>
+                                                  );
                                                 } else {
                                                   return "⚠️ 연비 중시형, DPF 차량 부적합";
                                                 }
@@ -657,15 +675,33 @@ export function OilRecommendationResults({ recommendation, onStartOver, wizardDa
                                             <div className="text-xs text-slate-600">
                                               {(() => {
                                                 const tbnValue = parseFloat(techSpecs.TBN);
+                                                const baselineValue = 7.0; // 일반 디젤 오일 기준
+                                                const difference = (tbnValue - baselineValue).toFixed(1);
+                                                let grade = "";
+                                                let description = "";
+                                                
                                                 if (tbnValue >= 9.0) {
-                                                  return "🏆 최고급 중화능력 - 극한환경 장거리 운행 최적화";
+                                                  grade = "🏆 최고급 중화능력";
+                                                  description = "- 극한환경 장거리 운행 최적화";
                                                 } else if (tbnValue >= 8.5) {
-                                                  return "⭐ 프리미엄 중화능력 - 고급 엔진보호 및 오일수명 연장";
+                                                  grade = "⭐ 프리미엄 중화능력";
+                                                  description = "- 고급 엔진보호 및 오일수명 연장";
                                                 } else if (tbnValue >= 8.0) {
-                                                  return "🛡️ 강화된 중화능력 - 우수한 엔진보호 성능";
+                                                  grade = "🛡️ 강화된 중화능력";
+                                                  description = "- 우수한 엔진보호 성능";
                                                 } else {
                                                   return "🧪 엔진 내부 산성물질 중화, 오일 수명 연장, 부품 부식 방지";
                                                 }
+                                                
+                                                return (
+                                                  <div>
+                                                    <div className="font-medium">{grade}</div>
+                                                    <div className="text-xs text-green-500 mt-1">
+                                                      기준 {baselineValue} → 이 제품 {tbnValue} (+{difference} 향상)
+                                                    </div>
+                                                    <div className="text-xs">{description}</div>
+                                                  </div>
+                                                );
                                               })()}
                                             </div>
                                           </div>
@@ -679,15 +715,33 @@ export function OilRecommendationResults({ recommendation, onStartOver, wizardDa
                                             <div className="text-xs text-slate-600">
                                               {(() => {
                                                 const viValue = parseInt(techSpecs.점도지수);
+                                                const baselineValue = 150; // 일반적인 점도지수 기준
+                                                const difference = viValue - baselineValue;
+                                                let grade = "";
+                                                let description = "";
+                                                
                                                 if (viValue >= 170) {
-                                                  return "🏆 최고급 온도안정성 - 극한 날씨에도 완벽 성능 유지";
+                                                  grade = "🏆 최고급 온도안정성";
+                                                  description = "- 극한 날씨에도 완벽 성능 유지";
                                                 } else if (viValue >= 165) {
-                                                  return "⭐ 프리미엄 온도안정성 - 사계절 우수한 점도 일관성";
+                                                  grade = "⭐ 프리미엄 온도안정성";
+                                                  description = "- 사계절 우수한 점도 일관성";
                                                 } else if (viValue >= 160) {
-                                                  return "🛡️ 강화된 온도안정성 - 안정적 사계절 성능";
+                                                  grade = "🛡️ 강화된 온도안정성";
+                                                  description = "- 안정적 사계절 성능";
                                                 } else {
                                                   return "🌡️ 사계절 일정한 점도 유지, 겨울 시동성 + 여름 보호성능";
                                                 }
+                                                
+                                                return (
+                                                  <div>
+                                                    <div className="font-medium">{grade}</div>
+                                                    <div className="text-xs text-purple-500 mt-1">
+                                                      기준 {baselineValue} → 이 제품 {viValue} (+{difference} 향상)
+                                                    </div>
+                                                    <div className="text-xs">{description}</div>
+                                                  </div>
+                                                );
                                               })()} 
                                             </div>
                                           </div>
@@ -701,15 +755,33 @@ export function OilRecommendationResults({ recommendation, onStartOver, wizardDa
                                             <div className="text-xs text-slate-600">
                                               {(() => {
                                                 const noackValue = parseFloat(techSpecs.NOACK증발도.replace('%', ''));
+                                                const baselineValue = 11.0; // ACEA C3 기준
+                                                const difference = (baselineValue - noackValue).toFixed(1); // 낮을수록 좋으므로 반대 계산
+                                                let grade = "";
+                                                let description = "";
+                                                
                                                 if (noackValue <= 9.0) {
-                                                  return "🏆 최고급 증발저항 - 오일소모 최소화, 경제적 운용";
+                                                  grade = "🏆 최고급 증발저항";
+                                                  description = "- 오일소모 최소화, 경제적 운용";
                                                 } else if (noackValue <= 10.0) {
-                                                  return "⭐ 프리미엄 증발저항 - 낮은 오일소모, 보충빈도 감소";
+                                                  grade = "⭐ 프리미엄 증발저항";
+                                                  description = "- 낮은 오일소모, 보충빈도 감소";
                                                 } else if (noackValue <= 10.5) {
-                                                  return "🛡️ 우수한 증발저항 - 안정적 오일레벨 유지";
+                                                  grade = "🛡️ 우수한 증발저항";
+                                                  description = "- 안정적 오일레벨 유지";
                                                 } else {
                                                   return "💨 고온에서 오일 소모량, 낮을수록 보충 빈도 감소";
                                                 }
+                                                
+                                                return (
+                                                  <div>
+                                                    <div className="font-medium">{grade}</div>
+                                                    <div className="text-xs text-orange-500 mt-1">
+                                                      기준 {baselineValue}% → 이 제품 {noackValue}% (-{difference}% 개선)
+                                                    </div>
+                                                    <div className="text-xs">{description}</div>
+                                                  </div>
+                                                );
                                               })()} 
                                             </div>
                                           </div>
@@ -723,15 +795,33 @@ export function OilRecommendationResults({ recommendation, onStartOver, wizardDa
                                             <div className="text-xs text-slate-600">
                                               {(() => {
                                                 const flashValue = parseInt(techSpecs.인화점.replace('°C', ''));
+                                                const baselineValue = 220; // 일반적인 인화점 기준
+                                                const difference = flashValue - baselineValue;
+                                                let grade = "";
+                                                let description = "";
+                                                
                                                 if (flashValue >= 240) {
-                                                  return "🏆 최고급 열안전성 - 극한 고온환경 완벽 대응";
+                                                  grade = "🏆 최고급 열안전성";
+                                                  description = "- 극한 고온환경 완벽 대응";
                                                 } else if (flashValue >= 238) {
-                                                  return "⭐ 프리미엄 열안전성 - 고성능 터보엔진 최적화";
+                                                  grade = "⭐ 프리미엄 열안전성";
+                                                  description = "- 고성능 터보엔진 최적화";
                                                 } else if (flashValue >= 236) {
-                                                  return "🛡️ 강화된 열안전성 - 안전한 고온 주행";
+                                                  grade = "🛡️ 강화된 열안전성";
+                                                  description = "- 안전한 고온 주행";
                                                 } else {
                                                   return "🔥 고온 환경 안전성, 터보/스포츠 주행 시 화재 방지";
                                                 }
+                                                
+                                                return (
+                                                  <div>
+                                                    <div className="font-medium">{grade}</div>
+                                                    <div className="text-xs text-red-500 mt-1">
+                                                      기준 {baselineValue}°C → 이 제품 {flashValue}°C (+{difference}°C 향상)
+                                                    </div>
+                                                    <div className="text-xs">{description}</div>
+                                                  </div>
+                                                );
                                               })()} 
                                             </div>
                                           </div>
@@ -745,15 +835,33 @@ export function OilRecommendationResults({ recommendation, onStartOver, wizardDa
                                             <div className="text-xs text-slate-600">
                                               {(() => {
                                                 const pourValue = parseInt(techSpecs.유동점.replace('°C', ''));
+                                                const baselineValue = -35; // 5W 등급 기준
+                                                const difference = (baselineValue - pourValue); // 낮을수록 좋으므로 반대 계산
+                                                let grade = "";
+                                                let description = "";
+                                                
                                                 if (pourValue <= -45) {
-                                                  return "🏆 최고급 저온성능 - 극한추위 완벽 시동보장";
+                                                  grade = "🏆 최고급 저온성능";
+                                                  description = "- 극한추위 완벽 시동보장";
                                                 } else if (pourValue <= -44) {
-                                                  return "⭐ 프리미엄 저온성능 - 혹한기 안정적 시동";
+                                                  grade = "⭐ 프리미엄 저온성능";
+                                                  description = "- 혹한기 안정적 시동";
                                                 } else if (pourValue <= -43) {
-                                                  return "🛡️ 우수한 저온성능 - 겨울철 신뢰성 확보";
+                                                  grade = "🛡️ 우수한 저온성능";
+                                                  description = "- 겨울철 신뢰성 확보";
                                                 } else {
                                                   return "❄️ 겨울철 시동 용이성, 낮을수록 추위에 강함";
                                                 }
+                                                
+                                                return (
+                                                  <div>
+                                                    <div className="font-medium">{grade}</div>
+                                                    <div className="text-xs text-cyan-500 mt-1">
+                                                      기준 {baselineValue}°C → 이 제품 {pourValue}°C (-{difference}°C 개선)
+                                                    </div>
+                                                    <div className="text-xs">{description}</div>
+                                                  </div>
+                                                );
                                               })()} 
                                             </div>
                                           </div>
