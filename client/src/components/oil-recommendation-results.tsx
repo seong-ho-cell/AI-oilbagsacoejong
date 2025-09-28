@@ -157,152 +157,135 @@ export function OilRecommendationResults({ recommendation, onStartOver, wizardDa
     }
 
     try {
-      // PDF 생성을 위한 새로운 jsPDF 인스턴스 생성
-      const pdf = new jsPDF('p', 'mm', 'a4');
-      
-      // 한국어 지원을 위한 기본 설정
-      let yPosition = 20;
-      const pageWidth = pdf.internal.pageSize.getWidth();
-      const margin = 20;
-      const contentWidth = pageWidth - (margin * 2);
-      
-      // 제목
-      pdf.setFontSize(20);
-      pdf.text('차량 엔진오일 추천 보고서', margin, yPosition);
-      yPosition += 15;
-      
-      // 생성 날짜
-      pdf.setFontSize(10);
+      // 보고서용 HTML 요소 생성
+      const reportElement = document.createElement('div');
+      reportElement.style.width = '800px';
+      reportElement.style.padding = '40px';
+      reportElement.style.fontFamily = 'system-ui, -apple-system, sans-serif';
+      reportElement.style.backgroundColor = 'white';
+      reportElement.style.color = 'black';
+      reportElement.style.fontSize = '14px';
+      reportElement.style.lineHeight = '1.6';
+
       const currentDate = new Date().toLocaleDateString('ko-KR');
-      pdf.text(`생성일: ${currentDate}`, margin, yPosition);
-      yPosition += 15;
-      
-      // 차량 정보 섹션
-      pdf.setFontSize(14);
-      pdf.text('1. 차량 정보', margin, yPosition);
-      yPosition += 10;
-      
-      pdf.setFontSize(11);
-      if (wizardData?.vehicleInfo) {
-        const vehicleInfo = wizardData.vehicleInfo;
-        pdf.text(`제조사: ${vehicleInfo.manufacturer}`, margin + 5, yPosition);
-        yPosition += 6;
-        pdf.text(`모델: ${vehicleInfo.model}`, margin + 5, yPosition);
-        yPosition += 6;
-        pdf.text(`연식: ${vehicleInfo.year}`, margin + 5, yPosition);
-        yPosition += 6;
-        pdf.text(`엔진 타입: ${vehicleInfo.engineType === 'gasoline' ? '가솔린' : '디젤'}`, margin + 5, yPosition);
-        yPosition += 6;
-        pdf.text(`터보차저: ${vehicleInfo.hasTurbo ? '있음' : '없음'}`, margin + 5, yPosition);
-        yPosition += 15;
-      }
-      
-      // 주 추천 섹션
-      pdf.setFontSize(14);
-      pdf.text('2. 주 추천 오일', margin, yPosition);
-      yPosition += 10;
-      
-      pdf.setFontSize(11);
       const primary = recommendation.recommendations.primary;
-      pdf.text(`점도: ${primary.viscosity}`, margin + 5, yPosition);
-      yPosition += 6;
-      pdf.text(`타입: ${primary.type}`, margin + 5, yPosition);
-      yPosition += 6;
-      pdf.text(`API 등급: ${primary.apiRating}`, margin + 5, yPosition);
-      yPosition += 6;
-      pdf.text(`ACEA 등급: ${primary.aceaRating}`, margin + 5, yPosition);
-      yPosition += 6;
-      if (primary.manufacturerApproval) {
-        pdf.text(`제조사 승인: ${primary.manufacturerApproval}`, margin + 5, yPosition);
-        yPosition += 6;
+
+      reportElement.innerHTML = `
+        <div style="text-align: center; margin-bottom: 40px;">
+          <h1 style="font-size: 28px; margin: 0 0 10px 0; color: #1e40af;">차량 엔진오일 추천 보고서</h1>
+          <p style="margin: 0; color: #666;">생성일: ${currentDate}</p>
+        </div>
+
+        <div style="margin-bottom: 30px;">
+          <h2 style="font-size: 20px; color: #1e40af; border-bottom: 2px solid #1e40af; padding-bottom: 5px;">1. 차량 정보</h2>
+          <div style="margin-left: 20px; margin-top: 15px;">
+            ${wizardData?.vehicleInfo ? `
+              <p><strong>제조사:</strong> ${wizardData.vehicleInfo.manufacturer}</p>
+              <p><strong>모델:</strong> ${wizardData.vehicleInfo.model}</p>
+              <p><strong>연식:</strong> ${wizardData.vehicleInfo.year}</p>
+              <p><strong>엔진 타입:</strong> ${wizardData.vehicleInfo.engineType === 'gasoline' ? '가솔린' : '디젤'}</p>
+              <p><strong>터보차저:</strong> ${wizardData.vehicleInfo.hasTurbo ? '있음' : '없음'}</p>
+            ` : ''}
+          </div>
+        </div>
+
+        <div style="margin-bottom: 30px;">
+          <h2 style="font-size: 20px; color: #1e40af; border-bottom: 2px solid #1e40af; padding-bottom: 5px;">2. 주 추천 오일</h2>
+          <div style="margin-left: 20px; margin-top: 15px;">
+            <p><strong>점도:</strong> ${primary.viscosity}</p>
+            <p><strong>타입:</strong> ${primary.type}</p>
+            <p><strong>API 등급:</strong> ${primary.apiRating}</p>
+            <p><strong>ACEA 등급:</strong> ${primary.aceaRating}</p>
+            ${primary.manufacturerApproval ? `<p><strong>제조사 승인:</strong> ${primary.manufacturerApproval}</p>` : ''}
+            <p><strong>교환 주기:</strong> ${primary.drainInterval}</p>
+            <p><strong>예상 비용:</strong> ${primary.estimatedCost}</p>
+            <p><strong>적합도:</strong> ${primary.matchPercentage}%</p>
+          </div>
+
+          <h3 style="font-size: 16px; color: #1e40af; margin-top: 25px; margin-bottom: 10px;">추천 브랜드</h3>
+          <div style="margin-left: 20px;">
+            ${primary.brands.slice(0, 5).map((brand: any, index: number) => {
+              const stars = '★'.repeat(Math.floor(brand.rating)) + '☆'.repeat(5 - Math.floor(brand.rating));
+              return `<p>${index + 1}. ${brand.brand} ${brand.product} (${stars})</p>`;
+            }).join('')}
+          </div>
+        </div>
+
+        ${recommendation.recommendations.alternatives.length > 0 ? `
+          <div style="margin-bottom: 30px;">
+            <h2 style="font-size: 20px; color: #1e40af; border-bottom: 2px solid #1e40af; padding-bottom: 5px;">3. 대안 추천</h2>
+            <div style="margin-left: 20px; margin-top: 15px;">
+              ${recommendation.recommendations.alternatives.map((alt: any, index: number) => `
+                <div style="margin-bottom: 15px; padding: 10px; border-left: 3px solid #60a5fa; background: #f8fafc;">
+                  <h4 style="margin: 0 0 5px 0;">${index + 1}. ${alt.type}</h4>
+                  <p style="margin: 2px 0;"><strong>점도:</strong> ${alt.viscosity}</p>
+                  <p style="margin: 2px 0;"><strong>타입:</strong> ${alt.oilType}</p>
+                  <p style="margin: 2px 0;"><strong>교환주기:</strong> ${alt.interval}</p>
+                  <p style="margin: 2px 0;"><strong>예상비용:</strong> ${alt.estimatedCost}</p>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        ` : ''}
+
+        <div style="margin-bottom: 30px;">
+          <h2 style="font-size: 20px; color: #1e40af; border-bottom: 2px solid #1e40af; padding-bottom: 5px;">4. 추천 이유</h2>
+          
+          <h3 style="font-size: 16px; color: #1e40af; margin-top: 25px; margin-bottom: 10px;">차량 특성</h3>
+          <div style="margin-left: 20px;">
+            ${recommendation.recommendations.reasoning.vehicleFactors.map((factor: string) => 
+              `<p style="margin: 8px 0;">• ${factor}</p>`
+            ).join('')}
+          </div>
+
+          <h3 style="font-size: 16px; color: #1e40af; margin-top: 25px; margin-bottom: 10px;">주행 조건</h3>
+          <div style="margin-left: 20px;">
+            ${recommendation.recommendations.reasoning.drivingFactors.map((factor: string) => 
+              `<p style="margin: 8px 0;">• ${factor}</p>`
+            ).join('')}
+          </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 50px; padding-top: 20px; border-top: 1px solid #e5e7eb; color: #666; font-size: 12px;">
+          이 보고서는 차량 엔진오일 추천 시스템에서 자동 생성되었습니다.
+        </div>
+      `;
+
+      // 임시로 body에 추가
+      document.body.appendChild(reportElement);
+
+      // html2canvas로 이미지 생성
+      const canvas = await html2canvas(reportElement, {
+        width: 800,
+        height: reportElement.scrollHeight,
+        scale: 2,
+        useCORS: true,
+        allowTaint: true
+      });
+
+      // 임시 요소 제거
+      document.body.removeChild(reportElement);
+
+      // PDF 생성
+      const pdf = new jsPDF('p', 'mm', 'a4');
+      const imgWidth = 210; // A4 width in mm
+      const pageHeight = 297; // A4 height in mm
+      const imgHeight = (canvas.height * imgWidth) / canvas.width;
+      let heightLeft = imgHeight;
+      let position = 0;
+
+      // 첫 번째 페이지 추가
+      pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, position, imgWidth, imgHeight);
+      heightLeft -= pageHeight;
+
+      // 추가 페이지들
+      while (heightLeft >= 0) {
+        position = heightLeft - imgHeight;
+        pdf.addPage();
+        pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, position, imgWidth, imgHeight);
+        heightLeft -= pageHeight;
       }
-      pdf.text(`교환 주기: ${primary.drainInterval}`, margin + 5, yPosition);
-      yPosition += 6;
-      pdf.text(`예상 비용: ${primary.estimatedCost}`, margin + 5, yPosition);
-      yPosition += 15;
-      
-      // 추천 브랜드
-      pdf.setFontSize(12);
-      pdf.text('추천 브랜드:', margin + 5, yPosition);
-      yPosition += 8;
-      
-      pdf.setFontSize(10);
-      primary.brands.slice(0, 5).forEach((brand: any, index: number) => {
-        const stars = '★'.repeat(Math.floor(brand.rating)) + '☆'.repeat(5 - Math.floor(brand.rating));
-        pdf.text(`${index + 1}. ${brand.brand} ${brand.product} (${stars})`, margin + 10, yPosition);
-        yPosition += 5;
-      });
-      yPosition += 10;
-      
-      // 대안 추천
-      if (recommendation.recommendations.alternatives.length > 0) {
-        pdf.setFontSize(14);
-        pdf.text('3. 대안 추천', margin, yPosition);
-        yPosition += 10;
-        
-        pdf.setFontSize(11);
-        recommendation.recommendations.alternatives.forEach((alt: any, index: number) => {
-          pdf.text(`${index + 1}. ${alt.type}`, margin + 5, yPosition);
-          yPosition += 6;
-          pdf.text(`   점도: ${alt.viscosity}`, margin + 10, yPosition);
-          yPosition += 5;
-          pdf.text(`   타입: ${alt.oilType}`, margin + 10, yPosition);
-          yPosition += 5;
-          pdf.text(`   교환주기: ${alt.interval}`, margin + 10, yPosition);
-          yPosition += 5;
-          pdf.text(`   예상비용: ${alt.estimatedCost}`, margin + 10, yPosition);
-          yPosition += 8;
-        });
-        yPosition += 5;
-      }
-      
-      // 새 페이지 추가 (추천 이유용)
-      pdf.addPage();
-      yPosition = 20;
-      
-      // 추천 이유 섹션
-      pdf.setFontSize(14);
-      pdf.text('4. 추천 이유', margin, yPosition);
-      yPosition += 15;
-      
-      // 차량 요소
-      pdf.setFontSize(12);
-      pdf.text('차량 특성:', margin, yPosition);
-      yPosition += 8;
-      
-      pdf.setFontSize(10);
-      recommendation.recommendations.reasoning.vehicleFactors.forEach((factor: string) => {
-        // 긴 텍스트를 여러 줄로 분할
-        const lines = pdf.splitTextToSize(`• ${factor}`, contentWidth - 10);
-        lines.forEach((line: string) => {
-          pdf.text(line, margin + 5, yPosition);
-          yPosition += 5;
-        });
-        yPosition += 2;
-      });
-      yPosition += 5;
-      
-      // 주행 요소
-      pdf.setFontSize(12);
-      pdf.text('주행 조건:', margin, yPosition);
-      yPosition += 8;
-      
-      pdf.setFontSize(10);
-      recommendation.recommendations.reasoning.drivingFactors.forEach((factor: string) => {
-        // 긴 텍스트를 여러 줄로 분할
-        const lines = pdf.splitTextToSize(`• ${factor}`, contentWidth - 10);
-        lines.forEach((line: string) => {
-          pdf.text(line, margin + 5, yPosition);
-          yPosition += 5;
-        });
-        yPosition += 2;
-      });
-      
-      // 푸터
-      yPosition = pdf.internal.pageSize.getHeight() - 20;
-      pdf.setFontSize(8);
-      pdf.text('이 보고서는 차량 엔진오일 추천 시스템에서 자동 생성되었습니다.', margin, yPosition);
-      
+
       // PDF 다운로드
       const fileName = `엔진오일_추천보고서_${wizardData?.vehicleInfo?.manufacturer || ''}_${wizardData?.vehicleInfo?.model || ''}_${currentDate.replace(/\./g, '')}.pdf`;
       pdf.save(fileName);
