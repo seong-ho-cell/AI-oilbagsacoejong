@@ -499,7 +499,7 @@ export function OilRecommendationResults({ recommendation, onStartOver, wizardDa
                           </div>
                         </div>
                       </DialogTrigger>
-                      <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+                      <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto" aria-describedby="brand-description">
                         <DialogHeader>
                           <DialogTitle className="flex items-center gap-2">
                             {(() => {
@@ -508,6 +508,9 @@ export function OilRecommendationResults({ recommendation, onStartOver, wizardDa
                             })()}
                             {brand.brand} - {brand.product}
                           </DialogTitle>
+                          <div id="brand-description" className="sr-only">
+                            {brand.brand} 오일 제품의 상세 기술 사양 및 정보
+                          </div>
                         </DialogHeader>
                         
                         <div className="space-y-6 mt-4">
@@ -606,81 +609,89 @@ export function OilRecommendationResults({ recommendation, onStartOver, wizardDa
                             )}
 
                             {/* 전문 기술 수치 추가 */}
-                            {oilSpecs && '기술수치' in oilSpecs && (
+                            {(brand.기술수치 || (oilSpecs && '기술수치' in oilSpecs)) && (
                               <div className="bg-gradient-to-r from-blue-50 to-blue-100 p-4 rounded-lg border border-blue-200">
                                 <h4 className="font-semibold text-blue-800 mb-3 flex items-center gap-2">
                                   <BarChart3 className="w-4 h-4" />
                                   전문 기술 수치
                                 </h4>
                                 <div className="space-y-2 text-sm">
-                                  {oilSpecs.기술수치?.HTHS && (
-                                    <div className="p-3 bg-white rounded-lg border-l-4 border-blue-500">
-                                      <div className="flex justify-between items-center mb-1">
-                                        <span className="font-medium text-slate-700">고온 보호 성능</span>
-                                        <span className="text-xs text-blue-600 font-mono">{oilSpecs.기술수치.HTHS}</span>
-                                      </div>
-                                      <div className="text-xs text-slate-600">
-                                        {parseFloat(oilSpecs.기술수치.HTHS) >= 3.5 
-                                          ? "🛡️ DPF 완벽 보호, 터보엔진 안전, 고속주행 적합" 
-                                          : "⚠️ 연비 중시형, DPF 차량 부적합"}
-                                      </div>
-                                    </div>
-                                  )}
-                                  {oilSpecs.기술수치?.TBN && (
-                                    <div className="p-3 bg-white rounded-lg border-l-4 border-green-500">
-                                      <div className="flex justify-between items-center mb-1">
-                                        <span className="font-medium text-slate-700">산성 중화 능력</span>
-                                        <span className="text-xs text-green-600 font-mono">{oilSpecs.기술수치.TBN}</span>
-                                      </div>
-                                      <div className="text-xs text-slate-600">
-                                        🧪 엔진 내부 산성물질 중화, 오일 수명 연장, 부품 부식 방지
-                                      </div>
-                                    </div>
-                                  )}
-                                  {oilSpecs.기술수치?.점도지수 && (
-                                    <div className="p-3 bg-white rounded-lg border-l-4 border-purple-500">
-                                      <div className="flex justify-between items-center mb-1">
-                                        <span className="font-medium text-slate-700">온도 안정성</span>
-                                        <span className="text-xs text-purple-600 font-mono">{oilSpecs.기술수치.점도지수}</span>
-                                      </div>
-                                      <div className="text-xs text-slate-600">
-                                        🌡️ 사계절 일정한 점도 유지, 겨울 시동성 + 여름 보호성능
-                                      </div>
-                                    </div>
-                                  )}
-                                  {oilSpecs.기술수치?.NOACK증발도 && (
-                                    <div className="p-3 bg-white rounded-lg border-l-4 border-orange-500">
-                                      <div className="flex justify-between items-center mb-1">
-                                        <span className="font-medium text-slate-700">증발 손실</span>
-                                        <span className="text-xs text-orange-600 font-mono">{oilSpecs.기술수치.NOACK증발도}</span>
-                                      </div>
-                                      <div className="text-xs text-slate-600">
-                                        💨 고온에서 오일 소모량, 낮을수록 보충 빈도 감소
-                                      </div>
-                                    </div>
-                                  )}
-                                  {oilSpecs.기술수치?.인화점 && (
-                                    <div className="p-3 bg-white rounded-lg border-l-4 border-red-500">
-                                      <div className="flex justify-between items-center mb-1">
-                                        <span className="font-medium text-slate-700">열적 안전성</span>
-                                        <span className="text-xs text-red-600 font-mono">{oilSpecs.기술수치.인화점}</span>
-                                      </div>
-                                      <div className="text-xs text-slate-600">
-                                        🔥 고온 환경 안전성, 터보/스포츠 주행 시 화재 방지
-                                      </div>
-                                    </div>
-                                  )}
-                                  {oilSpecs.기술수치?.유동점 && (
-                                    <div className="p-3 bg-white rounded-lg border-l-4 border-cyan-500">
-                                      <div className="flex justify-between items-center mb-1">
-                                        <span className="font-medium text-slate-700">저온 시동성</span>
-                                        <span className="text-xs text-cyan-600 font-mono">{oilSpecs.기술수치.유동점}</span>
-                                      </div>
-                                      <div className="text-xs text-slate-600">
-                                        ❄️ 겨울철 시동 용이성, 낮을수록 추위에 강함
-                                      </div>
-                                    </div>
-                                  )}
+                                  {(() => {
+                                    // 브랜드별 기술수치가 있으면 우선 사용, 없으면 카테고리 기본값 사용
+                                    const techSpecs = brand.기술수치 || oilSpecs.기술수치;
+                                    return (
+                                      <>
+                                        {techSpecs?.HTHS && (
+                                          <div className="p-3 bg-white rounded-lg border-l-4 border-blue-500">
+                                            <div className="flex justify-between items-center mb-1">
+                                              <span className="font-medium text-slate-700">고온 보호 성능</span>
+                                              <span className="text-xs text-blue-600 font-mono">{techSpecs.HTHS}</span>
+                                            </div>
+                                            <div className="text-xs text-slate-600">
+                                              {parseFloat(techSpecs.HTHS) >= 3.5 
+                                                ? "🛡️ DPF 완벽 보호, 터보엔진 안전, 고속주행 적합" 
+                                                : "⚠️ 연비 중시형, DPF 차량 부적합"}
+                                            </div>
+                                          </div>
+                                        )}
+                                        {techSpecs?.TBN && (
+                                          <div className="p-3 bg-white rounded-lg border-l-4 border-green-500">
+                                            <div className="flex justify-between items-center mb-1">
+                                              <span className="font-medium text-slate-700">산성 중화 능력</span>
+                                              <span className="text-xs text-green-600 font-mono">{techSpecs.TBN}</span>
+                                            </div>
+                                            <div className="text-xs text-slate-600">
+                                              🧪 엔진 내부 산성물질 중화, 오일 수명 연장, 부품 부식 방지
+                                            </div>
+                                          </div>
+                                        )}
+                                        {techSpecs?.점도지수 && (
+                                          <div className="p-3 bg-white rounded-lg border-l-4 border-purple-500">
+                                            <div className="flex justify-between items-center mb-1">
+                                              <span className="font-medium text-slate-700">온도 안정성</span>
+                                              <span className="text-xs text-purple-600 font-mono">{techSpecs.점도지수}</span>
+                                            </div>
+                                            <div className="text-xs text-slate-600">
+                                              🌡️ 사계절 일정한 점도 유지, 겨울 시동성 + 여름 보호성능
+                                            </div>
+                                          </div>
+                                        )}
+                                        {techSpecs?.NOACK증발도 && (
+                                          <div className="p-3 bg-white rounded-lg border-l-4 border-orange-500">
+                                            <div className="flex justify-between items-center mb-1">
+                                              <span className="font-medium text-slate-700">증발 손실</span>
+                                              <span className="text-xs text-orange-600 font-mono">{techSpecs.NOACK증발도}</span>
+                                            </div>
+                                            <div className="text-xs text-slate-600">
+                                              💨 고온에서 오일 소모량, 낮을수록 보충 빈도 감소
+                                            </div>
+                                          </div>
+                                        )}
+                                        {techSpecs?.인화점 && (
+                                          <div className="p-3 bg-white rounded-lg border-l-4 border-red-500">
+                                            <div className="flex justify-between items-center mb-1">
+                                              <span className="font-medium text-slate-700">열적 안전성</span>
+                                              <span className="text-xs text-red-600 font-mono">{techSpecs.인화점}</span>
+                                            </div>
+                                            <div className="text-xs text-slate-600">
+                                              🔥 고온 환경 안전성, 터보/스포츠 주행 시 화재 방지
+                                            </div>
+                                          </div>
+                                        )}
+                                        {techSpecs?.유동점 && (
+                                          <div className="p-3 bg-white rounded-lg border-l-4 border-cyan-500">
+                                            <div className="flex justify-between items-center mb-1">
+                                              <span className="font-medium text-slate-700">저온 시동성</span>
+                                              <span className="text-xs text-cyan-600 font-mono">{techSpecs.유동점}</span>
+                                            </div>
+                                            <div className="text-xs text-slate-600">
+                                              ❄️ 겨울철 시동 용이성, 낮을수록 추위에 강함
+                                            </div>
+                                          </div>
+                                        )}
+                                      </>
+                                    );
+                                  })()}
                                 </div>
                                 {/* DPF 호환성 표시 */}
                                 {oilSpecs.기술수치?.HTHS && (
