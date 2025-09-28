@@ -9,6 +9,8 @@ import { useState } from "react";
 import { apiRequest } from "@/lib/queryClient";
 import { useLocation } from "wouter";
 import type { WearAssessment } from "@shared/schema";
+import jsPDF from 'jspdf';
+import html2canvas from 'html2canvas';
 
 interface RecommendationData {
   recommendations: {
@@ -148,9 +150,169 @@ export function OilRecommendationResults({ recommendation, onStartOver, wizardDa
     }
   };
 
-  const handleDownloadReport = () => {
-    // In a real implementation, this would generate a PDF report
-    console.log("Generating PDF report...");
+  const handleDownloadReport = async () => {
+    if (!data) {
+      console.error('추천 데이터가 없습니다.');
+      return;
+    }
+
+    try {
+      // PDF 생성을 위한 새로운 jsPDF 인스턴스 생성
+      const pdf = new jsPDF('p', 'mm', 'a4');
+      
+      // 한국어 지원을 위한 기본 설정
+      let yPosition = 20;
+      const pageWidth = pdf.internal.pageSize.getWidth();
+      const margin = 20;
+      const contentWidth = pageWidth - (margin * 2);
+      
+      // 제목
+      pdf.setFontSize(20);
+      pdf.text('차량 엔진오일 추천 보고서', margin, yPosition);
+      yPosition += 15;
+      
+      // 생성 날짜
+      pdf.setFontSize(10);
+      const currentDate = new Date().toLocaleDateString('ko-KR');
+      pdf.text(`생성일: ${currentDate}`, margin, yPosition);
+      yPosition += 15;
+      
+      // 차량 정보 섹션
+      pdf.setFontSize(14);
+      pdf.text('1. 차량 정보', margin, yPosition);
+      yPosition += 10;
+      
+      pdf.setFontSize(11);
+      if (wizardData?.vehicleInfo) {
+        const vehicleInfo = wizardData.vehicleInfo;
+        pdf.text(`제조사: ${vehicleInfo.manufacturer}`, margin + 5, yPosition);
+        yPosition += 6;
+        pdf.text(`모델: ${vehicleInfo.model}`, margin + 5, yPosition);
+        yPosition += 6;
+        pdf.text(`연식: ${vehicleInfo.year}`, margin + 5, yPosition);
+        yPosition += 6;
+        pdf.text(`엔진 타입: ${vehicleInfo.engineType === 'gasoline' ? '가솔린' : '디젤'}`, margin + 5, yPosition);
+        yPosition += 6;
+        pdf.text(`터보차저: ${vehicleInfo.hasTurbo ? '있음' : '없음'}`, margin + 5, yPosition);
+        yPosition += 15;
+      }
+      
+      // 주 추천 섹션
+      pdf.setFontSize(14);
+      pdf.text('2. 주 추천 오일', margin, yPosition);
+      yPosition += 10;
+      
+      pdf.setFontSize(11);
+      const primary = data.recommendations.primary;
+      pdf.text(`점도: ${primary.viscosity}`, margin + 5, yPosition);
+      yPosition += 6;
+      pdf.text(`타입: ${primary.type}`, margin + 5, yPosition);
+      yPosition += 6;
+      pdf.text(`API 등급: ${primary.apiRating}`, margin + 5, yPosition);
+      yPosition += 6;
+      pdf.text(`ACEA 등급: ${primary.aceaRating}`, margin + 5, yPosition);
+      yPosition += 6;
+      if (primary.manufacturerApproval) {
+        pdf.text(`제조사 승인: ${primary.manufacturerApproval}`, margin + 5, yPosition);
+        yPosition += 6;
+      }
+      pdf.text(`교환 주기: ${primary.drainInterval}`, margin + 5, yPosition);
+      yPosition += 6;
+      pdf.text(`예상 비용: ${primary.estimatedCost}`, margin + 5, yPosition);
+      yPosition += 15;
+      
+      // 추천 브랜드
+      pdf.setFontSize(12);
+      pdf.text('추천 브랜드:', margin + 5, yPosition);
+      yPosition += 8;
+      
+      pdf.setFontSize(10);
+      primary.brands.slice(0, 5).forEach((brand, index) => {
+        const stars = '★'.repeat(Math.floor(brand.rating)) + '☆'.repeat(5 - Math.floor(brand.rating));
+        pdf.text(`${index + 1}. ${brand.brand} ${brand.product} (${stars})`, margin + 10, yPosition);
+        yPosition += 5;
+      });
+      yPosition += 10;
+      
+      // 대안 추천
+      if (data.recommendations.alternatives.length > 0) {
+        pdf.setFontSize(14);
+        pdf.text('3. 대안 추천', margin, yPosition);
+        yPosition += 10;
+        
+        pdf.setFontSize(11);
+        data.recommendations.alternatives.forEach((alt, index) => {
+          pdf.text(`${index + 1}. ${alt.type}`, margin + 5, yPosition);
+          yPosition += 6;
+          pdf.text(`   점도: ${alt.viscosity}`, margin + 10, yPosition);
+          yPosition += 5;
+          pdf.text(`   타입: ${alt.oilType}`, margin + 10, yPosition);
+          yPosition += 5;
+          pdf.text(`   교환주기: ${alt.interval}`, margin + 10, yPosition);
+          yPosition += 5;
+          pdf.text(`   예상비용: ${alt.estimatedCost}`, margin + 10, yPosition);
+          yPosition += 8;
+        });
+        yPosition += 5;
+      }
+      
+      // 새 페이지 추가 (추천 이유용)
+      pdf.addPage();
+      yPosition = 20;
+      
+      // 추천 이유 섹션
+      pdf.setFontSize(14);
+      pdf.text('4. 추천 이유', margin, yPosition);
+      yPosition += 15;
+      
+      // 차량 요소
+      pdf.setFontSize(12);
+      pdf.text('차량 특성:', margin, yPosition);
+      yPosition += 8;
+      
+      pdf.setFontSize(10);
+      data.recommendations.reasoning.vehicleFactors.forEach((factor) => {
+        // 긴 텍스트를 여러 줄로 분할
+        const lines = pdf.splitTextToSize(`• ${factor}`, contentWidth - 10);
+        lines.forEach((line: string) => {
+          pdf.text(line, margin + 5, yPosition);
+          yPosition += 5;
+        });
+        yPosition += 2;
+      });
+      yPosition += 5;
+      
+      // 주행 요소
+      pdf.setFontSize(12);
+      pdf.text('주행 조건:', margin, yPosition);
+      yPosition += 8;
+      
+      pdf.setFontSize(10);
+      data.recommendations.reasoning.drivingFactors.forEach((factor) => {
+        // 긴 텍스트를 여러 줄로 분할
+        const lines = pdf.splitTextToSize(`• ${factor}`, contentWidth - 10);
+        lines.forEach((line: string) => {
+          pdf.text(line, margin + 5, yPosition);
+          yPosition += 5;
+        });
+        yPosition += 2;
+      });
+      
+      // 푸터
+      yPosition = pdf.internal.pageSize.getHeight() - 20;
+      pdf.setFontSize(8);
+      pdf.text('이 보고서는 차량 엔진오일 추천 시스템에서 자동 생성되었습니다.', margin, yPosition);
+      
+      // PDF 다운로드
+      const fileName = `엔진오일_추천보고서_${wizardData?.vehicleInfo?.manufacturer || ''}_${wizardData?.vehicleInfo?.model || ''}_${currentDate.replace(/\./g, '')}.pdf`;
+      pdf.save(fileName);
+      
+      console.log('PDF 보고서가 성공적으로 생성되었습니다.');
+      
+    } catch (error) {
+      console.error('PDF 생성 중 오류 발생:', error);
+      alert('보고서 생성 중 오류가 발생했습니다. 다시 시도해주세요.');
+    }
   };
 
   const handleSaveRecommendation = () => {
