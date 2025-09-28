@@ -291,8 +291,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
               '가솔린 엔진에 최적화된 첨가제 패키지를 선택했습니다'
           ],
           drivingFactors: [
+            `🇰🇷 한국 4계절 기후 (-20°C ~ 35°C)에 최적화된 점도를 선택했습니다`,
             `누적 주행거리 ${vehicleMileageRange === 'high' ? '20만km+' : vehicleMileageRange === 'medium-high' ? '15-20만km' : vehicleMileageRange === 'medium' ? '10-15만km' : vehicleMileageRange === 'medium-low' ? '5-10만km' : '5만km 미만'}와 연간 ${annualMileageCategory === 'high' ? '고주행' : annualMileageCategory === 'normal' ? '일반주행' : '저주행'} 패턴에 맞춘 ${drainInterval} 교환주기를 적용했습니다`,
             `${data.drivingConditions.drivingPattern === 'mixed' ? '복합형' : data.drivingConditions.drivingPattern} 주행환경이 오일 열화에 미치는 영향을 고려했습니다`,
+            `겨울철 저온(-20°C)에서 시동성과 여름철 고온(35°C)에서 보호성능을 모두 고려했습니다`,
             `${data.drivingConditions.trafficFrequency === 'frequent' ? '잦은 교통체증' : data.drivingConditions.trafficFrequency === 'occasional' ? '가끔 교통체증' : '원활한 교통'} 상황이 엔진오일의 산화와 오염에 영향을 미칩니다`
           ]
         }

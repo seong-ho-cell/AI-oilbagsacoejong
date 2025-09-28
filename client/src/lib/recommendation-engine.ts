@@ -417,6 +417,9 @@ export function generateOilRecommendation(
     `연간 ${drivingConditions.annualMileage === 'low' ? '단거리' : drivingConditions.annualMileage === 'normal' ? '일반' : '장거리'} 주행거리를 고려한 오일 교환 간격을 설정했습니다`,
     `고속도로 비율 ${drivingConditions.highwayRatio === 'high' ? '높음' : drivingConditions.highwayRatio === 'medium' ? '보통' : '낮음'}을 반영한 오일 선택입니다`
   ];
+
+  // 디버깅을 위한 로그 추가
+  console.log('추천 엔진 - drivingFactors 생성:', drivingFactors);
   
   return {
     primary: {
