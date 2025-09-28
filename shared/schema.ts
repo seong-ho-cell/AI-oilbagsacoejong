@@ -80,12 +80,13 @@ export const drivingConditionsSchema = z.object({
 });
 
 export const environmentalFactorsSchema = z.object({
-  region: z.string().min(1, "기후 지역을 선택해주세요"),
-  seasonalCharacteristics: z.string().min(1, "계절별 온도 범위를 선택해주세요"),
-  parkingEnvironment: z.string().min(1, "주차 환경을 선택해주세요"),
-  maintenanceInterval: z.string().min(1, "유지보수 주기를 선택해주세요"),
-  oilPreference: z.string().optional(),
-  budgetLevel: z.string().min(1, "예산 수준을 선택해주세요"),
+  maintenanceInterval: z.string().min(1, "교환주기를 선택해주세요"),
+  oilPreference: z.string().min(1, "오일 타입을 선택해주세요"),
+  // 한국 4계절 기후 특성을 기본값으로 처리
+  region: z.string().default("korean-four-seasons"),
+  seasonalCharacteristics: z.string().default("moderate"), // -20°C ~ 35°C
+  parkingEnvironment: z.string().default("mixed"),
+  budgetLevel: z.string().default("standard"),
 });
 
 export const insertVehicleRecommendationSchema = createInsertSchema(vehicleRecommendations).omit({

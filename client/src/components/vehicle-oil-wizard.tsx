@@ -4,11 +4,11 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from "@/components/ui/form";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Car, ChevronLeft, ChevronRight, Save, Info, MapPin, Clock, Thermometer, Wrench } from "lucide-react";
+import { Car, ChevronLeft, ChevronRight, Save, Info, MapPin, Clock, Thermometer, Wrench, Droplets } from "lucide-react";
 import { Link } from "wouter";
 import { vehicleInfoSchema, drivingConditionsSchema, environmentalFactorsSchema, type VehicleInfo, type DrivingConditions, type EnvironmentalFactors } from "@shared/schema";
 import { getManufacturers, getModels, getVehicleYears } from "../data/vehicle-database";
@@ -614,102 +614,53 @@ export function VehicleOilWizard() {
         return (
           <div className="space-y-6">
             <div className="mb-6">
-              <h2 className="text-2xl font-bold text-slate-800 mb-2">환경 요인</h2>
-              <p className="text-slate-600">오일 성능에 영향을 주는 환경 조건들</p>
+              <h2 className="text-2xl font-bold text-slate-800 mb-2">오일 선택 옵션</h2>
+              <p className="text-slate-600">교환주기와 오일 타입을 선택해주세요</p>
             </div>
+
+            {/* 한국 기후 정보 카드 */}
+            <Card className="p-4 bg-gradient-to-r from-blue-50 to-green-50 border-blue-200">
+              <div className="flex items-start space-x-3">
+                <div className="bg-blue-100 p-2 rounded-lg">
+                  <Thermometer className="h-5 w-5 text-blue-600" />
+                </div>
+                <div>
+                  <h3 className="font-semibold text-slate-800 mb-2">🇰🇷 한국 4계절 기후 특성</h3>
+                  <p className="text-sm text-slate-600 mb-2">
+                    한국의 온도 변화 범위는 <strong>-20°C ~ 35°C</strong>로, 계절별 온도 차이가 크지만 예측 가능합니다.
+                  </p>
+                  <div className="grid grid-cols-2 gap-2 text-xs text-slate-600">
+                    <div>• 겨울: -20°C ~ 5°C (저점도 중요)</div>
+                    <div>• 여름: 25°C ~ 35°C (고온 보호 중요)</div>
+                    <div>• 봄/가을: 5°C ~ 25°C (안정성 중요)</div>
+                    <div>• 습도: 여름철 고습, 겨울철 건조</div>
+                  </div>
+                </div>
+              </div>
+            </Card>
 
             <Form {...environmentForm}>
               <form className="space-y-6">
-                <div className="grid grid-cols-2 gap-3 sm:gap-6">
-                  <FormField
-                    control={environmentForm.control}
-                    name="region"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>기후 지역</FormLabel>
-                        <Select onValueChange={field.onChange} value={field.value}>
-                          <FormControl>
-                            <SelectTrigger data-testid="select-region">
-                              <SelectValue placeholder="지역 선택" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value="temperate">온대 기후</SelectItem>
-                            <SelectItem value="cold">한랭 기후</SelectItem>
-                            <SelectItem value="hot">고온 건조 기후</SelectItem>
-                            <SelectItem value="tropical">열대 습윤 기후</SelectItem>
-                            <SelectItem value="variable">사계절 변화 기후</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={environmentForm.control}
-                    name="seasonalCharacteristics"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>계절별 온도 범위</FormLabel>
-                        <Select onValueChange={field.onChange} value={field.value}>
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder="온도 범위 선택" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value="mild">온화함 (-10°C ~ 30°C)</SelectItem>
-                            <SelectItem value="moderate">보통 (-20°C ~ 35°C)</SelectItem>
-                            <SelectItem value="extreme">극한 (-30°C ~ 40°C+)</SelectItem>
-                            <SelectItem value="hot">고온 (10°C ~ 45°C+)</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={environmentForm.control}
-                    name="parkingEnvironment"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>주차 환경</FormLabel>
-                        <Select onValueChange={field.onChange} value={field.value}>
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder="주차 환경 선택" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value="garage">실내 차고지</SelectItem>
-                            <SelectItem value="covered">지붕 있는 주차장</SelectItem>
-                            <SelectItem value="outdoor">실외 주차장</SelectItem>
-                            <SelectItem value="street">노상 주차</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <FormField
                     control={environmentForm.control}
                     name="maintenanceInterval"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>정비 주기 선호도</FormLabel>
+                        <FormLabel className="text-lg font-semibold">🔧 오일 교환주기</FormLabel>
+                        <FormDescription>
+                          원하는 오일 교환 간격을 선택하세요
+                        </FormDescription>
                         <Select onValueChange={field.onChange} value={field.value}>
                           <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder="정비 주기 선택" />
+                            <SelectTrigger className="h-12" data-testid="select-maintenance-interval">
+                              <SelectValue placeholder="교환주기 선택" />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            <SelectItem value="standard">표준 (10,000-15,000 km)</SelectItem>
-                            <SelectItem value="extended">연장 (15,000-20,000 km)</SelectItem>
-                            <SelectItem value="severe">혹독한 조건 (5,000-10,000 km)</SelectItem>
+                            <SelectItem value="severe">혹독한 조건 (5,000-7,500 km)</SelectItem>
+                            <SelectItem value="standard">표준 주기 (10,000-12,000 km)</SelectItem>
+                            <SelectItem value="extended">연장 주기 (15,000-20,000 km)</SelectItem>
                             <SelectItem value="manufacturer">제조사 권장</SelectItem>
                           </SelectContent>
                         </Select>
@@ -723,42 +674,21 @@ export function VehicleOilWizard() {
                     name="oilPreference"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>오일 타입 선호도</FormLabel>
+                        <FormLabel className="text-lg font-semibold">🛢️ 오일 타입</FormLabel>
+                        <FormDescription>
+                          선호하는 오일 타입을 선택하세요
+                        </FormDescription>
                         <Select onValueChange={field.onChange} value={field.value}>
                           <FormControl>
-                            <SelectTrigger>
+                            <SelectTrigger className="h-12" data-testid="select-oil-preference">
                               <SelectValue placeholder="오일 타입 선택" />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            <SelectItem value="conventional">일반 오일</SelectItem>
-                            <SelectItem value="synthetic-blend">세미 합성 오일</SelectItem>
-                            <SelectItem value="full-synthetic">완전 합성 오일</SelectItem>
-                            <SelectItem value="high-mileage">고주행 오일</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={environmentForm.control}
-                    name="budgetLevel"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>예산 수준</FormLabel>
-                        <Select onValueChange={field.onChange} value={field.value}>
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder="예산 수준 선택" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value="economy">경제형</SelectItem>
-                            <SelectItem value="standard">표준형</SelectItem>
-                            <SelectItem value="premium">프리미엄</SelectItem>
-                            <SelectItem value="no-limit">고성능/예산 무관</SelectItem>
+                            <SelectItem value="conventional">일반 오일 (경제적)</SelectItem>
+                            <SelectItem value="synthetic-blend">세미 합성 오일 (균형형)</SelectItem>
+                            <SelectItem value="full-synthetic">완전 합성 오일 (고성능)</SelectItem>
+                            <SelectItem value="high-mileage">고주행 오일 (15만km+)</SelectItem>
                           </SelectContent>
                         </Select>
                         <FormMessage />
@@ -769,27 +699,36 @@ export function VehicleOilWizard() {
               </form>
             </Form>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 lg:gap-6">
-              <Card className="p-3 sm:p-4 bg-blue-50 border-blue-200 text-center">
-                <div className="bg-blue-100 w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center mx-auto mb-2 sm:mb-3">
-                  <Thermometer className="h-5 w-5 sm:h-6 sm:w-6 text-blue-600" />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <Card className="p-4 bg-amber-50 border-amber-200">
+                <div className="flex items-start space-x-3">
+                  <div className="bg-amber-100 p-2 rounded-lg">
+                    <Clock className="h-5 w-5 text-amber-600" />
+                  </div>
+                  <div>
+                    <h3 className="font-semibold text-slate-800 mb-2">교환주기 가이드</h3>
+                    <ul className="text-sm text-slate-600 space-y-1">
+                      <li>• 혹독한 조건: 시내 주행, 잦은 정차</li>
+                      <li>• 표준 주기: 일반적인 주행 조건</li>
+                      <li>• 연장 주기: 고속도로 위주 주행</li>
+                    </ul>
+                  </div>
                 </div>
-                <h3 className="font-semibold text-slate-800 mb-1 text-sm sm:text-base">온도 범위</h3>
-                <p className="text-xs text-slate-600">오일 점도 선택에 영향</p>
               </Card>
-              <Card className="p-3 sm:p-4 bg-green-50 border-green-200 text-center">
-                <div className="bg-green-100 w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center mx-auto mb-2 sm:mb-3">
-                  <Car className="h-5 w-5 sm:h-6 sm:w-6 text-green-600" />
+              <Card className="p-4 bg-green-50 border-green-200">
+                <div className="flex items-start space-x-3">
+                  <div className="bg-green-100 p-2 rounded-lg">
+                    <Droplets className="h-5 w-5 text-green-600" />
+                  </div>
+                  <div>
+                    <h3 className="font-semibold text-slate-800 mb-2">오일 타입 가이드</h3>
+                    <ul className="text-sm text-slate-600 space-y-1">
+                      <li>• 일반 오일: 기본적인 보호 성능</li>
+                      <li>• 세미 합성: 성능과 경제성 균형</li>
+                      <li>• 완전 합성: 최고 성능과 보호</li>
+                    </ul>
+                  </div>
                 </div>
-                <h3 className="font-semibold text-slate-800 mb-1 text-sm sm:text-base">주차 환경</h3>
-                <p className="text-xs text-slate-600">오일 열화 속도에 영향</p>
-              </Card>
-              <Card className="p-3 sm:p-4 bg-amber-50 border-amber-200 text-center">
-                <div className="bg-amber-100 w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center mx-auto mb-2 sm:mb-3">
-                  <Clock className="h-5 w-5 sm:h-6 sm:w-6 text-amber-600" />
-                </div>
-                <h3 className="font-semibold text-slate-800 mb-1 text-sm sm:text-base">정비 주기</h3>
-                <p className="text-xs text-slate-600">서비스 주기 결정</p>
               </Card>
             </div>
           </div>
