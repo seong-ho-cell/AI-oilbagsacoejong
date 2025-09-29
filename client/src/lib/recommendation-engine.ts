@@ -199,9 +199,13 @@ export function generateOilRecommendation(
   let recommendedViscosity = baseOil;
   let oilType = '완전 합성 오일';
   
+  // 디젤 엔진 여부 먼저 확인
+  const isDiesel = vehicleInfo.engineType === 'diesel';
+  
   // Adjust based on engine type and driving conditions
-  if (vehicleInfo.engineType === 'diesel') {
-    // 디젤 엔진의 경우 HTHS 3.5 이상 필요
+  if (isDiesel) {
+    // 디젤 엔진의 경우 DPF/SCR 시스템으로 인해 ACEA C3 규격 필수
+    // 5W-30을 초과하는 점도의 제조사 승인 제품이 없음
     const isGermanPremium = vehicleInfo.manufacturer.toLowerCase().includes('bmw') || 
                            vehicleInfo.manufacturer.toLowerCase().includes('벤츠') || 
                            vehicleInfo.manufacturer.toLowerCase().includes('mercedes') ||
@@ -214,23 +218,18 @@ export function generateOilRecommendation(
     
     console.log('디젤 엔진 감지:', vehicleInfo.manufacturer, vehicleInfo.model, 'isGermanPremium:', isGermanPremium);
     
-    if (isGermanPremium && (baseOil === '5W-30' || baseOil === '0W-30' || baseOil === '5W-40')) {
-      recommendedViscosity = '5W-30 디젤';
-      oilType = '완전 합성 오일';
-      console.log('독일 프리미엄 디젤로 변경:', recommendedViscosity);
-    } else if (baseOil === '5W-30' || baseOil === '0W-30') {
-      recommendedViscosity = '5W-30 디젤';
-      console.log('일반 디젤로 변경:', recommendedViscosity);
-    }
+    // 디젤은 무조건 5W-30 디젤 (DPF/SCR 보호)
+    recommendedViscosity = '5W-30 디젤';
     oilType = '완전 합성 오일';
+    console.log('디젤 엔진: 5W-30 디젤 고정 (DPF/SCR 보호)');
   } else if (drivingConditions.annualMileage === 'high' || drivingConditions.annualMileage === 'very-high') {
     if (baseOil === '5W-30') {
-      recommendedViscosity = '5W-40'; // Higher viscosity for high mileage
+      recommendedViscosity = '5W-40'; // Higher viscosity for high mileage gasoline
     }
     oilType = '완전 합성 오일';
   }
   
-  if (drivingConditions.aggressiveDrivingFrequency === 'frequently') {
+  if (!isDiesel && drivingConditions.aggressiveDrivingFrequency === 'frequently') {
     recommendedViscosity = '5W-40';
     oilType = '완전 합성 오일';
   }
@@ -250,19 +249,22 @@ export function generateOilRecommendation(
     isHighMileage: isHighMileage
   });
 
-  // 고주행/구형차 점도 상향 조정 (환경 조건보다 우선)
+  // 고주행/구형차 점도 상향 조정 (환경 조건보다 우선, 단 디젤은 제외)
   if (isOldVehicle || isHighMileage) {
     if (recommendedViscosity === '0W-20' || recommendedViscosity === '5W-20') {
       recommendedViscosity = '5W-30';
       console.log('구형/고주행차로 점도 상향:', recommendedViscosity);
-    } else if (recommendedViscosity === '5W-30' && (isOldVehicle && isHighMileage)) {
+    } else if (!isDiesel && recommendedViscosity === '5W-30' && (isOldVehicle && isHighMileage)) {
+      // 디젤은 DPF/SCR 보호를 위해 5W-30 고정, 가솔린만 5W-40 상향 가능
       recommendedViscosity = '5W-40';
-      console.log('구형+고주행차로 점도 대폭 상향:', recommendedViscosity);
+      console.log('구형+고주행 가솔린차로 점도 대폭 상향:', recommendedViscosity);
+    } else if (isDiesel && recommendedViscosity === '5W-30 디젤') {
+      console.log('디젤 엔진: DPF/SCR 보호를 위해 5W-30 디젤 유지 (구형/고주행이라도)');
     }
   }
 
-  // 환경 조건 기반 조정 (구형/고주행차가 아닐 때만)
-  if (!isOldVehicle && !isHighMileage) {
+  // 환경 조건 기반 조정 (구형/고주행차가 아닐 때만, 디젤 제외)
+  if (!isDiesel && !isOldVehicle && !isHighMileage) {
     if (environmentalFactors.region === 'hot' || environmentalFactors.seasonalCharacteristics === 'hot') {
       if (recommendedViscosity === '5W-30') {
         recommendedViscosity = '5W-40';
@@ -276,11 +278,14 @@ export function generateOilRecommendation(
         recommendedViscosity = '0W-30'; // 0W-20 대신 0W-30 사용
       }
     }
-  } else {
-    // 구형/고주행차는 추운 기후에도 최소 5W-30 이상 유지
+  } else if (!isDiesel) {
+    // 구형/고주행 가솔린차는 추운 기후에도 최소 5W-30 이상 유지
     if (environmentalFactors.region === 'cold' && recommendedViscosity === '5W-40') {
       recommendedViscosity = '5W-30'; // 5W-40에서 5W-30으로만 조정
     }
+  } else {
+    // 디젤은 모든 환경 조건에서 5W-30 디젤 고정
+    console.log('디젤 엔진: 모든 환경 조건에서 5W-30 디젤 유지 (DPF/SCR 보호)');
   }
   
   // Budget considerations
@@ -450,8 +455,8 @@ export function generateOilRecommendation(
     `${vehicleInfo.hasTurbo ? '터보차지드 엔진으로 고온 환경에서 우수한 보호성능' : '자연흡기 엔진으로 안정적인 윤활성능'}이 요구됩니다`,
     `${vehicleInfo.engineType === 'diesel' ? 
       (isGermanPremium ? 
-        'DPF 시스템과 터보차저 보호를 위해 고급 디젤 전용 오일이 필요합니다 (HTHS ≥ 3.5)' : 
-        'DPF 시스템 보호를 위해 HTHS ≥ 3.5 점도 유지가 필요합니다') : 
+        '⚙️ DPF/SCR 시스템 보호를 위해 ACEA C3 규격의 5W-30 디젤 전용 오일 고정 (고점도 승인 제품 없음)' : 
+        '⚙️ DPF/SCR 시스템 보호를 위해 Low SAPS 규격의 5W-30 디젤 전용 오일 필수 (제조사 승인)') : 
       '가솔린 엔진에 최적화된 첨가제 패키지를 선택했습니다'}`,
     `🔒 추천된 모든 브랜드는 ${vehicleInfo.manufacturer} 제조사에서 승인한 안전한 제품들입니다`
   ];
