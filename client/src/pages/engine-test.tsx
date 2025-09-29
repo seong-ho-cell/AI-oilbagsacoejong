@@ -945,16 +945,137 @@ const EngineTestPage = () => {
 
                   <Separator />
 
-                  {/* 위험 실린더 */}
-                  {wearAssessment.cylindersAtRisk && wearAssessment.cylindersAtRisk.length > 0 && (
-                    <Alert variant="destructive">
-                      <AlertTriangle className="h-4 w-4" />
-                      <AlertDescription>
-                        <strong>주의 필요 실린더:</strong> {wearAssessment.cylindersAtRisk.join(', ')}번
-                        <br />집중적인 모니터링과 점검이 필요합니다.
-                      </AlertDescription>
-                    </Alert>
-                  )}
+                  {/* 🔧 기통별 상세 분석 결과 */}
+                  <div className="space-y-4">
+                    <h3 className="text-lg font-medium flex items-center gap-2">
+                      🔧 기통별 상태 분석
+                      <span className="text-sm font-normal text-gray-500">
+                        ({testRequest.cylinderCount || 4}기통 엔진)
+                      </span>
+                    </h3>
+                    
+                    {/* 기통별 상태 그리드 */}
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                      {Array.from({ length: testRequest.cylinderCount || 4 }, (_, i) => {
+                        const cylinderNumber = i + 1;
+                        const isAtRisk = wearAssessment.cylindersAtRisk?.includes(cylinderNumber) || false;
+                        const compressionPsi = testResults.compressionPsi?.[i];
+                        const leakDownPct = testResults.leakDownPct?.[i];
+                        
+                        return (
+                          <Card 
+                            key={cylinderNumber} 
+                            className={`transition-all duration-300 ${
+                              isAtRisk 
+                                ? 'border-red-500 bg-red-50 dark:bg-red-900/20 shadow-lg' 
+                                : 'border-green-200 bg-green-50 dark:bg-green-900/20'
+                            }`}
+                          >
+                            <CardContent className="p-4 space-y-3">
+                              {/* 기통 번호 헤더 */}
+                              <div className="flex items-center justify-between">
+                                <h4 className="font-bold text-lg">
+                                  #{cylinderNumber}기통
+                                </h4>
+                                <div className={`w-4 h-4 rounded-full ${
+                                  isAtRisk ? 'bg-red-500' : 'bg-green-500'
+                                }`} />
+                              </div>
+                              
+                              {/* 상태 표시 */}
+                              <div className="text-center">
+                                <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
+                                  isAtRisk 
+                                    ? 'bg-red-100 text-red-800 dark:bg-red-800 dark:text-red-100' 
+                                    : 'bg-green-100 text-green-800 dark:bg-green-800 dark:text-green-100'
+                                }`}>
+                                  {isAtRisk ? '⚠️ 주의 필요' : '✅ 정상'}
+                                </span>
+                              </div>
+                              
+                              {/* 측정값 표시 */}
+                              <div className="space-y-2 text-sm">
+                                {compressionPsi !== undefined && (
+                                  <div className="flex justify-between">
+                                    <span className="text-gray-600 dark:text-gray-400">압축비:</span>
+                                    <span className={`font-medium ${
+                                      compressionPsi < 120 ? 'text-red-600' : 'text-green-600'
+                                    }`}>
+                                      {compressionPsi} PSI
+                                    </span>
+                                  </div>
+                                )}
+                                
+                                {leakDownPct !== undefined && (
+                                  <div className="flex justify-between">
+                                    <span className="text-gray-600 dark:text-gray-400">누설률:</span>
+                                    <span className={`font-medium ${
+                                      leakDownPct > 15 ? 'text-red-600' : 
+                                      leakDownPct > 10 ? 'text-yellow-600' : 'text-green-600'
+                                    }`}>
+                                      {leakDownPct}%
+                                    </span>
+                                  </div>
+                                )}
+                                
+                                {/* 기통별 상세 분석 데이터 표시 */}
+                                {testResults.cylinderAnalysis && (
+                                  <>
+                                    {testResults.cylinderAnalysis.cylinderTemperatures?.[i] && (
+                                      <div className="flex justify-between">
+                                        <span className="text-gray-600 dark:text-gray-400">온도:</span>
+                                        <span className="font-medium">
+                                          {testResults.cylinderAnalysis.cylinderTemperatures[i]}°C
+                                        </span>
+                                      </div>
+                                    )}
+                                    
+                                    {testResults.cylinderAnalysis.cylinderVibration?.[i] && (
+                                      <div className="flex justify-between">
+                                        <span className="text-gray-600 dark:text-gray-400">진동:</span>
+                                        <span className={`font-medium ${
+                                          testResults.cylinderAnalysis.cylinderVibration[i] > 70 ? 'text-red-600' : 'text-green-600'
+                                        }`}>
+                                          {testResults.cylinderAnalysis.cylinderVibration[i]}
+                                        </span>
+                                      </div>
+                                    )}
+                                    
+                                    {testResults.cylinderAnalysis.cylinderCombustionQuality?.[i] && (
+                                      <div className="flex justify-between">
+                                        <span className="text-gray-600 dark:text-gray-400">연소품질:</span>
+                                        <span className={`font-medium ${
+                                          testResults.cylinderAnalysis.cylinderCombustionQuality[i] === 'poor' ? 'text-red-600' :
+                                          testResults.cylinderAnalysis.cylinderCombustionQuality[i] === 'fair' ? 'text-yellow-600' :
+                                          'text-green-600'
+                                        }`}>
+                                          {testResults.cylinderAnalysis.cylinderCombustionQuality[i] === 'excellent' ? '우수' :
+                                           testResults.cylinderAnalysis.cylinderCombustionQuality[i] === 'good' ? '양호' :
+                                           testResults.cylinderAnalysis.cylinderCombustionQuality[i] === 'fair' ? '보통' : '불량'}
+                                        </span>
+                                      </div>
+                                    )}
+                                  </>
+                                )}
+                              </div>
+                            </CardContent>
+                          </Card>
+                        );
+                      })}
+                    </div>
+                    
+                    {/* 위험 기통 요약 */}
+                    {wearAssessment.cylindersAtRisk && wearAssessment.cylindersAtRisk.length > 0 && (
+                      <Alert variant="destructive">
+                        <AlertTriangle className="h-4 w-4" />
+                        <AlertDescription>
+                          <strong>주의 필요 기통:</strong> {wearAssessment.cylindersAtRisk.join(', ')}번
+                          <br />📋 해당 기통들에 대한 집중적인 모니터링과 정밀 점검이 필요합니다.
+                          <br />🔧 권장사항: 압축비 재측정, 누설검사, 보어스코프 내부 점검
+                        </AlertDescription>
+                      </Alert>
+                    )}
+                  </div>
 
                   {/* 추정 원인 */}
                   <div className="space-y-4">
