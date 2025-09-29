@@ -675,6 +675,124 @@ function calculateWearAssessment(readings: TestReadings, odometerKm: number): We
       wearScore += 10;
       suspectedRootCauses.push("중간 수준 누설 - 정밀 점검 필요");
     }
+    
+    // 누설률이 높은 기통 식별
+    leakdowns.forEach((leakdown, index) => {
+      if (leakdown > 15) { // 15% 이상 누설하는 기통은 위험
+        if (!cylindersAtRisk.includes(index + 1)) {
+          cylindersAtRisk.push(index + 1);
+        }
+      }
+    });
+  }
+
+  // 🔧 기통별 상세 분석 (새로 추가된 기능)
+  if (readings.cylinderAnalysis) {
+    const cylAnalysis = readings.cylinderAnalysis;
+    
+    // 기통별 온도 분석
+    if (cylAnalysis.cylinderTemperatures && cylAnalysis.cylinderTemperatures.length > 0) {
+      const temps = cylAnalysis.cylinderTemperatures;
+      const avgTemp = temps.reduce((a, b) => a + b, 0) / temps.length;
+      const maxTemp = Math.max(...temps);
+      
+      if (maxTemp > avgTemp + 30) { // 평균 대비 30°C 이상 높은 기통
+        wearScore += 15;
+        suspectedRootCauses.push("기통별 온도 불균형 - 냉각계통 또는 연소 불량");
+        
+        temps.forEach((temp, index) => {
+          if (temp > avgTemp + 20) {
+            if (!cylindersAtRisk.includes(index + 1)) {
+              cylindersAtRisk.push(index + 1);
+            }
+          }
+        });
+      }
+    }
+    
+    // 기통별 진동 분석
+    if (cylAnalysis.cylinderVibration && cylAnalysis.cylinderVibration.length > 0) {
+      const vibrations = cylAnalysis.cylinderVibration;
+      const avgVibration = vibrations.reduce((a, b) => a + b, 0) / vibrations.length;
+      
+      vibrations.forEach((vibration, index) => {
+        if (vibration > 70) { // 높은 진동 수준
+          wearScore += 10;
+          suspectedRootCauses.push(`${index + 1}번 기통 과도한 진동 - 밸런싱 또는 마운트 문제`);
+          if (!cylindersAtRisk.includes(index + 1)) {
+            cylindersAtRisk.push(index + 1);
+          }
+        }
+      });
+    }
+    
+    // 기통별 오일 소모량 분석
+    if (cylAnalysis.cylinderOilConsumption && cylAnalysis.cylinderOilConsumption.length > 0) {
+      const oilConsumption = cylAnalysis.cylinderOilConsumption;
+      const avgConsumption = oilConsumption.reduce((a, b) => a + b, 0) / oilConsumption.length;
+      
+      oilConsumption.forEach((consumption, index) => {
+        if (consumption > avgConsumption * 2) { // 평균 대비 2배 이상 소모
+          wearScore += 15;
+          suspectedRootCauses.push(`${index + 1}번 기통 과도한 오일 소모 - 피스톤링 또는 밸브시일 손상`);
+          if (!cylindersAtRisk.includes(index + 1)) {
+            cylindersAtRisk.push(index + 1);
+          }
+        }
+      });
+    }
+    
+    // 기통별 연소 품질 분석
+    if (cylAnalysis.cylinderCombustionQuality && cylAnalysis.cylinderCombustionQuality.length > 0) {
+      const combustionQuality = cylAnalysis.cylinderCombustionQuality;
+      
+      combustionQuality.forEach((quality, index) => {
+        if (quality === "poor") {
+          wearScore += 20;
+          suspectedRootCauses.push(`${index + 1}번 기통 연소 불량 - 연료분사기 또는 점화계통 문제`);
+          if (!cylindersAtRisk.includes(index + 1)) {
+            cylindersAtRisk.push(index + 1);
+          }
+        } else if (quality === "fair") {
+          wearScore += 8;
+          suspectedRootCauses.push(`${index + 1}번 기통 연소 품질 저하 - 점검 필요`);
+        }
+      });
+    }
+    
+    // 기통별 카본 축적 분석
+    if (cylAnalysis.cylinderCarbonDeposit && cylAnalysis.cylinderCarbonDeposit.length > 0) {
+      const carbonDeposits = cylAnalysis.cylinderCarbonDeposit;
+      
+      carbonDeposits.forEach((carbon, index) => {
+        if (carbon === "heavy") {
+          wearScore += 15;
+          suspectedRootCauses.push(`${index + 1}번 기통 심한 카본 축적 - 청소 또는 첨가제 필요`);
+          intervalAdjustmentPct -= 10; // 교환 주기 단축
+        } else if (carbon === "moderate") {
+          wearScore += 5;
+          suspectedRootCauses.push(`${index + 1}번 기통 카본 축적 - 주의 관찰`);
+        }
+      });
+    }
+    
+    // 기통별 마모 패턴 분석
+    if (cylAnalysis.cylinderWearPattern && cylAnalysis.cylinderWearPattern.length > 0) {
+      const wearPatterns = cylAnalysis.cylinderWearPattern;
+      
+      wearPatterns.forEach((pattern, index) => {
+        if (pattern === "excessive") {
+          wearScore += 25;
+          suspectedRootCauses.push(`${index + 1}번 기통 과도한 마모 - 즉시 정밀 점검 필요`);
+          if (!cylindersAtRisk.includes(index + 1)) {
+            cylindersAtRisk.push(index + 1);
+          }
+        } else if (pattern === "irregular") {
+          wearScore += 12;
+          suspectedRootCauses.push(`${index + 1}번 기통 불규칙 마모 - 정렬 또는 밸런싱 검토`);
+        }
+      });
+    }
   }
 
   // UOA 분석 평가
