@@ -62,7 +62,8 @@ const EngineTestPage = () => {
       "오일분석 키트": false
     },
     budgetLevel: "standard",
-    timeAvailable: "2-4시간" as "2-4시간"
+    timeAvailable: "2-4시간" as "2-4시간",
+    cylinderCount: 4 // 기본값 4기통
   });
   const [testPlan, setTestPlan] = useState<EngineTestPlan | null>(null);
   const [testResults, setTestResults] = useState<Partial<TestReadings>>({});
@@ -378,7 +379,7 @@ const EngineTestPage = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="engineType">엔진 타입</Label>
                   <Select 
@@ -396,6 +397,31 @@ const EngineTestPage = () => {
                       <SelectItem value="diesel">디젤</SelectItem>
                       <SelectItem value="hybrid">하이브리드</SelectItem>
                       <SelectItem value="electric">전기</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="cylinderCount">🔧 기통 수</Label>
+                  <Select 
+                    value={testRequest.cylinderCount?.toString() || "4"}
+                    onValueChange={(value) => setTestRequest(prev => ({
+                      ...prev,
+                      cylinderCount: parseInt(value)
+                    }))}
+                  >
+                    <SelectTrigger data-testid="select-cylinder-count">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="2">2기통</SelectItem>
+                      <SelectItem value="3">3기통</SelectItem>
+                      <SelectItem value="4">4기통</SelectItem>
+                      <SelectItem value="5">5기통</SelectItem>
+                      <SelectItem value="6">6기통</SelectItem>
+                      <SelectItem value="8">8기통</SelectItem>
+                      <SelectItem value="10">10기통</SelectItem>
+                      <SelectItem value="12">12기통</SelectItem>
+                      <SelectItem value="16">16기통</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -641,7 +667,7 @@ const EngineTestPage = () => {
                   <Label className="text-base font-medium">압축비 테스트 (PSI)</Label>
                 </div>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                  {[1, 2, 3, 4].map((cylinder) => (
+                  {Array.from({ length: testRequest.cylinderCount || 4 }, (_, i) => i + 1).map((cylinder) => (
                     <div key={cylinder} className="space-y-2">
                       <Label htmlFor={`compression-${cylinder}`}>실린더 {cylinder}</Label>
                       <Input
@@ -669,7 +695,7 @@ const EngineTestPage = () => {
                   <Label className="text-base font-medium">누설 검사 (%)</Label>
                 </div>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                  {[1, 2, 3, 4].map((cylinder) => (
+                  {Array.from({ length: testRequest.cylinderCount || 4 }, (_, i) => i + 1).map((cylinder) => (
                     <div key={cylinder} className="space-y-2">
                       <Label htmlFor={`leakdown-${cylinder}`}>실린더 {cylinder}</Label>
                       <Input
