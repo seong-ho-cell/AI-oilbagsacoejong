@@ -54,11 +54,8 @@ export function VehicleOilWizard() {
     defaultValues: wizardData.vehicleInfo || {
       manufacturer: "",
       model: "",
-      year: "",
-      engineType: "",
-      mileageRange: "",
-      hasTurbo: false,
-      currentOil: "",
+      cylinderCount: 4,
+      fuelType: "",
     },
   });
 
@@ -82,29 +79,23 @@ export function VehicleOilWizard() {
   const manufacturers = getManufacturers();
   const selectedManufacturer = vehicleForm.watch("manufacturer");
   const selectedModel = vehicleForm.watch("model");
-  const selectedYear = vehicleForm.watch("year");
+  // year 필드 제거됨
   const models = selectedManufacturer ? getModels(selectedManufacturer) : [];
-  const years = selectedManufacturer && selectedModel ? getVehicleYears(selectedManufacturer, selectedModel) : [];
+  // years 변수 제거됨
 
   // 차량 정보 변경 시 후속 단계들 리셋
   useEffect(() => {
-    // 제조사가 변경되면 모델과 연식 리셋
+    // 제조사가 변경되면 모델 리셋
     if (selectedManufacturer) {
       vehicleForm.setValue("model", "");
-      vehicleForm.setValue("year", "");
     }
   }, [selectedManufacturer]);
 
-  useEffect(() => {
-    // 모델이 변경되면 연식 리셋
-    if (selectedModel) {
-      vehicleForm.setValue("year", "");
-    }
-  }, [selectedModel]);
+  // 모델 변경 시 별도 리셋 불필요
 
   useEffect(() => {
     // 차량 정보가 변경되면 주행조건과 환경요인 폼 리셋
-    if (selectedManufacturer || selectedModel || selectedYear) {
+    if (selectedManufacturer || selectedModel) {
       drivingForm.reset({});
       environmentForm.reset({
         region: "",
@@ -122,7 +113,7 @@ export function VehicleOilWizard() {
         environmentalFactors: undefined
       }));
     }
-  }, [selectedManufacturer, selectedModel, selectedYear]);
+  }, [selectedManufacturer, selectedModel]);
 
   // 실제 입력된 필드를 기반으로 진행률 계산
   const calculateProgress = () => {
@@ -130,13 +121,12 @@ export function VehicleOilWizard() {
     const drivingValues = drivingForm.getValues();
     const environmentValues = environmentForm.getValues();
     
-    // 차량정보 필드 (필수: 5개, hasTurbo는 진행률 계산에서 제외)
+    // 차량정보 필드 (필수: 4개)
     const vehicleFields = [
       vehicleValues.manufacturer,
       vehicleValues.model,
-      vehicleValues.year,
-      vehicleValues.engineType,
-      vehicleValues.mileageRange
+      vehicleValues.fuelType,
+      vehicleValues.cylinderCount
     ].filter(value => value && value.toString().trim() !== '');
     
     // 주행조건 필드 (6개)
@@ -160,7 +150,7 @@ export function VehicleOilWizard() {
     ].filter(value => value && value.toString().trim() !== '');
     
     const totalCompleted = vehicleFields.length + drivingFields.length + environmentFields.length;
-    const totalFields = 5 + 6 + 6; // 총 17개 필수 필드 (hasTurbo 제외)
+    const totalFields = 4 + 6 + 6; // 총 16개 필수 필드
     
     return Math.min((totalCompleted / totalFields) * 100, 100);
   };
@@ -255,9 +245,8 @@ export function VehicleOilWizard() {
                         <FormLabel>제조사</FormLabel>
                         <Select onValueChange={(value) => {
                           field.onChange(value);
-                          // 제조사 변경 시 모델과 연식 초기화
+                          // 제조사 변경 시 모델 초기화
                           vehicleForm.setValue("model", "");
-                          vehicleForm.setValue("year", "");
                         }} value={field.value || ""}>
                           <FormControl>
                             <SelectTrigger>
@@ -291,8 +280,7 @@ export function VehicleOilWizard() {
                         <FormLabel>모델</FormLabel>
                         <Select onValueChange={(value) => {
                           field.onChange(value);
-                          // 모델 변경 시 연식 초기화
-                          vehicleForm.setValue("year", "");
+                          // 모델 변경됨
                         }} value={field.value || ""} disabled={!selectedManufacturer}>
                           <FormControl>
                             <SelectTrigger>
@@ -312,48 +300,24 @@ export function VehicleOilWizard() {
                     )}
                   />
 
-                  <FormField
-                    control={vehicleForm.control}
-                    name="year"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>연식</FormLabel>
-                        <Select onValueChange={field.onChange} value={field.value || ""} disabled={!selectedModel}>
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder={selectedModel ? "연식 선택" : "먼저 모델을 선택하세요"} />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            {years.slice().reverse().map((year: string) => (
-                              <SelectItem key={year} value={year}>
-                                {year}년
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+                  {/* 연식 선택 제거됨 */}
 
                   <FormField
                     control={vehicleForm.control}
-                    name="engineType"
+                    name="fuelType"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>엔진 타입</FormLabel>
-                        <Select onValueChange={(value) => { console.log("엔진타입:", value); field.onChange(value); }} value={field.value || ""}>
+                        <FormLabel>연료 타입</FormLabel>
+                        <Select onValueChange={(value) => { console.log("연료타입:", value); field.onChange(value); }} value={field.value || ""}>
                           <FormControl>
                             <SelectTrigger>
-                              <SelectValue placeholder="엔진 타입 선택" />
+                              <SelectValue placeholder="연료 타입 선택" />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
                             <SelectItem value="gasoline">가솔린</SelectItem>
                             <SelectItem value="diesel">디젤</SelectItem>
-                            <SelectItem value="hybrid">하이브리드</SelectItem>
-                            <SelectItem value="electric">전기</SelectItem>
+                            <SelectItem value="lpg">LPG</SelectItem>
                           </SelectContent>
                         </Select>
                         <FormMessage />
@@ -363,22 +327,22 @@ export function VehicleOilWizard() {
 
                   <FormField
                     control={vehicleForm.control}
-                    name="mileageRange"
+                    name="cylinderCount"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>누적 주행거리</FormLabel>
-                        <Select onValueChange={field.onChange} value={field.value || ""}>
+                        <FormLabel>엔진 기통수</FormLabel>
+                        <Select onValueChange={(value) => field.onChange(Number(value))} value={String(field.value || "")}>
                           <FormControl>
                             <SelectTrigger>
-                              <SelectValue placeholder="주행거리 선택" />
+                              <SelectValue placeholder="기통수 선택" />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            <SelectItem value="low">5만km 미만 (저주행)</SelectItem>
-                            <SelectItem value="medium-low">5만~10만km (일반)</SelectItem>
-                            <SelectItem value="medium">10만~15만km (보통)</SelectItem>
-                            <SelectItem value="medium-high">15만~20만km (고주행)</SelectItem>
-                            <SelectItem value="high">20만km 이상 (고주행)</SelectItem>
+                            <SelectItem value="3">3기통</SelectItem>
+                            <SelectItem value="4">4기통</SelectItem>
+                            <SelectItem value="6">6기통</SelectItem>
+                            <SelectItem value="8">8기통</SelectItem>
+                            <SelectItem value="12">12기통</SelectItem>
                           </SelectContent>
                         </Select>
                         <FormMessage />
@@ -386,57 +350,8 @@ export function VehicleOilWizard() {
                     )}
                   />
 
-                  <FormField
-                    control={vehicleForm.control}
-                    name="currentOil"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>현재 사용 오일 점도</FormLabel>
-                        <Select onValueChange={(value) => { console.log("현재오일:", value); field.onChange(value); }} value={field.value || ""}>
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder="현재 오일 점도 선택" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value="0W-16">0W-16</SelectItem>
-                            <SelectItem value="0W-20">0W-20</SelectItem>
-                            <SelectItem value="0W-30">0W-30</SelectItem>
-                            <SelectItem value="0W-40">0W-40</SelectItem>
-                            <SelectItem value="5W-20">5W-20</SelectItem>
-                            <SelectItem value="5W-30">5W-30</SelectItem>
-                            <SelectItem value="5W-40">5W-40</SelectItem>
-                            <SelectItem value="5W-50">5W-50</SelectItem>
-                            <SelectItem value="10W-30">10W-30</SelectItem>
-                            <SelectItem value="10W-40">10W-40</SelectItem>
-                            <SelectItem value="15W-40">15W-40</SelectItem>
-                            <SelectItem value="20W-50">20W-50</SelectItem>
-                            <SelectItem value="모름">모름/처음 교체</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+                  {/* 현재 사용 오일과 터보 필드 제거됨 */}
                 </div>
-
-                <FormField
-                  control={vehicleForm.control}
-                  name="hasTurbo"
-                  render={({ field }) => (
-                    <FormItem className="flex flex-row items-start space-x-3 space-y-0">
-                      <FormControl>
-                        <Checkbox
-                          checked={field.value}
-                          onCheckedChange={field.onChange}
-                        />
-                      </FormControl>
-                      <div className="space-y-1 leading-none">
-                        <FormLabel>터보 엔진</FormLabel>
-                      </div>
-                    </FormItem>
-                  )}
-                />
               </form>
             </Form>
 
