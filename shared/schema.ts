@@ -63,8 +63,11 @@ export const insertUserSchema = createInsertSchema(users).pick({
 export const vehicleInfoSchema = z.object({
   manufacturer: z.string().min(1, "제조사를 선택해주세요"),
   model: z.string().min(1, "모델을 선택해주세요"),
-  cylinderCount: z.number().min(3).max(12, "3-12기통을 선택해주세요"),
-  fuelType: z.string().min(1, "연료 타입을 선택해주세요"),
+  year: z.string().min(1, "연식을 선택해주세요"),
+  engineType: z.string().min(1, "엔진 타입을 선택해주세요"),
+  mileageRange: z.string().min(1, "주행거리를 선택해주세요"),
+  hasTurbo: z.boolean().default(false),
+  currentOil: z.string().optional(),
 });
 
 export const drivingConditionsSchema = z.object({
