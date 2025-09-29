@@ -209,25 +209,15 @@ const EngineTestPage = () => {
         </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-4 bg-white dark:bg-gray-800 shadow-lg rounded-xl p-2 border-0">
+        <TabsList className="grid w-full grid-cols-3 bg-white dark:bg-gray-800 shadow-lg rounded-xl p-2 border-0">
           <TabsTrigger 
             value="test-methods" 
             data-testid="tab-test-methods"
             className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-500 data-[state=active]:to-indigo-500 data-[state=active]:text-white rounded-lg transition-all duration-300 hover:bg-gray-100 dark:hover:bg-gray-700"
           >
             <Wrench className="w-4 h-4 mr-2" />
-            <span className="hidden sm:inline">테스트 방법</span>
-            <span className="sm:hidden">방법</span>
-          </TabsTrigger>
-          <TabsTrigger 
-            value="test-plan" 
-            disabled={!testPlan} 
-            data-testid="tab-test-plan"
-            className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-green-500 data-[state=active]:to-emerald-500 data-[state=active]:text-white rounded-lg transition-all duration-300 hover:bg-gray-100 dark:hover:bg-gray-700 disabled:opacity-50"
-          >
-            <ClipboardCheck className="w-4 h-4 mr-2" />
-            <span className="hidden sm:inline">테스트 계획</span>
-            <span className="sm:hidden">계획</span>
+            <span className="hidden sm:inline">차량 정보</span>
+            <span className="sm:hidden">차량</span>
           </TabsTrigger>
           <TabsTrigger 
             value="test-results" 
@@ -235,8 +225,8 @@ const EngineTestPage = () => {
             className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-orange-500 data-[state=active]:to-red-500 data-[state=active]:text-white rounded-lg transition-all duration-300 hover:bg-gray-100 dark:hover:bg-gray-700"
           >
             <Activity className="w-4 h-4 mr-2" />
-            <span className="hidden sm:inline">결과 입력</span>
-            <span className="sm:hidden">결과</span>
+            <span className="hidden sm:inline">진단 데이터 입력</span>
+            <span className="sm:hidden">진단</span>
           </TabsTrigger>
           <TabsTrigger 
             value="wear-analysis" 
@@ -245,12 +235,12 @@ const EngineTestPage = () => {
             className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-pink-500 data-[state=active]:text-white rounded-lg transition-all duration-300 hover:bg-gray-100 dark:hover:bg-gray-700 disabled:opacity-50"
           >
             <TrendingUp className="w-4 h-4 mr-2" />
-            <span className="hidden sm:inline">마모 분석</span>
-            <span className="sm:hidden">분석</span>
+            <span className="hidden sm:inline">AI 분석 결과</span>
+            <span className="sm:hidden">AI 분석</span>
           </TabsTrigger>
         </TabsList>
 
-        {/* 테스트 방법 탭 */}
+        {/* 측정 데이터 입력 탭 */}
         <TabsContent value="test-methods" className="space-y-6">
           <Card className="bg-gradient-to-br from-white via-blue-50 to-indigo-50 dark:from-gray-800 dark:via-gray-700 dark:to-blue-900 border-0 shadow-xl">
             <CardHeader className="pb-6">
@@ -265,7 +255,7 @@ const EngineTestPage = () => {
                     </span>
                   </CardTitle>
                   <CardDescription className="mt-2 text-lg">
-                    🚗 차량 정보와 사용 가능한 장비를 입력하면 AI가 맞춤형 테스트 방법을 제시합니다
+                    🚗 차량 정보를 입력하고 진단장비로 측정한 데이터를 입력하면 AI가 엔진 상태를 분석합니다
                   </CardDescription>
                 </div>
                 <div className="hidden lg:block">
@@ -477,175 +467,42 @@ const EngineTestPage = () => {
                 </Label>
               </div>
 
-              {/* 보유 장비 */}
+              <Separator className="my-6" />
+              
+              {/* 🔧 기통 수 선택 */}
               <div className="space-y-4">
-                <Label>보유한 진단 장비</Label>
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                  {Object.entries(testRequest.equipment || {}).map(([equipment, checked]) => (
-                    <div key={equipment} className="flex items-center space-x-2">
-                      <Checkbox
-                        id={equipment}
-                        checked={checked}
-                        onCheckedChange={(checked) => setTestRequest(prev => ({
-                          ...prev,
-                          equipment: { ...prev.equipment!, [equipment]: !!checked }
-                        }))}
-                        data-testid={`checkbox-${equipment.replace(/\s+/g, '-').toLowerCase()}`}
-                      />
-                      <Label htmlFor={equipment} className="text-sm">{equipment}</Label>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* 예산 및 시간 */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="budget">예산 수준</Label>
-                  <Select 
-                    value={testRequest.budgetLevel || "standard"}
-                    onValueChange={(value) => setTestRequest(prev => ({
-                      ...prev,
-                      budgetLevel: value as "basic" | "standard" | "premium"
-                    }))}
-                  >
-                    <SelectTrigger data-testid="select-budget">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="basic">기본 (5만원 이하)</SelectItem>
-                      <SelectItem value="standard">표준 (5-15만원)</SelectItem>
-                      <SelectItem value="premium">프리미엄 (15만원 이상)</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="time">소요 시간</Label>
-                  <Select 
-                    value={testRequest.timeAvailable || "2-4시간"}
-                    onValueChange={(value) => setTestRequest(prev => ({
-                      ...prev,
-                      timeAvailable: value as "1시간 이내" | "2-4시간" | "하루 종일" | "여러 날"
-                    }))}
-                  >
-                    <SelectTrigger data-testid="select-time">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="1시간 이내">1시간 이내</SelectItem>
-                      <SelectItem value="2-4시간">2-4시간</SelectItem>
-                      <SelectItem value="하루 종일">하루 종일</SelectItem>
-                      <SelectItem value="여러 날">여러 날</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-
-              {/* 증상 */}
-              <div className="space-y-2">
-                <Label htmlFor="symptoms">현재 증상 (선택사항)</Label>
-                <Textarea
-                  id="symptoms"
-                  placeholder="예: 시동시 소음, 오일 소모량 증가, 출력 저하 등"
-                  value={testRequest.symptoms?.join(', ') || ""}
-                  onChange={(e) => setTestRequest(prev => ({
+                <Label className="text-base font-medium">기통 수 선택</Label>
+                <Select
+                  value={testRequest.cylinderCount?.toString() || "4"}
+                  onValueChange={(value) => setTestRequest(prev => ({
                     ...prev,
-                    symptoms: e.target.value.split(',').map(s => s.trim()).filter(s => s)
+                    cylinderCount: parseInt(value)
                   }))}
-                  data-testid="textarea-symptoms"
-                />
+                >
+                  <SelectTrigger data-testid="select-cylinder-count">
+                    <SelectValue placeholder="기통 수를 선택하세요" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {Array.from({ length: 10 }, (_, i) => i + 3).map((count) => (
+                      <SelectItem key={count} value={count.toString()}>
+                        {count}기통
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
 
               <Button 
-                onClick={handleGenerateTestMethods}
-                disabled={generateTestMethods.isPending}
+                onClick={() => setActiveTab("test-results")}
                 className="w-full"
-                data-testid="button-generate-test-methods"
+                data-testid="button-go-to-measurement"
               >
-                {generateTestMethods.isPending ? "AI 분석 중..." : "맞춤형 테스트 방법 생성"}
+                📊 측정 데이터 입력하기
               </Button>
             </CardContent>
           </Card>
         </TabsContent>
 
-        {/* 테스트 계획 탭 */}
-        <TabsContent value="test-plan" className="space-y-6">
-          {testPlan && (
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <ClipboardCheck className="w-5 h-5" />
-                  AI 추천 테스트 계획
-                </CardTitle>
-                <CardDescription>
-                  총 소요시간: {testPlan.totalDurationMin}분 | 
-                  난이도: {testPlan.difficultyLevel === 'easy' ? '쉬움' : testPlan.difficultyLevel === 'medium' ? '보통' : '어려움'} |
-                  예상비용: {testPlan.estimatedCostRange}
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                {testPlan.steps?.map((step, index) => (
-                  <Card key={step.id} className="border-l-4 border-l-blue-500">
-                    <CardHeader className="pb-3">
-                      <div className="flex items-center justify-between">
-                        <CardTitle className="text-lg flex items-center gap-2">
-                          <Badge variant="outline">단계 {step.priorityOrder}</Badge>
-                          {step.name}
-                        </CardTitle>
-                        <div className="flex items-center gap-2">
-                          <Badge variant={step.difficulty === 'easy' ? 'default' : step.difficulty === 'medium' ? 'secondary' : 'destructive'}>
-                            {step.difficulty === 'easy' ? '쉬움' : step.difficulty === 'medium' ? '보통' : '어려움'}
-                          </Badge>
-                          <Badge variant="outline">
-                            <Clock className="w-3 h-3 mr-1" />
-                            {step.durationMin}분
-                          </Badge>
-                        </div>
-                      </div>
-                    </CardHeader>
-                    <CardContent className="space-y-3">
-                      <p className="text-gray-700 dark:text-gray-300">{step.description}</p>
-                      
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div>
-                          <Label className="text-sm font-medium">필요 도구</Label>
-                          <div className="flex flex-wrap gap-1 mt-1">
-                            {step.tools.map((tool) => (
-                              <Badge key={tool} variant="secondary" className="text-xs">{tool}</Badge>
-                            ))}
-                          </div>
-                        </div>
-                        <div>
-                          <Label className="text-sm font-medium">측정 데이터</Label>
-                          <div className="flex flex-wrap gap-1 mt-1">
-                            {step.dataToCapture.map((data) => (
-                              <Badge key={data} variant="outline" className="text-xs">{data}</Badge>
-                            ))}
-                          </div>
-                        </div>
-                      </div>
-
-                      {step.safetyNotes && (
-                        <Alert>
-                          <AlertTriangle className="h-4 w-4" />
-                          <AlertDescription>
-                            <strong>안전 주의사항:</strong> {step.safetyNotes}
-                          </AlertDescription>
-                        </Alert>
-                      )}
-                    </CardContent>
-                  </Card>
-                ))}
-                
-                <div className="flex justify-center pt-4">
-                  <Button onClick={() => setActiveTab("test-results")} data-testid="button-start-testing">
-                    테스트 시작하기
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          )}
-        </TabsContent>
 
         {/* 테스트 결과 입력 탭 */}
         <TabsContent value="test-results" className="space-y-6">
