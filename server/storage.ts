@@ -276,4 +276,5 @@ export class DatabaseStorage implements IStorage {
   }
 }
 
-export const storage = new DatabaseStorage();
+// 임시로 메모리 스토리지 사용 (데이터베이스 엔드포인트 비활성화 문제 해결용)
+export const storage = new MemStorage();
