@@ -84,7 +84,7 @@ const EngineTestPage = () => {
     mutationFn: async (request: EngineTestRequest) => {
       console.log('테스트 방법 요청:', request);
       const response = await apiRequest('POST', '/api/engine-test/methods', request);
-      return response;
+      return await response.json();
     },
     onSuccess: (data: any) => {
       console.log('테스트 방법 응답:', data);
@@ -110,7 +110,7 @@ const EngineTestPage = () => {
     mutationFn: async (result: EngineTestResult) => {
       console.log('테스트 결과 제출:', result);
       const response = await apiRequest('POST', '/api/engine-test/results', result);
-      return response;
+      return await response.json();
     },
     onSuccess: (data: any) => {
       console.log('테스트 결과 응답:', data);
