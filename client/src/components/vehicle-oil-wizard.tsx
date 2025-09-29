@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Car, ChevronLeft, ChevronRight, Save, Info, MapPin, Clock, Thermometer, Wrench, Droplets } from "lucide-react";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { vehicleInfoSchema, drivingConditionsSchema, environmentalFactorsSchema, type VehicleInfo, type DrivingConditions, type EnvironmentalFactors } from "@shared/schema";
 import { getManufacturers, getModels, getVehicleYears } from "../data/vehicle-database";
 import { getManufacturerLogo } from "@/data/manufacturer-logos";
@@ -29,6 +29,57 @@ export function VehicleOilWizard() {
   const [wizardData, setWizardData] = useState<Partial<WizardData>>({});
   const [recommendationResult, setRecommendationResult] = useState(null);
   const { toast } = useToast();
+  const [location] = useLocation();
+
+  // URL 파라미터에서 엔진 테스트 결과 읽기
+  useEffect(() => {
+    const urlParams = new URLSearchParams(location.split('?')[1] || '');
+    const engineTestData = {
+      manufacturer: urlParams.get('manufacturer'),
+      model: urlParams.get('model'),
+      year: urlParams.get('year'),
+      engineType: urlParams.get('engineType'),
+      mileageRange: urlParams.get('mileageRange'),
+      wearScore: urlParams.get('wearScore'),
+      wearLevel: urlParams.get('wearLevel'),
+      cylindersAtRisk: urlParams.get('cylindersAtRisk')
+    };
+
+    // 엔진 테스트에서 온 데이터가 있으면 초기값 설정
+    if (engineTestData.manufacturer && engineTestData.model) {
+      const initialVehicleInfo = {
+        manufacturer: engineTestData.manufacturer,
+        model: engineTestData.model,
+        year: engineTestData.year || "",
+        engineType: engineTestData.engineType || "",
+        mileageRange: engineTestData.mileageRange || "high",
+        hasTurbo: false,
+        currentOil: ""
+      };
+
+      // 마모 분석 결과에 따른 운전 조건 추정
+      const wearScore = parseInt(engineTestData.wearScore || '0');
+      const estimatedConditions = {
+        annualMileage: wearScore > 50 ? "high" : "medium",
+        drivingPattern: wearScore > 70 ? "aggressive" : "normal",
+        trafficFrequency: "frequent",
+        highwayRatio: wearScore > 60 ? "low" : "medium",
+        shortTripFrequency: wearScore > 40 ? "frequent" : "occasional",
+        aggressiveDrivingFrequency: wearScore > 50 ? "frequent" : "rare"
+      };
+
+      setWizardData({
+        vehicleInfo: initialVehicleInfo,
+        drivingConditions: estimatedConditions
+      });
+
+      // 알림 메시지
+      toast({
+        title: "엔진 테스트 결과 반영",
+        description: `${engineTestData.manufacturer} ${engineTestData.model} 차량 정보와 마모 분석 결과가 반영되었습니다.`,
+      });
+    }
+  }, [location, toast]);
 
   const generateRecommendation = useMutation({
     mutationFn: async (data: WizardData) => {

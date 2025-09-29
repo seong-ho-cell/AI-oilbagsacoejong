@@ -56,6 +56,7 @@ import {
 } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
 import { getManufacturers, getModels, getVehicleYears } from "@/data/vehicle-database";
+import { useLocation } from "wouter";
 
 const EngineTestPage = () => {
   const [activeTab, setActiveTab] = useState("test-methods");
@@ -95,6 +96,7 @@ const EngineTestPage = () => {
   
   
   const { toast } = useToast();
+  const [, navigate] = useLocation();
 
   // 테스트 방법 생성 API 호출
   const generateTestMethods = useMutation({
@@ -169,6 +171,24 @@ const EngineTestPage = () => {
         variant: "destructive"
       });
     }
+  };
+
+  const handleViewOilRecommendations = () => {
+    // 엔진 테스트 결과를 오일 추천 시스템으로 전달
+    const vehicleData = {
+      manufacturer: testRequest.vehicleInfo?.manufacturer || '',
+      model: testRequest.vehicleInfo?.model || '',
+      year: testRequest.vehicleInfo?.year || '',
+      engineType: testRequest.vehicleInfo?.engineType || '',
+      mileageRange: testRequest.vehicleInfo?.mileageRange || 'high',
+      wearScore: wearAssessment?.wearScore?.toString() || '0',
+      wearLevel: wearAssessment?.wearLevel || 'low',
+      cylindersAtRisk: wearAssessment?.cylindersAtRisk?.join(',') || ''
+    };
+    
+    // URL 파라미터로 차량 정보와 마모 분석 결과 전달
+    const params = new URLSearchParams(vehicleData);
+    navigate(`/?${params.toString()}`);
   };
 
   const handleSubmitResults = () => {
@@ -932,7 +952,7 @@ const EngineTestPage = () => {
                             },
                             { 
                               factor: '연소효율', 
-                              score: testResults.fuelDilutionPct ? Math.max(0, 100 - testResults.fuelDilutionPct * 20) : 90,
+                              score: 90, // 연소효율 기본값
                               fullMark: 100 
                             },
                             { 
@@ -1160,8 +1180,12 @@ const EngineTestPage = () => {
               </Card>
 
               <div className="flex justify-center">
-                <Button className="w-full" data-testid="button-view-recommendations">
-                  맞춤형 오일 추천 보기
+                <Button 
+                  className="w-full" 
+                  data-testid="button-view-recommendations"
+                  onClick={handleViewOilRecommendations}
+                >
+                  🛢️ 맞춤형 오일 추천 받기
                 </Button>
               </div>
             </>
