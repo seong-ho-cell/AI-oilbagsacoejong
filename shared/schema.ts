@@ -109,6 +109,8 @@ export const engineTestRequestSchema = z.object({
   }),
   budgetLevel: z.enum(["basic", "standard", "premium"]),
   timeAvailable: z.enum(["1시간 이내", "2-4시간", "하루 종일", "여러 날"]),
+  // 기통별 분석 전용 필드 (엔진 테스트에만 사용)
+  cylinderCount: z.number().min(2).max(16).optional(), // 2~16기통
 });
 
 export const testStepSchema = z.object({
@@ -154,6 +156,17 @@ export const testReadingsSchema = z.object({
   dtcs: z.array(z.string()).optional(),
   blowBy: z.enum(["none", "low", "medium", "high"]).optional(),
   borescopeFindings: z.enum(["normal", "varnish", "scuffing", "scored"]).optional(),
+  
+  // 기통별 상세 분석 데이터
+  cylinderAnalysis: z.object({
+    cylinderTemperatures: z.array(z.number()).optional(), // 기통별 온도 (°C)
+    cylinderVibration: z.array(z.number()).optional(), // 기통별 진동 수준 (0-100)
+    cylinderNoiseLevel: z.array(z.number()).optional(), // 기통별 노이즈 (dB)
+    cylinderOilConsumption: z.array(z.number()).optional(), // 기통별 오일 소모량 (ml/1000km)
+    cylinderCombustionQuality: z.array(z.enum(["excellent", "good", "fair", "poor"])).optional(), // 기통별 연소 품질
+    cylinderCarbonDeposit: z.array(z.enum(["minimal", "light", "moderate", "heavy"])).optional(), // 기통별 카본 축적
+    cylinderWearPattern: z.array(z.enum(["normal", "irregular", "excessive"])).optional(), // 기통별 마모 패턴
+  }).optional(),
 });
 
 export const engineTestResultSchema = z.object({
