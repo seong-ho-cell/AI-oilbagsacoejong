@@ -29,6 +29,23 @@ import {
   AlertCircle
 } from "lucide-react";
 import { 
+  BarChart, 
+  Bar, 
+  XAxis, 
+  YAxis, 
+  CartesianGrid, 
+  Tooltip, 
+  ResponsiveContainer,
+  RadarChart,
+  PolarGrid,
+  PolarAngleAxis,
+  PolarRadiusAxis,
+  Radar,
+  Cell,
+  PieChart,
+  Pie
+} from 'recharts';
+import { 
   type EngineTestRequest, 
   type EngineTestPlan, 
   type EngineTestResult, 
@@ -763,6 +780,190 @@ const EngineTestPage = () => {
                          wearAssessment.wearLevel === 'moderate' ? '중간 마모' : '낮은 마모'}
                       </Badge>
                     </div>
+                  </div>
+
+                  <Separator />
+
+                  {/* 엔진 블록 다이어그램 */}
+                  <div className="space-y-4">
+                    <h3 className="text-lg font-medium flex items-center gap-2">
+                      <Activity className="w-5 h-5" />
+                      엔진 블록 상태 (기통별 분석)
+                    </h3>
+                    <div className="bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-900 rounded-lg p-6">
+                      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        {Array.from({ length: testRequest.cylinderCount || 4 }, (_, i) => {
+                          const cylinder = i + 1;
+                          const isAtRisk = wearAssessment.cylindersAtRisk?.includes(cylinder);
+                          const compressionValue = (testResults.compressionPsi && testResults.compressionPsi[i]) || 0;
+                          const leakValue = (testResults.leakDownPct && testResults.leakDownPct[i]) || 0;
+                          
+                          return (
+                            <div 
+                              key={cylinder}
+                              className={`relative rounded-lg p-4 border-2 transition-all duration-300 ${
+                                isAtRisk 
+                                  ? 'border-red-500 bg-red-50 dark:bg-red-900/20' 
+                                  : 'border-green-500 bg-green-50 dark:bg-green-900/20'
+                              }`}
+                              data-testid={`cylinder-status-${cylinder}`}
+                            >
+                              <div className="text-center space-y-2">
+                                <div className={`w-16 h-20 mx-auto rounded-lg flex items-center justify-center text-white font-bold text-lg ${
+                                  isAtRisk ? 'bg-red-500' : 'bg-green-500'
+                                }`}>
+                                  #{cylinder}
+                                </div>
+                                <div className="text-xs space-y-1">
+                                  <div>압축: {compressionValue}PSI</div>
+                                  <div>누설: {leakValue}%</div>
+                                </div>
+                                <Badge 
+                                  variant={isAtRisk ? 'destructive' : 'default'}
+                                  className="text-xs"
+                                >
+                                  {isAtRisk ? '위험' : '정상'}
+                                </Badge>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+
+                  <Separator />
+
+                  {/* 압축비 & 누설률 차트 */}
+                  <div className="space-y-4">
+                    <h3 className="text-lg font-medium flex items-center gap-2">
+                      <BarChart3 className="w-5 h-5" />
+                      기통별 측정 데이터 분석
+                    </h3>
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                      {/* 압축비 차트 */}
+                      <Card>
+                        <CardHeader className="pb-2">
+                          <CardTitle className="text-base">압축비 (PSI)</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                          <ResponsiveContainer width="100%" height={200}>
+                            <BarChart data={Array.from({ length: testRequest.cylinderCount || 4 }, (_, i) => ({
+                              cylinder: `#${i + 1}`,
+                              value: (testResults.compressionPsi && testResults.compressionPsi[i]) || 0,
+                              status: wearAssessment.cylindersAtRisk?.includes(i + 1) ? 'risk' : 'normal'
+                            }))}>
+                              <CartesianGrid strokeDasharray="3 3" />
+                              <XAxis dataKey="cylinder" />
+                              <YAxis />
+                              <Tooltip 
+                                formatter={(value) => [`${value} PSI`, '압축비']}
+                                labelFormatter={(label) => `기통 ${label}`}
+                              />
+                              <Bar dataKey="value" radius={[4, 4, 0, 0]}>
+                                {Array.from({ length: testRequest.cylinderCount || 4 }, (_, i) => (
+                                  <Cell 
+                                    key={i} 
+                                    fill={wearAssessment.cylindersAtRisk?.includes(i + 1) ? '#ef4444' : '#22c55e'} 
+                                  />
+                                ))}
+                              </Bar>
+                            </BarChart>
+                          </ResponsiveContainer>
+                        </CardContent>
+                      </Card>
+
+                      {/* 누설률 차트 */}
+                      <Card>
+                        <CardHeader className="pb-2">
+                          <CardTitle className="text-base">누설률 (%)</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                          <ResponsiveContainer width="100%" height={200}>
+                            <BarChart data={Array.from({ length: testRequest.cylinderCount || 4 }, (_, i) => ({
+                              cylinder: `#${i + 1}`,
+                              value: (testResults.leakDownPct && testResults.leakDownPct[i]) || 0,
+                              status: wearAssessment.cylindersAtRisk?.includes(i + 1) ? 'risk' : 'normal'
+                            }))}>
+                              <CartesianGrid strokeDasharray="3 3" />
+                              <XAxis dataKey="cylinder" />
+                              <YAxis />
+                              <Tooltip 
+                                formatter={(value) => [`${value}%`, '누설률']}
+                                labelFormatter={(label) => `기통 ${label}`}
+                              />
+                              <Bar dataKey="value" radius={[4, 4, 0, 0]}>
+                                {Array.from({ length: testRequest.cylinderCount || 4 }, (_, i) => (
+                                  <Cell 
+                                    key={i} 
+                                    fill={wearAssessment.cylindersAtRisk?.includes(i + 1) ? '#ef4444' : '#f59e0b'} 
+                                  />
+                                ))}
+                              </Bar>
+                            </BarChart>
+                          </ResponsiveContainer>
+                        </CardContent>
+                      </Card>
+                    </div>
+                  </div>
+
+                  <Separator />
+
+                  {/* 종합 엔진 상태 방사형 차트 */}
+                  <div className="space-y-4">
+                    <h3 className="text-lg font-medium flex items-center gap-2">
+                      <TrendingUp className="w-5 h-5" />
+                      종합 엔진 성능 분석
+                    </h3>
+                    <Card>
+                      <CardContent className="pt-6">
+                        <ResponsiveContainer width="100%" height={300}>
+                          <RadarChart data={[
+                            { 
+                              factor: '압축성능', 
+                              score: Math.max(0, 100 - (wearAssessment.wearScore || 0)),
+                              fullMark: 100 
+                            },
+                            { 
+                              factor: '밀폐성능', 
+                              score: testResults.leakDownPct ? 
+                                Math.max(0, 100 - (testResults.leakDownPct.reduce((a, b) => a + b, 0) / testResults.leakDownPct.length * 10)) : 85,
+                              fullMark: 100 
+                            },
+                            { 
+                              factor: '연소효율', 
+                              score: testResults.fuelDilutionPct ? Math.max(0, 100 - testResults.fuelDilutionPct * 20) : 90,
+                              fullMark: 100 
+                            },
+                            { 
+                              factor: '오일상태', 
+                              score: Math.max(0, 100 - (wearAssessment.wearScore || 0)),
+                              fullMark: 100 
+                            },
+                            { 
+                              factor: '신뢰도', 
+                              score: wearAssessment.confidence || 85,
+                              fullMark: 100 
+                            }
+                          ]}>
+                            <PolarGrid />
+                            <PolarAngleAxis dataKey="factor" className="text-sm" />
+                            <PolarRadiusAxis domain={[0, 100]} tick={false} />
+                            <Radar 
+                              name="엔진 성능" 
+                              dataKey="score" 
+                              stroke="#3b82f6" 
+                              fill="#3b82f6" 
+                              fillOpacity={0.3}
+                              strokeWidth={2}
+                            />
+                          </RadarChart>
+                        </ResponsiveContainer>
+                        <div className="text-center text-sm text-gray-600 dark:text-gray-400 mt-2">
+                          각 영역별 100점 만점 기준 성능 평가
+                        </div>
+                      </CardContent>
+                    </Card>
                   </div>
 
                   <Separator />
