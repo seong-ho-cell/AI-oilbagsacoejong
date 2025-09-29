@@ -235,18 +235,51 @@ export function generateOilRecommendation(
     oilType = '완전 합성 오일';
   }
   
-  // Adjust based on environmental factors
-  if (environmentalFactors.region === 'hot' || environmentalFactors.seasonalCharacteristics === 'hot') {
-    if (recommendedViscosity === '5W-30') {
+  // 차량 연식과 주행거리 고려
+  const vehicleYear = parseInt(vehicleInfo.year || '2020');
+  const currentYear = new Date().getFullYear();
+  const vehicleAge = currentYear - vehicleYear;
+  const isOldVehicle = vehicleAge > 10; // 10년 이상 구형차
+  const isHighMileage = vehicleInfo.mileageRange === 'high' || vehicleInfo.mileageRange === 'very-high';
+  
+  console.log('차량 분석:', {
+    year: vehicleYear,
+    age: vehicleAge,
+    isOld: isOldVehicle,
+    mileage: vehicleInfo.mileageRange,
+    isHighMileage: isHighMileage
+  });
+
+  // 고주행/구형차 점도 상향 조정 (환경 조건보다 우선)
+  if (isOldVehicle || isHighMileage) {
+    if (recommendedViscosity === '0W-20' || recommendedViscosity === '5W-20') {
+      recommendedViscosity = '5W-30';
+      console.log('구형/고주행차로 점도 상향:', recommendedViscosity);
+    } else if (recommendedViscosity === '5W-30' && (isOldVehicle && isHighMileage)) {
       recommendedViscosity = '5W-40';
+      console.log('구형+고주행차로 점도 대폭 상향:', recommendedViscosity);
     }
   }
-  
-  if (environmentalFactors.region === 'cold') {
-    if (recommendedViscosity === '5W-40') {
-      recommendedViscosity = '0W-30';
-    } else if (recommendedViscosity === '5W-30') {
-      recommendedViscosity = '0W-20';
+
+  // 환경 조건 기반 조정 (구형/고주행차가 아닐 때만)
+  if (!isOldVehicle && !isHighMileage) {
+    if (environmentalFactors.region === 'hot' || environmentalFactors.seasonalCharacteristics === 'hot') {
+      if (recommendedViscosity === '5W-30') {
+        recommendedViscosity = '5W-40';
+      }
+    }
+    
+    if (environmentalFactors.region === 'cold') {
+      if (recommendedViscosity === '5W-40') {
+        recommendedViscosity = '0W-30';
+      } else if (recommendedViscosity === '5W-30') {
+        recommendedViscosity = '0W-30'; // 0W-20 대신 0W-30 사용
+      }
+    }
+  } else {
+    // 구형/고주행차는 추운 기후에도 최소 5W-30 이상 유지
+    if (environmentalFactors.region === 'cold' && recommendedViscosity === '5W-40') {
+      recommendedViscosity = '5W-30'; // 5W-40에서 5W-30으로만 조정
     }
   }
   
