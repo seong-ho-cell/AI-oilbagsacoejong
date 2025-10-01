@@ -84,6 +84,10 @@ export function VehicleOilWizard() {
   const generateRecommendation = useMutation({
     mutationFn: async (data: WizardData) => {
       const response = await apiRequest("POST", "/api/recommendations", data);
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw errorData;
+      }
       return response.json();
     },
     onSuccess: (data) => {
@@ -91,12 +95,22 @@ export function VehicleOilWizard() {
       setCurrentStep(4);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
-    onError: (error) => {
-      toast({
-        title: "Error",
-        description: "Failed to generate recommendation. Please try again.",
-        variant: "destructive",
-      });
+    onError: (error: any) => {
+      // 전기차/수소차 에러 처리
+      if (error?.error === 'EV_OR_HYDROGEN') {
+        toast({
+          title: `⚡ ${error.details?.vehicleType || '전기차/수소차'} 안내`,
+          description: error.details?.explanation || error.message,
+          variant: "default",
+          duration: 8000,
+        });
+      } else {
+        toast({
+          title: "오류 발생",
+          description: error?.message || "추천 생성 중 오류가 발생했습니다. 다시 시도해주세요.",
+          variant: "destructive",
+        });
+      }
     },
   });
 

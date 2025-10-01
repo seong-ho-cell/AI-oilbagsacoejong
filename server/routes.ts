@@ -30,6 +30,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log('API 요청 받음:', data.vehicleInfo);
       console.log('엔진 타입:', data.vehicleInfo.engineType);
       
+      // 전기차/수소차 체크 - 엔진오일 불필요
+      const engineType = data.vehicleInfo.engineType.toLowerCase();
+      if (engineType.includes('전기') || engineType.includes('electric') || 
+          engineType.includes('수소') || engineType.includes('hydrogen')) {
+        console.log('전기차/수소차 감지 - 엔진오일 추천 불가');
+        return res.status(400).json({
+          error: 'EV_OR_HYDROGEN',
+          message: '전기차 및 수소차는 엔진오일이 필요하지 않습니다',
+          details: {
+            vehicleType: engineType.includes('전기') || engineType.includes('electric') ? '전기차' : '수소차',
+            manufacturer: data.vehicleInfo.manufacturer,
+            model: data.vehicleInfo.model,
+            year: data.vehicleInfo.year,
+            explanation: '전기차와 수소차는 내연기관 엔진이 없어 엔진오일 교환이 필요하지 않습니다. 다만 감속기(리덕션 기어) 오일 및 냉각수는 제조사 매뉴얼에 따라 주기적으로 점검하시기 바랍니다.'
+          }
+        });
+      }
+      
       // 차량 제조사별 분류
       const manufacturer = data.vehicleInfo.manufacturer.toLowerCase();
       const isGermanPremium = manufacturer.includes('bmw') || manufacturer.includes('벤츠') || 
