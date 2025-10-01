@@ -48,6 +48,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       console.log('제조사 분류:', { isGermanPremium, isKorean, isJapanese, isAmerican, isFrench });
       
+      // 2018년 이후 가솔린 차량 GPF 장착 여부 확인 (전역 스코프)
+      const vehicleYear = parseInt(data.vehicleInfo.year || '2020');
+      const hasGPF = data.vehicleInfo.engineType !== 'diesel' && vehicleYear >= 2018;
+      console.log('GPF 분석 (전역):', { year: vehicleYear, hasGPF, engineType: data.vehicleInfo.engineType });
+      
       // 누적 주행거리 기반 오일 타입 및 교환 주기 결정
       const vehicleMileageRange = data.vehicleInfo.mileageRange;
       const annualMileageCategory = data.drivingConditions.annualMileage;
@@ -247,7 +252,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
           viscosity: recommendedViscosity,
           type: oilTypeRecommendation,
           apiRating: data.vehicleInfo.engineType === 'diesel' ? "CK-4" : "SP",
-          aceaRating: data.vehicleInfo.engineType === 'diesel' ? "C3" : "A3/B4",
+          aceaRating: data.vehicleInfo.engineType === 'diesel' ? "C3" : 
+            ((() => {
+              const vehicleYear = parseInt(data.vehicleInfo.year || '2020');
+              return vehicleYear >= 2018 ? "C3, C5" : "A3/B4"; // GPF 장착 시 Low SAPS
+            })()),
           manufacturerApproval: manufacturerApproval || undefined,
           brands: oilBrands,
           capacity: "5.0L",
@@ -288,7 +297,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
                isAmerican ? '대형 디젤 엔진의 견고함과 내구성을 위한 고점도 오일입니다' :
                isFrench ? '프랑스 디젤 기술에 최적화된 DPF 시스템 보호 오일입니다' :
                'DPF 시스템 보호를 위해 HTHS ≥ 3.5 점도 유지가 필요합니다') :
-              '가솔린 엔진에 최적화된 첨가제 패키지를 선택했습니다'
+              (hasGPF ? 
+                '🌿 GPF(가솔린 미세먼지 필터) 보호를 위해 Low SAPS (ACEA C3/C5) 규격 우선 추천 (2018년 이후 배출가스 규제)' :
+                '가솔린 엔진에 최적화된 첨가제 패키지를 선택했습니다')
           ],
           drivingFactors: [
             `🇰🇷 한국 4계절 기후 (-20°C ~ 35°C)에 최적화된 점도를 선택했습니다`,

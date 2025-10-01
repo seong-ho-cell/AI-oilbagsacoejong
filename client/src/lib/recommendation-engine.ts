@@ -66,13 +66,24 @@ function getApiRating(manufacturer: string, engineType: string): string {
   return 'SP'; // Latest gasoline standard
 }
 
-function getAceaRating(manufacturer: string, engineType: string): string {
+function getAceaRating(manufacturer: string, engineType: string, year?: string, hasGPF?: boolean): string {
   const lowerManufacturer = manufacturer.toLowerCase();
+  
+  // 디젤은 무조건 C3
   if (engineType === 'diesel') return 'C3';
   
+  // 2018년 이후 가솔린 차량은 GPF로 인해 Low SAPS (C3/C5) 우선
+  const vehicleYear = parseInt(year || '2020');
+  if (hasGPF || vehicleYear >= 2018) {
+    return 'C3, C5'; // Low SAPS for GPF protection
+  }
+  
+  // 독일 프리미엄 브랜드는 C3 포함
   if (lowerManufacturer.includes('bmw') || lowerManufacturer.includes('벤츠') || lowerManufacturer.includes('mercedes')) {
     return 'A3/B4, C3';
   }
+  
+  // 2018년 이전 일반 가솔린
   return 'A3/B4';
 }
 
@@ -202,6 +213,16 @@ export function generateOilRecommendation(
   // 디젤 엔진 여부 먼저 확인
   const isDiesel = vehicleInfo.engineType === 'diesel';
   
+  // 2018년 이후 가솔린 차량 GPF 장착 여부 확인
+  const vehicleYear = parseInt(vehicleInfo.year || '2020');
+  const hasGPF = !isDiesel && vehicleYear >= 2018;
+  
+  console.log('GPF 분석:', {
+    year: vehicleYear,
+    engineType: vehicleInfo.engineType,
+    hasGPF: hasGPF
+  });
+  
   // Adjust based on engine type and driving conditions
   if (isDiesel) {
     // 디젤 엔진의 경우 DPF/SCR 시스템으로 인해 ACEA C3 규격 필수
@@ -234,8 +255,7 @@ export function generateOilRecommendation(
     oilType = '완전 합성 오일';
   }
   
-  // 차량 연식과 주행거리 고려
-  const vehicleYear = parseInt(vehicleInfo.year || '2020');
+  // 차량 연식과 주행거리 고려 (이미 위에서 vehicleYear 선언됨)
   const currentYear = new Date().getFullYear();
   const vehicleAge = currentYear - vehicleYear;
   const isOldVehicle = vehicleAge > 10; // 10년 이상 구형차
@@ -457,7 +477,9 @@ export function generateOilRecommendation(
       (isGermanPremium ? 
         '⚙️ DPF/SCR 시스템 보호를 위해 ACEA C3 규격의 5W-30 디젤 전용 오일 고정 (고점도 승인 제품 없음)' : 
         '⚙️ DPF/SCR 시스템 보호를 위해 Low SAPS 규격의 5W-30 디젤 전용 오일 필수 (제조사 승인)') : 
-      '가솔린 엔진에 최적화된 첨가제 패키지를 선택했습니다'}`,
+      (hasGPF ? 
+        '🌿 GPF(가솔린 미세먼지 필터) 보호를 위해 Low SAPS (ACEA C3/C5) 규격 우선 추천 (2018년 이후 배출가스 규제)' :
+        '가솔린 엔진에 최적화된 첨가제 패키지를 선택했습니다')}`,
     `🔒 추천된 모든 브랜드는 ${vehicleInfo.manufacturer} 제조사에서 승인한 안전한 제품들입니다`
   ];
   
@@ -478,7 +500,7 @@ export function generateOilRecommendation(
       viscosity: recommendedViscosity,
       type: oilType,
       apiRating: getApiRating(vehicleInfo.manufacturer, vehicleInfo.engineType),
-      aceaRating: getAceaRating(vehicleInfo.manufacturer, vehicleInfo.engineType),
+      aceaRating: getAceaRating(vehicleInfo.manufacturer, vehicleInfo.engineType, vehicleInfo.year, hasGPF),
       manufacturerApproval: getManufacturerApproval(vehicleInfo.manufacturer, recommendedViscosity, vehicleInfo.engineType),
       brands: recommendedBrands.map(brand => ({
         brand: brand.브랜드,
