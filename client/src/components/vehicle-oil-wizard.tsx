@@ -419,6 +419,7 @@ export function VehicleOilWizard() {
                             <SelectItem value="diesel">디젤</SelectItem>
                             <SelectItem value="hybrid">하이브리드</SelectItem>
                             <SelectItem value="electric">전기</SelectItem>
+                            <SelectItem value="hydrogen">수소</SelectItem>
                           </SelectContent>
                         </Select>
                         <FormMessage />
