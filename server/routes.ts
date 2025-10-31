@@ -73,7 +73,77 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // 누적 주행거리 기반 오일 타입 및 교환 주기 결정
       const vehicleMileageRange = data.vehicleInfo.mileageRange;
-      const annualMileageCategory = data.drivingConditions.annualMileage;
+      
+      // 주행 조건 데이터 분석
+      const { engineHours, distanceKm, avgFuelEconomy, avgSpeed } = data.drivingConditions;
+      
+      // 계산된 실제 평균속도 (공회전 포함)
+      const calculatedAvgSpeed = engineHours > 0 ? distanceKm / engineHours : avgSpeed;
+      
+      // 가혹도 점수 계산 (0-100, 높을수록 가혹)
+      let severityScore = 0;
+      
+      // 1. 평균속도 기반 가혹도 (최대 40점)
+      if (avgSpeed < 20) {
+        severityScore += 40; // 매우 가혹 (교통체증)
+      } else if (avgSpeed < 30) {
+        severityScore += 30; // 가혹 (시내)
+      } else if (avgSpeed < 50) {
+        severityScore += 15; // 보통
+      } else {
+        severityScore += 5; // 양호 (고속도로)
+      }
+      
+      // 2. 연비 기반 가혹도 (최대 30점) - 디젤은 기준이 다름
+      const isDiesel = data.vehicleInfo.engineType === 'diesel';
+      const lowFuelEconomy = isDiesel ? 8 : 7; // 디젤/가솔린 기준
+      const highFuelEconomy = isDiesel ? 15 : 14;
+      
+      if (avgFuelEconomy < lowFuelEconomy) {
+        severityScore += 30; // 매우 낮은 연비 (격렬한 운전)
+      } else if (avgFuelEconomy < (lowFuelEconomy + highFuelEconomy) / 2) {
+        severityScore += 20; // 보통 연비
+      } else if (avgFuelEconomy < highFuelEconomy) {
+        severityScore += 10; // 양호한 연비
+      } else {
+        severityScore += 5; // 매우 양호한 연비
+      }
+      
+      // 3. 공회전 추정 (최대 30점)
+      const idleTimePct = Math.abs(calculatedAvgSpeed - avgSpeed) / avgSpeed * 100;
+      if (idleTimePct > 30) {
+        severityScore += 30; // 많은 공회전
+      } else if (idleTimePct > 15) {
+        severityScore += 20; // 보통 공회전
+      } else if (idleTimePct > 5) {
+        severityScore += 10; // 적은 공회전
+      } else {
+        severityScore += 0; // 거의 없음
+      }
+      
+      console.log('주행 조건 분석:', {
+        engineHours,
+        distanceKm,
+        avgSpeed,
+        avgFuelEconomy,
+        calculatedAvgSpeed,
+        idleTimePct: idleTimePct.toFixed(1),
+        severityScore
+      });
+      
+      // 가혹도 카테고리 결정
+      let severityCategory: 'low' | 'normal' | 'high' | 'very-high';
+      if (severityScore >= 70) {
+        severityCategory = 'very-high';
+      } else if (severityScore >= 50) {
+        severityCategory = 'high';
+      } else if (severityScore >= 30) {
+        severityCategory = 'normal';
+      } else {
+        severityCategory = 'low';
+      }
+      
+      // 오일 타입 및 교환주기 설정
       let drainInterval = "10,000 km";
       let oilTypeRecommendation = "완전 합성 오일";
       
@@ -89,18 +159,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
         drainInterval = "10,000 km";
       }
       
-      // 연간 주행거리도 고려하여 교환주기 조정
-      if (annualMileageCategory === 'high') {
+      // 가혹도에 따른 교환주기 조정
+      if (severityCategory === 'very-high') {
+        const currentInterval = parseInt(drainInterval.replace(/[^0-9]/g, ''));
+        drainInterval = `${Math.max(currentInterval - 2000, 5000)} km`;
+      } else if (severityCategory === 'high') {
         const currentInterval = parseInt(drainInterval.replace(/[^0-9]/g, ''));
         drainInterval = `${Math.max(currentInterval - 1500, 6000)} km`;
-      } else if (annualMileageCategory === 'low') {
+      } else if (severityCategory === 'low') {
         const currentInterval = parseInt(drainInterval.replace(/[^0-9]/g, ''));
         drainInterval = `${Math.min(currentInterval + 2000, 15000)} km`;
       }
       
-      console.log('누적/연간 주행거리 기반 추천:', { 
+      console.log('주행거리/가혹도 기반 추천:', { 
         vehicleMileageRange, 
-        annualMileageCategory, 
+        severityCategory, 
+        severityScore,
         drainInterval, 
         oilTypeRecommendation 
       });
@@ -321,10 +395,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
           ],
           drivingFactors: [
             `🇰🇷 한국 4계절 기후 (-20°C ~ 35°C)에 최적화된 점도를 선택했습니다`,
-            `누적 주행거리 ${vehicleMileageRange === 'high' ? '20만km+' : vehicleMileageRange === 'medium-high' ? '15-20만km' : vehicleMileageRange === 'medium' ? '10-15만km' : vehicleMileageRange === 'medium-low' ? '5-10만km' : '5만km 미만'}와 연간 ${annualMileageCategory === 'high' ? '고주행' : annualMileageCategory === 'normal' ? '일반주행' : '저주행'} 패턴에 맞춘 ${drainInterval} 교환주기를 적용했습니다`,
-            `${data.drivingConditions.drivingPattern === 'mixed' ? '복합형' : data.drivingConditions.drivingPattern} 주행환경이 오일 열화에 미치는 영향을 고려했습니다`,
-            `겨울철 저온(-20°C)에서 시동성과 여름철 고온(35°C)에서 보호성능을 모두 고려했습니다`,
-            `${data.drivingConditions.trafficFrequency === 'frequent' ? '잦은 교통체증' : data.drivingConditions.trafficFrequency === 'occasional' ? '가끔 교통체증' : '원활한 교통'} 상황이 엔진오일의 산화와 오염에 영향을 미칩니다`
+            `누적 주행거리 ${vehicleMileageRange === 'high' ? '20만km+' : vehicleMileageRange === 'medium-high' ? '15-20만km' : vehicleMileageRange === 'medium' ? '10-15만km' : vehicleMileageRange === 'medium-low' ? '5-10만km' : '5만km 미만'}와 ${severityCategory === 'very-high' ? '매우 가혹한' : severityCategory === 'high' ? '가혹한' : severityCategory === 'normal' ? '일반' : '양호한'} 주행 조건에 맞춘 ${drainInterval} 교환주기를 적용했습니다`,
+            `평균속도 ${avgSpeed.toFixed(1)} km/h ${avgSpeed < 25 ? '(시내 교통체증)' : avgSpeed < 40 ? '(시내 주행)' : avgSpeed < 60 ? '(복합 주행)' : '(고속도로 주행)'}와 평균연비 ${avgFuelEconomy.toFixed(1)} km/L을 고려했습니다`,
+            `주행시간 ${engineHours.toFixed(0)}시간에 ${distanceKm.toFixed(0)}km 주행으로 가혹도 점수 ${severityScore}점을 산정했습니다`,
+            `겨울철 저온(-20°C)에서 시동성과 여름철 고온(35°C)에서 보호성능을 모두 고려했습니다`
           ]
         }
       };
