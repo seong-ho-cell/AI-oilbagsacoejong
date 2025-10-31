@@ -978,6 +978,86 @@ export function OilRecommendationResults({ recommendation, onStartOver, wizardDa
                           </p>
                         </div>
 
+                        {/* 주행 시간 기준 분석 */}
+                        <div className="bg-gradient-to-r from-red-100 to-orange-100 p-3 rounded-lg border-2 border-red-400">
+                          <div className="flex items-start gap-2 mb-2">
+                            <AlertTriangle className="w-5 h-5 text-red-700 flex-shrink-0 mt-0.5" />
+                            <p className="font-bold text-red-900">⏱️ 엔진 가동 시간 기준 분석</p>
+                          </div>
+                          <div className="space-y-2 bg-white/70 p-3 rounded">
+                            <div className="flex justify-between items-center text-xs">
+                              <span className="text-slate-700">현재 엔진 가동 시간:</span>
+                              <span className="font-bold text-red-800">{wizardData.drivingConditions.engineHours.toFixed(1)}시간</span>
+                            </div>
+                            <div className="flex justify-between items-center text-xs">
+                              <span className="text-slate-700">교체 권장 임계치:</span>
+                              <span className="font-bold text-orange-800">250-300시간</span>
+                            </div>
+                            <div className="flex justify-between items-center text-xs">
+                              <span className="text-slate-700">임계치까지 남은 시간:</span>
+                              <span className={`font-bold ${
+                                250 - wizardData.drivingConditions.engineHours < 10 ? "text-red-700" :
+                                250 - wizardData.drivingConditions.engineHours < 50 ? "text-orange-700" :
+                                "text-green-700"
+                              }`}>
+                                {(250 - wizardData.drivingConditions.engineHours).toFixed(1)}시간
+                              </span>
+                            </div>
+                          </div>
+                          {wizardData.drivingConditions.engineHours >= 240 && (
+                            <div className="mt-2 p-2 bg-red-200 rounded border border-red-400">
+                              <p className="font-bold text-red-900 text-xs">
+                                🚨 즉시 교체 권장: 임계치(250h) 도달 직전입니다!
+                              </p>
+                            </div>
+                          )}
+                          {wizardData.drivingConditions.engineHours >= 200 && wizardData.drivingConditions.engineHours < 240 && (
+                            <div className="mt-2 p-2 bg-orange-100 rounded border border-orange-300">
+                              <p className="font-medium text-orange-900 text-xs">
+                                ⚠️ 교체 시점 근접: 곧 교체가 필요합니다.
+                              </p>
+                            </div>
+                          )}
+                        </div>
+
+                        {/* 주행 데이터 일치성 검증 */}
+                        <div className="bg-blue-50 p-3 rounded-lg border border-blue-200">
+                          <p className="font-semibold text-blue-900 mb-2">🔍 주행 데이터 검증</p>
+                          <div className="space-y-1 text-xs text-blue-800">
+                            <div className="flex justify-between">
+                              <span>계산식:</span>
+                              <span className="font-mono">
+                                {wizardData.drivingConditions.engineHours.toFixed(1)}h × {wizardData.drivingConditions.avgSpeed.toFixed(1)}km/h
+                              </span>
+                            </div>
+                            <div className="flex justify-between">
+                              <span>이론 주행거리:</span>
+                              <span className="font-bold text-blue-900">
+                                {Math.round(wizardData.drivingConditions.engineHours * wizardData.drivingConditions.avgSpeed).toLocaleString()}km
+                              </span>
+                            </div>
+                            <div className="flex justify-between">
+                              <span>실제 주행거리:</span>
+                              <span className="font-bold text-blue-900">
+                                {wizardData.drivingConditions.distanceKm.toLocaleString()}km
+                              </span>
+                            </div>
+                            <div className="flex justify-between">
+                              <span>데이터 일치도:</span>
+                              <span className={`font-bold ${
+                                Math.abs((wizardData.drivingConditions.engineHours * wizardData.drivingConditions.avgSpeed) - wizardData.drivingConditions.distanceKm) / wizardData.drivingConditions.distanceKm * 100 < 10
+                                  ? "text-green-700"
+                                  : "text-amber-700"
+                              }`}>
+                                {(100 - Math.abs((wizardData.drivingConditions.engineHours * wizardData.drivingConditions.avgSpeed - wizardData.drivingConditions.distanceKm) / wizardData.drivingConditions.distanceKm * 100)).toFixed(1)}%
+                              </span>
+                            </div>
+                          </div>
+                          <p className="mt-2 text-xs text-blue-700 leading-relaxed">
+                            💡 시내주행(공회전 포함) 패턴에서는 <strong>시간 기준(250h)</strong>으로 관리하는 것이 더 정확합니다.
+                          </p>
+                        </div>
+
                         <div className="bg-white/60 p-3 rounded-lg">
                           <p className="font-semibold text-slate-800 mb-2">⚙️ 왜 시내 주행이 오일 수명을 단축시킬까요?</p>
                           <ul className="space-y-2 text-slate-700 ml-4">
