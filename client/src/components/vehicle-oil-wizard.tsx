@@ -59,13 +59,12 @@ export function VehicleOilWizard() {
 
       // 마모 분석 결과에 따른 운전 조건 추정
       const wearScore = parseInt(engineTestData.wearScore || '0');
+      // 마모 점수 기반 예상 주행 조건 (사용자가 수정 가능)
       const estimatedConditions = {
-        annualMileage: wearScore > 50 ? "high" : "medium",
-        drivingPattern: wearScore > 70 ? "aggressive" : "normal",
-        trafficFrequency: "frequent",
-        highwayRatio: wearScore > 60 ? "low" : "medium",
-        shortTripFrequency: wearScore > 40 ? "frequent" : "occasional",
-        aggressiveDrivingFrequency: wearScore > 50 ? "frequent" : "rare"
+        engineHours: wearScore > 60 ? 300 : wearScore > 30 ? 200 : 100, // 높은 마모 = 더 많은 주행시간
+        distanceKm: wearScore > 60 ? 5000 : wearScore > 30 ? 8000 : 12000, // 높은 마모 = 짧은 거리(시내 주행)
+        avgFuelEconomy: wearScore > 60 ? 8.5 : wearScore > 30 ? 10.5 : 12.5, // 높은 마모 = 낮은 연비
+        avgSpeed: wearScore > 60 ? 20 : wearScore > 30 ? 30 : 50, // 높은 마모 = 낮은 평균속도(시내)
       };
 
       setWizardData({
@@ -204,15 +203,13 @@ export function VehicleOilWizard() {
       vehicleValues.mileageRange
     ].filter(value => value && value.toString().trim() !== '');
     
-    // 주행조건 필드 (6개)
+    // 주행조건 필드 (4개 - 숫자형)
     const drivingFields = [
-      drivingValues.annualMileage,
-      drivingValues.drivingPattern,
-      drivingValues.trafficFrequency,
-      drivingValues.aggressiveDrivingFrequency,
-      drivingValues.highwayRatio,
-      drivingValues.shortTripFrequency
-    ].filter(value => value && value.toString().trim() !== '');
+      drivingValues.engineHours,
+      drivingValues.distanceKm,
+      drivingValues.avgFuelEconomy,
+      drivingValues.avgSpeed
+    ].filter(value => value !== undefined && value !== null && value > 0);
     
     // 환경요인 필드 (6개)
     const environmentFields = [
@@ -225,7 +222,7 @@ export function VehicleOilWizard() {
     ].filter(value => value && value.toString().trim() !== '');
     
     const totalCompleted = vehicleFields.length + drivingFields.length + environmentFields.length;
-    const totalFields = 5 + 6 + 6; // 총 17개 필수 필드 (hasTurbo 제외)
+    const totalFields = 5 + 4 + 6; // 총 15개 필수 필드 (hasTurbo 제외)
     
     return Math.min((totalCompleted / totalFields) * 100, 100);
   };
@@ -529,157 +526,99 @@ export function VehicleOilWizard() {
           <div className="space-y-4 sm:space-y-6">
             <div className="mb-4 sm:mb-6">
               <h2 className="text-lg sm:text-xl lg:text-2xl font-bold text-slate-800 mb-2">주행 조건</h2>
-              <p className="text-sm sm:text-base text-slate-600">최적의 오일 선택을 위해 주행 패턴을 알려주세요</p>
+              <p className="text-sm sm:text-base text-slate-600">차량 진단 장비 또는 계기판에서 확인한 실제 주행 데이터를 입력해주세요</p>
             </div>
 
             <Form {...drivingForm}>
               <form className="space-y-4 sm:space-y-6">
-                <div className="grid grid-cols-2 gap-3 sm:gap-6">
-                  <Controller
-                    name="annualMileage"
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+                  <FormField
+                    name="engineHours"
                     control={drivingForm.control}
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>연간 주행거리</FormLabel>
-                        <Select
-                          onValueChange={(value) => {
-                            console.log('연간주행거리 선택:', value);
-                            field.onChange(value);
-                          }}
-                          value={field.value}
-                        >
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder="주행거리 범위 선택" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value="low">적음 (0-10,000 km)</SelectItem>
-                            <SelectItem value="normal">보통 (10,000-20,000 km)</SelectItem>
-                            <SelectItem value="high">많음 (20,000-30,000 km)</SelectItem>
-                            <SelectItem value="very-high">매우 많음 (30,000+ km)</SelectItem>
-                          </SelectContent>
-                        </Select>
+                        <FormLabel className="text-sm sm:text-base">주행시간 (hr)</FormLabel>
+                        <FormControl>
+                          <Input
+                            type="number"
+                            step="0.01"
+                            placeholder="예: 245.58"
+                            data-testid="input-engine-hours"
+                            {...field}
+                            onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)}
+                            value={field.value || ''}
+                          />
+                        </FormControl>
+                        <p className="text-xs text-slate-500">엔진이 실제 가동된 시간</p>
                         <FormMessage />
                       </FormItem>
                     )}
                   />
 
-                  <Controller
-                    name="drivingPattern"
+                  <FormField
+                    name="distanceKm"
                     control={drivingForm.control}
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>주요 주행 패턴</FormLabel>
-                        <Select onValueChange={(value) => { console.log("주행패턴:", value); field.onChange(value); }} value={field.value}>
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder="주행 패턴 선택" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value="city">도심 주행</SelectItem>
-                            <SelectItem value="highway">고속도로 주행</SelectItem>
-                            <SelectItem value="mixed">혼합 주행</SelectItem>
-                            <SelectItem value="performance">스포츠 주행</SelectItem>
-                          </SelectContent>
-                        </Select>
+                        <FormLabel className="text-sm sm:text-base">주행거리 (km)</FormLabel>
+                        <FormControl>
+                          <Input
+                            type="number"
+                            step="1"
+                            placeholder="예: 4929"
+                            data-testid="input-distance-km"
+                            {...field}
+                            onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)}
+                            value={field.value || ''}
+                          />
+                        </FormControl>
+                        <p className="text-xs text-slate-500">오일 교체 이후 누적 주행거리</p>
                         <FormMessage />
                       </FormItem>
                     )}
                   />
 
-                  <Controller
-                    name="trafficFrequency"
+                  <FormField
+                    name="avgFuelEconomy"
                     control={drivingForm.control}
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>교통 체증 빈도</FormLabel>
-                        <Select onValueChange={(value) => { console.log("교통체증:", value); field.onChange(value); }} value={field.value}>
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder="체증 빈도 선택" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value="rare">거의 없음</SelectItem>
-                            <SelectItem value="occasional">가끔</SelectItem>
-                            <SelectItem value="frequent">자주</SelectItem>
-                            <SelectItem value="heavy">매일 심함</SelectItem>
-                          </SelectContent>
-                        </Select>
+                        <FormLabel className="text-sm sm:text-base">평균연비 (km/L)</FormLabel>
+                        <FormControl>
+                          <Input
+                            type="number"
+                            step="0.1"
+                            placeholder="예: 10.6"
+                            data-testid="input-avg-fuel-economy"
+                            {...field}
+                            onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)}
+                            value={field.value || ''}
+                          />
+                        </FormControl>
+                        <p className="text-xs text-slate-500">연료 소비 효율</p>
                         <FormMessage />
                       </FormItem>
                     )}
                   />
 
-                  <Controller
-                    name="highwayRatio"
+                  <FormField
+                    name="avgSpeed"
                     control={drivingForm.control}
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>고속도로 주행 비율</FormLabel>
-                        <Select onValueChange={(value) => { console.log("고속도로:", value); field.onChange(value); }} value={field.value}>
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder="비율 선택" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value="low">25% 미만</SelectItem>
-                            <SelectItem value="medium">25-50%</SelectItem>
-                            <SelectItem value="high">50-75%</SelectItem>
-                            <SelectItem value="very-high">75% 이상</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <Controller
-                    name="shortTripFrequency"
-                    control={drivingForm.control}
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>단거리 주행 빈도</FormLabel>
-                        <Select onValueChange={(value) => { console.log("단거리주행:", value); field.onChange(value); }} value={field.value}>
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder="단거리 주행 빈도 선택" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value="rare">거의 없음 (20km 이상 주행)</SelectItem>
-                            <SelectItem value="occasional">가끔 단거리</SelectItem>
-                            <SelectItem value="frequent">자주 단거리</SelectItem>
-                            <SelectItem value="mostly">대부분 단거리 (10km 미만)</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <Controller
-                    name="aggressiveDrivingFrequency"
-                    control={drivingForm.control}
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>과격한 운전 빈도</FormLabel>
-                        <Select onValueChange={(value) => { console.log("과격운전:", value); field.onChange(value); }} value={field.value}>
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder="과격한 운전 빈도 선택" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value="never">전혀 하지 않음</SelectItem>
-                            <SelectItem value="rarely">거의 하지 않음</SelectItem>
-                            <SelectItem value="occasionally">가끔</SelectItem>
-                            <SelectItem value="frequently">자주</SelectItem>
-                          </SelectContent>
-                        </Select>
+                        <FormLabel className="text-sm sm:text-base">평균속도 (km/h)</FormLabel>
+                        <FormControl>
+                          <Input
+                            type="number"
+                            step="0.1"
+                            placeholder="예: 22.0"
+                            data-testid="input-avg-speed"
+                            {...field}
+                            onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)}
+                            value={field.value || ''}
+                          />
+                        </FormControl>
+                        <p className="text-xs text-slate-500">공회전 포함 실평균 속도</p>
                         <FormMessage />
                       </FormItem>
                     )}
@@ -688,30 +627,22 @@ export function VehicleOilWizard() {
               </form>
             </Form>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <Card className="p-6 bg-blue-50 border-blue-200">
-                <div className="flex items-start space-x-4">
-                  <div className="bg-blue-200 p-2 rounded-lg">
-                    <MapPin className="h-5 w-5 text-blue-600" />
-                  </div>
-                  <div>
-                    <h3 className="font-semibold text-slate-800 mb-2">고속도로 주행</h3>
-                    <p className="text-sm text-slate-600">일정한 속도로 주행하여 엔진오일 수명에 유리합니다</p>
-                  </div>
+            <Card className="p-4 sm:p-6 bg-slate-50 border-slate-200">
+              <div className="flex items-start space-x-3 sm:space-x-4">
+                <div className="bg-blue-100 p-2 sm:p-3 rounded-lg">
+                  <Info className="h-4 w-4 sm:h-5 sm:w-5 text-blue-600" />
                 </div>
-              </Card>
-              <Card className="p-6 bg-amber-50 border-amber-200">
-                <div className="flex items-start space-x-4">
-                  <div className="bg-amber-200 p-2 rounded-lg">
-                    <Car className="h-5 w-5 text-amber-600" />
-                  </div>
-                  <div>
-                    <h3 className="font-semibold text-slate-800 mb-2">시내 주행</h3>
-                    <p className="text-sm text-slate-600">정차와 출발이 잦아 오일 교체 주기가 짧아집니다</p>
-                  </div>
+                <div>
+                  <h3 className="font-semibold text-slate-800 mb-2 text-sm sm:text-base">데이터 확인 방법</h3>
+                  <ul className="text-xs sm:text-sm text-slate-600 space-y-1">
+                    <li>• <strong>주행시간/거리</strong>: 계기판 또는 OBD2 스캐너에서 확인</li>
+                    <li>• <strong>평균연비</strong>: 차량 계기판의 연비 정보 또는 직접 계산</li>
+                    <li>• <strong>평균속도</strong>: 주행거리 ÷ 주행시간으로 계산 가능</li>
+                    <li>• 정확한 데이터일수록 더 맞춤형 오일 추천이 가능합니다</li>
+                  </ul>
                 </div>
-              </Card>
-            </div>
+              </div>
+            </Card>
           </div>
         );
 
