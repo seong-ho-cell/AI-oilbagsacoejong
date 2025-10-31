@@ -65,6 +65,7 @@ export const vehicleInfoSchema = z.object({
   model: z.string().min(1, "모델을 선택해주세요"),
   year: z.string().min(1, "연식을 선택해주세요"),
   engineType: z.string().min(1, "엔진 타입을 선택해주세요"),
+  engineDisplacement: z.coerce.number().min(0.5, "엔진 배기량을 입력해주세요").max(10.0, "엔진 배기량이 너무 큽니다"),
   mileageRange: z.string().min(1, "주행거리를 선택해주세요"),
   hasTurbo: z.boolean().default(false),
   currentOil: z.string().optional(),

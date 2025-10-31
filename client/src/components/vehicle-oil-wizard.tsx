@@ -120,6 +120,7 @@ export function VehicleOilWizard() {
       model: "",
       year: "",
       engineType: "",
+      engineDisplacement: '' as any,
       mileageRange: "",
       hasTurbo: false,
       currentOil: "",
@@ -204,14 +205,15 @@ export function VehicleOilWizard() {
     const drivingValues = drivingForm.getValues();
     const environmentValues = environmentForm.getValues();
     
-    // 차량정보 필드 (필수: 5개, hasTurbo는 진행률 계산에서 제외)
+    // 차량정보 필드 (필수: 6개, hasTurbo는 진행률 계산에서 제외)
     const vehicleFields = [
       vehicleValues.manufacturer,
       vehicleValues.model,
       vehicleValues.year,
       vehicleValues.engineType,
+      vehicleValues.engineDisplacement,
       vehicleValues.mileageRange
-    ].filter(value => value && value.toString().trim() !== '');
+    ].filter(value => value !== undefined && value !== null && value.toString().trim() !== '');
     
     // 주행조건 필드 (4개 - 숫자형)
     const drivingFields = [
@@ -232,7 +234,7 @@ export function VehicleOilWizard() {
     ].filter(value => value && value.toString().trim() !== '');
     
     const totalCompleted = vehicleFields.length + drivingFields.length + environmentFields.length;
-    const totalFields = 5 + 4 + 6; // 총 15개 필수 필드 (hasTurbo 제외)
+    const totalFields = 6 + 4 + 6; // 총 16개 필수 필드 (hasTurbo 제외)
     
     return Math.min((totalCompleted / totalFields) * 100, 100);
   };
@@ -433,6 +435,25 @@ export function VehicleOilWizard() {
                       </FormItem>
                     )}
                   />
+
+                  <FormItem>
+                    <FormLabel>엔진 배기량 (L)</FormLabel>
+                    <Input
+                      type="number"
+                      step="0.1"
+                      placeholder="예: 2.0, 3.0, 4.0"
+                      {...vehicleForm.register("engineDisplacement", { valueAsNumber: true })}
+                      data-testid="input-engine-displacement"
+                    />
+                    <p className="text-xs text-slate-500 mt-1">
+                      예) 소형차: 1.0~1.6L, 중형차: 1.6~2.5L, 대형차: 2.5L 이상
+                    </p>
+                    {vehicleForm.formState.errors.engineDisplacement && (
+                      <p className="text-sm text-red-600 mt-1">
+                        {vehicleForm.formState.errors.engineDisplacement.message}
+                      </p>
+                    )}
+                  </FormItem>
 
                   <FormField
                     control={vehicleForm.control}
