@@ -71,10 +71,10 @@ export const vehicleInfoSchema = z.object({
 });
 
 export const drivingConditionsSchema = z.object({
-  engineHours: z.number().min(0, "주행시간을 입력해주세요").max(100000, "주행시간이 너무 큽니다"),
-  distanceKm: z.number().min(0, "주행거리를 입력해주세요").max(1000000, "주행거리가 너무 큽니다"),
-  avgFuelEconomy: z.number().min(1, "평균연비를 입력해주세요").max(50, "평균연비가 비정상적입니다"),
-  avgSpeed: z.number().min(1, "평균속도를 입력해주세요").max(200, "평균속도가 비정상적입니다"),
+  engineHours: z.coerce.number().min(0.1, "주행시간을 입력해주세요").max(100000, "주행시간이 너무 큽니다"),
+  distanceKm: z.coerce.number().min(1, "주행거리를 입력해주세요").max(1000000, "주행거리가 너무 큽니다"),
+  avgFuelEconomy: z.coerce.number().min(0.1, "평균연비를 입력해주세요").max(50, "평균연비가 비정상적입니다"),
+  avgSpeed: z.coerce.number().min(0.1, "평균속도를 입력해주세요").max(200, "평균속도가 비정상적입니다"),
 });
 
 export const environmentalFactorsSchema = z.object({
