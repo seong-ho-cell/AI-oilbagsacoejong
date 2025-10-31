@@ -1043,6 +1043,18 @@ export function OilRecommendationResults({ recommendation, onStartOver, wizardDa
                               </span>
                             </div>
                             <div className="flex justify-between">
+                              <span>거리 차이:</span>
+                              <span className="font-bold text-orange-800">
+                                {Math.abs(Math.round(wizardData.drivingConditions.engineHours * wizardData.drivingConditions.avgSpeed) - wizardData.drivingConditions.distanceKm).toLocaleString()}km
+                              </span>
+                            </div>
+                            <div className="flex justify-between border-t border-blue-300 pt-1 mt-1">
+                              <span className="font-semibold">추정 공회전시간:</span>
+                              <span className="font-bold text-red-700">
+                                {(Math.abs(Math.round(wizardData.drivingConditions.engineHours * wizardData.drivingConditions.avgSpeed) - wizardData.drivingConditions.distanceKm) / wizardData.drivingConditions.avgSpeed).toFixed(1)}시간
+                              </span>
+                            </div>
+                            <div className="flex justify-between">
                               <span>데이터 일치도:</span>
                               <span className={`font-bold ${
                                 Math.abs((wizardData.drivingConditions.engineHours * wizardData.drivingConditions.avgSpeed) - wizardData.drivingConditions.distanceKm) / wizardData.drivingConditions.distanceKm * 100 < 10
@@ -1053,9 +1065,14 @@ export function OilRecommendationResults({ recommendation, onStartOver, wizardDa
                               </span>
                             </div>
                           </div>
-                          <p className="mt-2 text-xs text-blue-700 leading-relaxed">
-                            💡 시내주행(공회전 포함) 패턴에서는 <strong>시간 기준(250h)</strong>으로 관리하는 것이 더 정확합니다.
-                          </p>
+                          <div className="mt-2 p-2 bg-blue-100 rounded">
+                            <p className="text-xs text-blue-900 leading-relaxed">
+                              💡 <strong>공회전시간 {(Math.abs(Math.round(wizardData.drivingConditions.engineHours * wizardData.drivingConditions.avgSpeed) - wizardData.drivingConditions.distanceKm) / wizardData.drivingConditions.avgSpeed).toFixed(1)}시간</strong>은 신호대기, 정차, 주차 중 시동켜짐 등으로 발생했습니다.
+                            </p>
+                            <p className="mt-1 text-xs text-blue-800">
+                              시내주행 패턴에서는 <strong>시간 기준(250h)</strong>으로 관리하는 것이 더 정확합니다.
+                            </p>
+                          </div>
                         </div>
 
                         <div className="bg-white/60 p-3 rounded-lg">
@@ -1101,6 +1118,15 @@ export function OilRecommendationResults({ recommendation, onStartOver, wizardDa
                               </span>
                             </div>
                           </div>
+                          <div className="mt-3 p-2 bg-white/80 rounded border border-red-200">
+                            <p className="text-xs text-slate-700 leading-relaxed">
+                              <strong className="text-red-800">💡 계산 방식:</strong> 시내 주행 패턴에서는 열적 부하, 연료 희석, 슬러지 축적으로 
+                              오일 수명이 30-50% 단축됩니다. 따라서 <strong>표준 주기 × 60-70% = 권장 주기</strong>로 계산합니다.
+                            </p>
+                            <p className="mt-1.5 text-xs text-slate-600">
+                              예: 표준 10,000km → 시내 주행 권장 6,000-7,000km (40-30% 조기 교환)
+                            </p>
+                          </div>
                         </div>
                       </div>
                     )}
@@ -1112,10 +1138,13 @@ export function OilRecommendationResults({ recommendation, onStartOver, wizardDa
                           복합 주행 패턴으로, 표준 교환주기의 <strong>80-85% 수준으로 단축</strong>을 권장합니다.
                         </p>
                         <div className="bg-white/70 p-3 rounded-lg border border-amber-200">
-                          <p className="font-semibold text-amber-900 mb-2">권장 교환 주기:</p>
-                          <div className="flex justify-between items-center">
-                            <span className="text-slate-700">{primary.drainInterval}</span>
-                            <span className="font-medium text-amber-700">→</span>
+                          <p className="font-semibold text-amber-900 mb-2">📊 권장 교환 주기:</p>
+                          <div className="flex justify-between items-center bg-white/90 p-2 rounded mb-2">
+                            <span className="text-slate-700">표준 주기:</span>
+                            <span className="font-medium text-slate-600">{primary.drainInterval}</span>
+                          </div>
+                          <div className="flex justify-between items-center bg-amber-100 p-2 rounded border border-amber-300">
+                            <span className="text-amber-900 font-semibold">복합 주행 권장:</span>
                             <span className="font-bold text-amber-800">
                               {(() => {
                                 const match = primary.drainInterval.match(/(\d+),?(\d+)?/);
@@ -1126,6 +1155,15 @@ export function OilRecommendationResults({ recommendation, onStartOver, wizardDa
                                 return "단축 권장";
                               })()}
                             </span>
+                          </div>
+                          <div className="mt-2 p-2 bg-white/80 rounded border border-amber-200">
+                            <p className="text-xs text-slate-700 leading-relaxed">
+                              <strong className="text-amber-800">💡 계산 방식:</strong> 복합 주행 패턴(시내+도심외곽)에서는 
+                              표준 주기의 <strong>80% = 권장 주기</strong>로 계산합니다.
+                            </p>
+                            <p className="mt-1 text-xs text-slate-600">
+                              예: 표준 10,000km → 복합 주행 권장 8,000km (20% 조기 교환)
+                            </p>
                           </div>
                         </div>
                       </div>
