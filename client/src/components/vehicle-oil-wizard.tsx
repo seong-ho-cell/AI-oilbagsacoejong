@@ -128,7 +128,12 @@ export function VehicleOilWizard() {
 
   const drivingForm = useForm<DrivingConditions>({
     resolver: zodResolver(drivingConditionsSchema),
-    defaultValues: wizardData.drivingConditions || {},
+    defaultValues: wizardData.drivingConditions || {
+      engineHours: 0,
+      distanceKm: 0,
+      avgFuelEconomy: 0,
+      avgSpeed: 0,
+    },
   });
 
   const environmentForm = useForm<EnvironmentalFactors>({
@@ -535,7 +540,7 @@ export function VehicleOilWizard() {
                   <FormField
                     name="engineHours"
                     control={drivingForm.control}
-                    render={({ field }) => (
+                    render={({ field: { value, onChange, ...field } }) => (
                       <FormItem>
                         <FormLabel className="text-sm sm:text-base">주행시간 (hr)</FormLabel>
                         <FormControl>
@@ -545,8 +550,8 @@ export function VehicleOilWizard() {
                             placeholder="예: 245.58"
                             data-testid="input-engine-hours"
                             {...field}
-                            onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)}
-                            value={field.value || ''}
+                            value={value === 0 ? '' : value}
+                            onChange={(e) => onChange(parseFloat(e.target.value) || 0)}
                           />
                         </FormControl>
                         <p className="text-xs text-slate-500">엔진이 실제 가동된 시간</p>
@@ -558,7 +563,7 @@ export function VehicleOilWizard() {
                   <FormField
                     name="distanceKm"
                     control={drivingForm.control}
-                    render={({ field }) => (
+                    render={({ field: { value, onChange, ...field } }) => (
                       <FormItem>
                         <FormLabel className="text-sm sm:text-base">주행거리 (km)</FormLabel>
                         <FormControl>
@@ -568,8 +573,8 @@ export function VehicleOilWizard() {
                             placeholder="예: 4929"
                             data-testid="input-distance-km"
                             {...field}
-                            onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)}
-                            value={field.value || ''}
+                            value={value === 0 ? '' : value}
+                            onChange={(e) => onChange(parseFloat(e.target.value) || 0)}
                           />
                         </FormControl>
                         <p className="text-xs text-slate-500">오일 교체 이후 누적 주행거리</p>
@@ -581,7 +586,7 @@ export function VehicleOilWizard() {
                   <FormField
                     name="avgFuelEconomy"
                     control={drivingForm.control}
-                    render={({ field }) => (
+                    render={({ field: { value, onChange, ...field } }) => (
                       <FormItem>
                         <FormLabel className="text-sm sm:text-base">평균연비 (km/L)</FormLabel>
                         <FormControl>
@@ -591,8 +596,8 @@ export function VehicleOilWizard() {
                             placeholder="예: 10.6"
                             data-testid="input-avg-fuel-economy"
                             {...field}
-                            onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)}
-                            value={field.value || ''}
+                            value={value === 0 ? '' : value}
+                            onChange={(e) => onChange(parseFloat(e.target.value) || 0)}
                           />
                         </FormControl>
                         <p className="text-xs text-slate-500">연료 소비 효율</p>
@@ -604,7 +609,7 @@ export function VehicleOilWizard() {
                   <FormField
                     name="avgSpeed"
                     control={drivingForm.control}
-                    render={({ field }) => (
+                    render={({ field: { value, onChange, ...field } }) => (
                       <FormItem>
                         <FormLabel className="text-sm sm:text-base">평균속도 (km/h)</FormLabel>
                         <FormControl>
@@ -614,8 +619,8 @@ export function VehicleOilWizard() {
                             placeholder="예: 22.0"
                             data-testid="input-avg-speed"
                             {...field}
-                            onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)}
-                            value={field.value || ''}
+                            value={value === 0 ? '' : value}
+                            onChange={(e) => onChange(parseFloat(e.target.value) || 0)}
                           />
                         </FormControl>
                         <p className="text-xs text-slate-500">공회전 포함 실평균 속도</p>
