@@ -339,6 +339,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
       
+      // 엔진 배기량에 따른 오일 용량 계산
+      const calculateOilCapacity = (displacement: number, isDiesel: boolean): string => {
+        let capacity = 0;
+        
+        if (displacement <= 1.0) {
+          capacity = isDiesel ? 3.5 : 3.2;
+        } else if (displacement <= 1.6) {
+          capacity = isDiesel ? 4.2 : 4.0;
+        } else if (displacement <= 2.0) {
+          capacity = isDiesel ? 4.8 : 4.5;
+        } else if (displacement <= 2.5) {
+          capacity = isDiesel ? 5.8 : 5.2;
+        } else if (displacement <= 3.0) {
+          capacity = isDiesel ? 6.8 : 6.2;
+        } else if (displacement <= 4.0) {
+          capacity = isDiesel ? 8.5 : 7.5;
+        } else {
+          capacity = isDiesel ? 10.0 : 9.0;
+        }
+        
+        return `${capacity.toFixed(1)}L`;
+      };
+      
+      const oilCapacity = calculateOilCapacity(
+        data.vehicleInfo.engineDisplacement, 
+        data.vehicleInfo.engineType === 'diesel'
+      );
+      
       const recommendations = {
         primary: {
           viscosity: recommendedViscosity,
@@ -351,7 +379,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             })()),
           manufacturerApproval: manufacturerApproval || undefined,
           brands: oilBrands,
-          capacity: "5.0L",
+          capacity: oilCapacity,
           drainInterval: drainInterval,
           filterType: "카트리지형",
           estimatedCost: estimatedCostRange,
