@@ -938,6 +938,159 @@ export function OilRecommendationResults({ recommendation, onStartOver, wizardDa
               </CardContent>
             </Card>
           </div>
+
+          {/* 교환주기 권고사항 */}
+          {wizardData?.drivingConditions && (
+            <Card className={
+              wizardData.drivingConditions.avgSpeed < 30 
+                ? "border-2 border-orange-300 bg-gradient-to-r from-orange-50 to-red-50"
+                : wizardData.drivingConditions.avgSpeed < 40
+                ? "border-amber-200 bg-amber-50"
+                : "border-blue-200 bg-blue-50"
+            }>
+              <CardContent className="p-4 sm:p-6">
+                <div className="flex items-start gap-3">
+                  <AlertTriangle className={`w-6 h-6 flex-shrink-0 mt-0.5 ${
+                    wizardData.drivingConditions.avgSpeed < 30 ? "text-orange-600" :
+                    wizardData.drivingConditions.avgSpeed < 40 ? "text-amber-600" :
+                    "text-blue-600"
+                  }`} />
+                  <div className="flex-1">
+                    <h4 className={`font-bold mb-3 text-base sm:text-lg ${
+                      wizardData.drivingConditions.avgSpeed < 30 ? "text-orange-800" :
+                      wizardData.drivingConditions.avgSpeed < 40 ? "text-amber-800" :
+                      "text-blue-800"
+                    }`}>
+                      {wizardData.drivingConditions.avgSpeed < 30 ? "⚠️ 교환주기 단축 강력 권고" :
+                       wizardData.drivingConditions.avgSpeed < 40 ? "💡 교환주기 단축 권장" :
+                       "📋 교환주기 관리 지침"}
+                    </h4>
+                    
+                    {wizardData.drivingConditions.avgSpeed < 30 && (
+                      <div className="space-y-3 text-sm">
+                        <div className="bg-white/60 p-3 rounded-lg border border-orange-200">
+                          <p className="font-semibold text-orange-900 mb-2">
+                            🚨 시내 주행 집중 패턴 (평균 {wizardData.drivingConditions.avgSpeed.toFixed(1)}km/h)
+                          </p>
+                          <p className="text-orange-800 leading-relaxed">
+                            귀하의 주행 패턴은 <strong>엔진오일 수명을 30-50% 단축</strong>시키는 가혹 조건에 해당합니다. 
+                            표준 교환주기의 <strong className="text-red-700">60-70% 수준으로 단축</strong>을 강력히 권장합니다.
+                          </p>
+                        </div>
+
+                        <div className="bg-white/60 p-3 rounded-lg">
+                          <p className="font-semibold text-slate-800 mb-2">⚙️ 왜 시내 주행이 오일 수명을 단축시킬까요?</p>
+                          <ul className="space-y-2 text-slate-700 ml-4">
+                            <li className="flex items-start gap-2">
+                              <span className="text-orange-600 font-bold mt-0.5">•</span>
+                              <span><strong>열적 부하 증가:</strong> 저속 주행 시 엔진 냉각 효율 저하로 오일 온도 상승 (80-110°C)</span>
+                            </li>
+                            <li className="flex items-start gap-2">
+                              <span className="text-orange-600 font-bold mt-0.5">•</span>
+                              <span><strong>연료 희석:</strong> 불완전 연소로 가솔린이 오일에 혼입되어 점도 저하</span>
+                            </li>
+                            <li className="flex items-start gap-2">
+                              <span className="text-orange-600 font-bold mt-0.5">•</span>
+                              <span><strong>슬러지 생성 가속:</strong> 빈번한 정지/출발로 카본 입자 및 산화물 축적</span>
+                            </li>
+                            <li className="flex items-start gap-2">
+                              <span className="text-orange-600 font-bold mt-0.5">•</span>
+                              <span><strong>부하 회전수 증가:</strong> 동일 거리 대비 엔진 회전수 약 1.5-2배 (예: 10km당 30만 회전)</span>
+                            </li>
+                          </ul>
+                        </div>
+
+                        <div className="bg-gradient-to-r from-red-50 to-orange-50 p-3 rounded-lg border-2 border-red-300">
+                          <p className="font-bold text-red-800 mb-2">📊 권장 교환 주기 조정</p>
+                          <div className="space-y-2 text-sm">
+                            <div className="flex justify-between items-center bg-white/70 p-2 rounded">
+                              <span className="text-slate-700">표준 주기 ({primary.drainInterval}):</span>
+                              <span className="font-medium text-slate-600">→</span>
+                            </div>
+                            <div className="flex justify-between items-center bg-red-100 p-2 rounded border border-red-300">
+                              <span className="text-red-900 font-semibold">시내 주행 권장:</span>
+                              <span className="font-bold text-red-700">
+                                {(() => {
+                                  const match = primary.drainInterval.match(/(\d+),?(\d+)?/);
+                                  if (match) {
+                                    const km = parseInt(match[1] + (match[2] || '0'));
+                                    return `${Math.round(km * 0.6).toLocaleString()}-${Math.round(km * 0.7).toLocaleString()}km`;
+                                  }
+                                  return "조기 교환 필요";
+                                })()}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {wizardData.drivingConditions.avgSpeed >= 30 && wizardData.drivingConditions.avgSpeed < 40 && (
+                      <div className="space-y-3 text-sm">
+                        <p className="text-amber-800 leading-relaxed">
+                          평균 주행속도 <strong>{wizardData.drivingConditions.avgSpeed.toFixed(1)}km/h</strong>는 
+                          복합 주행 패턴으로, 표준 교환주기의 <strong>80-85% 수준으로 단축</strong>을 권장합니다.
+                        </p>
+                        <div className="bg-white/70 p-3 rounded-lg border border-amber-200">
+                          <p className="font-semibold text-amber-900 mb-2">권장 교환 주기:</p>
+                          <div className="flex justify-between items-center">
+                            <span className="text-slate-700">{primary.drainInterval}</span>
+                            <span className="font-medium text-amber-700">→</span>
+                            <span className="font-bold text-amber-800">
+                              {(() => {
+                                const match = primary.drainInterval.match(/(\d+),?(\d+)?/);
+                                if (match) {
+                                  const km = parseInt(match[1] + (match[2] || '0'));
+                                  return `${Math.round(km * 0.8).toLocaleString()}km`;
+                                }
+                                return "단축 권장";
+                              })()}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {wizardData.drivingConditions.avgSpeed >= 40 && (
+                      <div className="space-y-3 text-sm text-blue-800">
+                        <p className="leading-relaxed">
+                          양호한 주행 패턴 (평균 {wizardData.drivingConditions.avgSpeed.toFixed(1)}km/h)입니다. 
+                          표준 교환주기를 준수하되, 정기적인 오일 상태 점검을 권장합니다.
+                        </p>
+                      </div>
+                    )}
+
+                    <div className="mt-4 pt-4 border-t border-slate-200">
+                      <p className="font-semibold text-slate-800 mb-2">🔍 오일 상태 육안 점검 가이드</p>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                        <div className="bg-white/70 p-2 rounded border border-slate-200">
+                          <p className="font-medium text-slate-700 mb-1">색상 확인</p>
+                          <p className="text-slate-600">호박색 → 정상<br/>흑색/슬러지 → 교환 필요</p>
+                        </div>
+                        <div className="bg-white/70 p-2 rounded border border-slate-200">
+                          <p className="font-medium text-slate-700 mb-1">점도 변화</p>
+                          <p className="text-slate-600">손가락으로 비벼<br/>묽거나 끈적이면 교환</p>
+                        </div>
+                        <div className="bg-white/70 p-2 rounded border border-slate-200">
+                          <p className="font-medium text-slate-700 mb-1">냄새 점검</p>
+                          <p className="text-slate-600">가솔린/산성 냄새<br/>→ 즉시 교환</p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="mt-3 p-3 bg-slate-100 rounded-lg text-xs text-slate-600">
+                      <p className="font-medium text-slate-700 mb-1">📌 과학적 근거:</p>
+                      <p className="leading-relaxed">
+                        주행거리는 엔진 회전수(RPM) × 시간의 적분값으로, 오일에 가해지는 부하를 정량화합니다. 
+                        100km 주행 시 평균 120-150만 회전(2,000RPM 기준)이 발생하며, 제조사는 실차 테스트와 
+                        벤치 테스트로 열화 곡선을 도출하여 안전 마진을 포함한 교환주기를 규정합니다.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          )}
         </CardContent>
       </Card>
 
