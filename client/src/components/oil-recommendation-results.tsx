@@ -1108,9 +1108,9 @@ export function OilRecommendationResults({ recommendation, onStartOver, wizardDa
                               <span className="text-red-900 font-semibold">시내 주행 권장:</span>
                               <span className="font-bold text-red-700">
                                 {(() => {
-                                  const match = primary.drainInterval.match(/(\d+),?(\d+)?/);
+                                  const match = primary.drainInterval.match(/[\d,]+/);
                                   if (match) {
-                                    const km = parseInt(match[1] + (match[2] || '0'));
+                                    const km = parseInt(match[0].replace(/,/g, ''));
                                     return `${Math.round(km * 0.6).toLocaleString()}-${Math.round(km * 0.7).toLocaleString()}km`;
                                   }
                                   return "조기 교환 필요";
@@ -1147,9 +1147,9 @@ export function OilRecommendationResults({ recommendation, onStartOver, wizardDa
                             <span className="text-amber-900 font-semibold">복합 주행 권장:</span>
                             <span className="font-bold text-amber-800">
                               {(() => {
-                                const match = primary.drainInterval.match(/(\d+),?(\d+)?/);
+                                const match = primary.drainInterval.match(/[\d,]+/);
                                 if (match) {
-                                  const km = parseInt(match[1] + (match[2] || '0'));
+                                  const km = parseInt(match[0].replace(/,/g, ''));
                                   return `${Math.round(km * 0.8).toLocaleString()}km`;
                                 }
                                 return "단축 권장";
