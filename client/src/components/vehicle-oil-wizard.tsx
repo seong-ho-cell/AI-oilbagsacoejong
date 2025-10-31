@@ -129,10 +129,10 @@ export function VehicleOilWizard() {
   const drivingForm = useForm<DrivingConditions>({
     resolver: zodResolver(drivingConditionsSchema),
     defaultValues: wizardData.drivingConditions || {
-      engineHours: 0,
-      distanceKm: 0,
-      avgFuelEconomy: 0,
-      avgSpeed: 0,
+      engineHours: '' as any,
+      distanceKm: '' as any,
+      avgFuelEconomy: '' as any,
+      avgSpeed: '' as any,
     },
   });
 
@@ -175,10 +175,10 @@ export function VehicleOilWizard() {
     // 차량 정보가 변경되면 주행조건과 환경요인 폼 리셋
     if (selectedManufacturer || selectedModel || selectedYear) {
       drivingForm.reset({
-        engineHours: 0,
-        distanceKm: 0,
-        avgFuelEconomy: 0,
-        avgSpeed: 0,
+        engineHours: '' as any,
+        distanceKm: '' as any,
+        avgFuelEconomy: '' as any,
+        avgSpeed: '' as any,
       });
       environmentForm.reset({
         region: "",
@@ -542,118 +542,77 @@ export function VehicleOilWizard() {
             <Form {...drivingForm}>
               <form className="space-y-4 sm:space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-                  <FormField
-                    name="engineHours"
-                    control={drivingForm.control}
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-sm sm:text-base">주행시간 (hr)</FormLabel>
-                        <FormControl>
-                          <Input
-                            type="number"
-                            step="0.01"
-                            placeholder="예: 245.58"
-                            data-testid="input-engine-hours"
-                            value={field.value || ''}
-                            name={field.name}
-                            onBlur={field.onBlur}
-                            ref={field.ref}
-                            onChange={(e) => {
-                              const num = e.target.valueAsNumber;
-                              console.log('engineHours change:', e.target.value, 'valueAsNumber:', num);
-                              field.onChange(isNaN(num) ? 0 : num);
-                            }}
-                          />
-                        </FormControl>
-                        <p className="text-xs text-slate-500">엔진이 실제 가동된 시간</p>
-                        <FormMessage />
-                      </FormItem>
+                  <div>
+                    <label htmlFor="engineHours" className="text-sm sm:text-base font-medium">주행시간 (hr)</label>
+                    <Input
+                      id="engineHours"
+                      type="number"
+                      step="0.01"
+                      placeholder="예: 245.58"
+                      data-testid="input-engine-hours"
+                      {...drivingForm.register("engineHours", { valueAsNumber: true })}
+                    />
+                    <p className="text-xs text-slate-500 mt-1">엔진이 실제 가동된 시간</p>
+                    {drivingForm.formState.errors.engineHours && (
+                      <p className="text-sm text-destructive mt-1">
+                        {drivingForm.formState.errors.engineHours.message}
+                      </p>
                     )}
-                  />
+                  </div>
 
-                  <FormField
-                    name="distanceKm"
-                    control={drivingForm.control}
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-sm sm:text-base">주행거리 (km)</FormLabel>
-                        <FormControl>
-                          <Input
-                            type="number"
-                            step="1"
-                            placeholder="예: 4929"
-                            data-testid="input-distance-km"
-                            value={field.value || ''}
-                            name={field.name}
-                            onBlur={field.onBlur}
-                            ref={field.ref}
-                            onChange={(e) => {
-                              const num = e.target.valueAsNumber;
-                              field.onChange(isNaN(num) ? 0 : num);
-                            }}
-                          />
-                        </FormControl>
-                        <p className="text-xs text-slate-500">오일 교체 이후 누적 주행거리</p>
-                        <FormMessage />
-                      </FormItem>
+                  <div>
+                    <label htmlFor="distanceKm" className="text-sm sm:text-base font-medium">주행거리 (km)</label>
+                    <Input
+                      id="distanceKm"
+                      type="number"
+                      step="1"
+                      placeholder="예: 4929"
+                      data-testid="input-distance-km"
+                      {...drivingForm.register("distanceKm", { valueAsNumber: true })}
+                    />
+                    <p className="text-xs text-slate-500 mt-1">오일 교체 이후 누적 주행거리</p>
+                    {drivingForm.formState.errors.distanceKm && (
+                      <p className="text-sm text-destructive mt-1">
+                        {drivingForm.formState.errors.distanceKm.message}
+                      </p>
                     )}
-                  />
+                  </div>
 
-                  <FormField
-                    name="avgFuelEconomy"
-                    control={drivingForm.control}
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-sm sm:text-base">평균연비 (km/L)</FormLabel>
-                        <FormControl>
-                          <Input
-                            type="number"
-                            step="0.1"
-                            placeholder="예: 10.6"
-                            data-testid="input-avg-fuel-economy"
-                            value={field.value || ''}
-                            name={field.name}
-                            onBlur={field.onBlur}
-                            ref={field.ref}
-                            onChange={(e) => {
-                              const num = e.target.valueAsNumber;
-                              field.onChange(isNaN(num) ? 0 : num);
-                            }}
-                          />
-                        </FormControl>
-                        <p className="text-xs text-slate-500">연료 소비 효율</p>
-                        <FormMessage />
-                      </FormItem>
+                  <div>
+                    <label htmlFor="avgFuelEconomy" className="text-sm sm:text-base font-medium">평균연비 (km/L)</label>
+                    <Input
+                      id="avgFuelEconomy"
+                      type="number"
+                      step="0.1"
+                      placeholder="예: 10.6"
+                      data-testid="input-avg-fuel-economy"
+                      {...drivingForm.register("avgFuelEconomy", { valueAsNumber: true })}
+                    />
+                    <p className="text-xs text-slate-500 mt-1">연료 소비 효율</p>
+                    {drivingForm.formState.errors.avgFuelEconomy && (
+                      <p className="text-sm text-destructive mt-1">
+                        {drivingForm.formState.errors.avgFuelEconomy.message}
+                      </p>
                     )}
-                  />
+                  </div>
 
-                  <FormField
-                    name="avgSpeed"
-                    control={drivingForm.control}
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-sm sm:text-base">평균속도 (km/h)</FormLabel>
-                        <FormControl>
-                          <Input
-                            type="number"
-                            step="0.1"
-                            placeholder="예: 22.0"
-                            data-testid="input-avg-speed"
-                            value={field.value || ''}
-                            name={field.name}
-                            onBlur={field.onBlur}
-                            ref={field.ref}
-                            onChange={(e) => {
-                              const num = e.target.valueAsNumber;
-                              field.onChange(isNaN(num) ? 0 : num);
-                            }}
-                          />
-                        </FormControl>
-                        <p className="text-xs text-slate-500">공회전 포함 실평균 속도</p>
-                        <FormMessage />
-                      </FormItem>
+                  <div>
+                    <label htmlFor="avgSpeed" className="text-sm sm:text-base font-medium">평균속도 (km/h)</label>
+                    <Input
+                      id="avgSpeed"
+                      type="number"
+                      step="0.1"
+                      placeholder="예: 22.0"
+                      data-testid="input-avg-speed"
+                      {...drivingForm.register("avgSpeed", { valueAsNumber: true })}
+                    />
+                    <p className="text-xs text-slate-500 mt-1">공회전 포함 실평균 속도</p>
+                    {drivingForm.formState.errors.avgSpeed && (
+                      <p className="text-sm text-destructive mt-1">
+                        {drivingForm.formState.errors.avgSpeed.message}
+                      </p>
                     )}
-                  />
+                  </div>
                 </div>
               </form>
             </Form>
