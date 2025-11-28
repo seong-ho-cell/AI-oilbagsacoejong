@@ -5,11 +5,12 @@ import * as schema from "@shared/schema";
 
 neonConfig.webSocketConstructor = ws;
 
+// DATABASE_URL이 없으면 경고만 출력하고 계속 진행 (MemStorage 사용 시)
 if (!process.env.DATABASE_URL) {
-  throw new Error(
-    "DATABASE_URL must be set. Did you forget to provision a database?",
+  console.warn(
+    "⚠️  DATABASE_URL is not set. Database features will be disabled. Using in-memory storage instead.",
   );
 }
 
-export const pool = new Pool({ connectionString: process.env.DATABASE_URL });
-export const db = drizzle({ client: pool, schema });
+export const pool = process.env.DATABASE_URL ? new Pool({ connectionString: process.env.DATABASE_URL }) : null as any;
+export const db = process.env.DATABASE_URL ? drizzle({ client: pool, schema }) : null as any;

@@ -2,7 +2,14 @@ import OpenAI from "openai";
 import { EngineTestRequest, EngineTestPlan, TestStep } from "@shared/schema";
 
 // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
-const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+// OpenAI API 키가 없으면 AI 기능은 비활성화됨
+const openai = process.env.OPENAI_API_KEY
+  ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
+  : null;
+
+if (!process.env.OPENAI_API_KEY) {
+  console.warn("⚠️  OPENAI_API_KEY is not set. AI features will be disabled.");
+}
 
 export interface AIRecommendationRequest {
   vehicleInfo: {
@@ -60,6 +67,10 @@ export interface AIRecommendationResponse {
 }
 
 export async function getAIRecommendation(request: AIRecommendationRequest): Promise<AIRecommendationResponse> {
+  if (!openai) {
+    throw new Error('OpenAI API key is not configured. AI features are disabled.');
+  }
+
   try {
     console.log('AI 추천 요청 시작:', {
       vehicle: `${request.vehicleInfo.manufacturer} ${request.vehicleInfo.model}`,
@@ -296,6 +307,10 @@ ${request.candidateOils.map(oil =>
 
 // 엔진 테스트 방법 제시 AI 기능
 export async function getEngineTestMethods(request: EngineTestRequest): Promise<EngineTestPlan> {
+  if (!openai) {
+    throw new Error('OpenAI API key is not configured. AI features are disabled.');
+  }
+
   try {
     console.log('AI 엔진 테스트 방법 요청 시작:', {
       vehicle: `${request.vehicleInfo.manufacturer} ${request.vehicleInfo.model}`,
@@ -441,13 +456,18 @@ ${Object.entries(request.equipment).map(([name, available]) => `- ${name}: ${ava
 
 // 간단한 테스트 함수
 export async function testOpenAIConnection(): Promise<boolean> {
+  if (!openai) {
+    console.warn('OpenAI API key is not configured');
+    return false;
+  }
+
   try {
     const response = await openai.chat.completions.create({
       model: "gpt-4o",
       messages: [{ role: "user", content: "안녕하세요. 간단한 테스트입니다. '테스트 성공'이라고 응답해주세요." }],
       max_completion_tokens: 50,
     });
-    
+
     console.log('OpenAI 연결 테스트 성공:', response.choices[0].message.content);
     return true;
   } catch (error) {
